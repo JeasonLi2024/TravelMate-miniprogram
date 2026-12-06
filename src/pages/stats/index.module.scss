@@ -1,0 +1,227 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 120rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 数据卡 ----------
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-md;
+}
+
+.statCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+}
+
+.statIcon {
+  /* Icon 组件（Image 渲染）——原字符样式移除 */
+}
+
+.statValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 6rpx;
+  margin-top: $spacing-sm;
+}
+
+.statValue {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 48rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statUnit {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.statLabel {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+// ---------- 里程 ----------
+.mileageCard {
+  width: $max-content-width;
+  background: $gradient-primary;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-top: $spacing-md;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mileageLabel {
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mileageValue {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+}
+
+.mileageHint {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+// ---------- POI 排行 ----------
+.rankCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-md $spacing-lg;
+}
+
+.rankEmpty {
+  display: block;
+  text-align: center;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  padding: $spacing-lg 0;
+}
+
+.rankRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md 0;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.rankNum {
+  @include flex-center;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: $radius-round;
+  background: $color-bg-page;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+.rankNumTop {
+  background: $color-accent-bg;
+  color: $color-accent;
+}
+
+.rankBody {
+  flex: 1;
+}
+
+.rankNameRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.rankName {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.rankMinutes {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+}
+
+.rankBarBg {
+  height: 10rpx;
+  background: $color-divider;
+  border-radius: $radius-round;
+  margin-top: 10rpx;
+  overflow: hidden;
+}
+
+.rankBarFill {
+  height: 100%;
+  background: $gradient-accent;
+  border-radius: $radius-round;
+  transition: width 300ms ease-out;
+}
+
+// ---------- 回顾 ----------
+.reviewGrid {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.reviewCard {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+.reviewIcon {
+  flex-shrink: 0;
+}
+
+.reviewLabel {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.reviewArrow {
+  flex-shrink: 0;
+}
+
+.shareWrap {
+  margin-top: $spacing-xl;
+}
+
+.shareBtn {
+  @include flex-center;
+  height: $button-height-lg;
+  border-radius: $radius-button;
+  border: 1rpx dashed $color-border;
+  background: transparent;
+}
+
+.shareText {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}

@@ -1,0 +1,405 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: $page-padding;
+  // 底部固定操作条占位（按钮 96 + 上下留白 + 安全区）
+  padding-bottom: calc(176rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.loadingBox {
+  @include flex-center;
+  padding: 200rpx 0;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 顶部标题 ----------
+.header {
+  margin-bottom: $spacing-md;
+}
+
+.title {
+  display: block;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+// ---------- 日期分组 ----------
+.dayGroup {
+  margin-bottom: $spacing-md;
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+}
+
+.dayLabel {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.dayCount {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+// ---------- 票据卡片 ----------
+.card {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-sm;
+  box-shadow: $shadow-card;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.cardTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.selfBadge {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.selfText {
+  font-size: $font-size-xs;
+  color: #8a6b3f;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: $spacing-xs;
+}
+
+.metaText {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.note {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+.photoWrap {
+  margin-top: $spacing-sm;
+}
+
+.cardFoot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: $spacing-sm;
+  padding-top: $spacing-xs;
+  border-top: 1rpx solid $color-divider;
+}
+
+.deleteBtn {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  height: 64rpx;
+  padding: 0 $spacing-sm;
+  border-radius: $radius-md;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.deleteText {
+  font-size: $font-size-sm;
+  color: $color-error;
+}
+
+// ---------- 底部固定操作条 ----------
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding: $spacing-sm $page-padding calc($spacing-sm + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-border;
+  box-sizing: border-box;
+}
+
+// ---------- 新增预订抽屉 ----------
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  animation: sheetRiseIn $transition-base;
+}
+
+@keyframes sheetRiseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sheetTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sheetClose {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.ocrHint {
+  display: block;
+  margin: $spacing-xs 0 $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: $line-height-normal;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin: $spacing-md 0 $spacing-xs;
+}
+
+.input {
+  width: 100%;
+  height: 88rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.chip {
+  @include flex-center;
+  height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  transition: transform $transition-fast, background $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &.chipOn {
+    background: $color-accent-bg;
+    border-color: $color-accent;
+  }
+}
+
+.chipInner {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.chipText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.chipTextOn {
+  color: #8a6b3f;
+  font-weight: $font-weight-semibold;
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.dateCell {
+  @include flex-center;
+  flex: 1;
+  height: 88rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  box-sizing: border-box;
+}
+
+.dateValue {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.datePlaceholder {
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}
+
+.clearEnd {
+  @include flex-center;
+  flex-shrink: 0;
+  height: 88rpx;
+  padding: 0 $spacing-md;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.clearEndText {
+  font-size: $font-size-sm;
+  color: $color-info;
+}
+
+.noteBox {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+}
+
+.noteArea {
+  width: 100%;
+  height: 140rpx;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+}
+
+.notePlaceholder {
+  color: $color-text-tertiary;
+  font-size: $font-size-md;
+}
+
+.noteCount {
+  display: block;
+  text-align: right;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.photoRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  align-items: flex-start;
+}
+
+.photoAdd {
+  @include flex-center;
+  flex-direction: column;
+  gap: $spacing-xs;
+  width: 200rpx;
+  height: 200rpx;
+  background: $color-bg-card;
+  border: 1rpx dashed $color-text-tertiary;
+  border-radius: $radius-md;
+  box-sizing: border-box;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.photoAddText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.sheetActions {
+  margin-top: $spacing-lg;
+}

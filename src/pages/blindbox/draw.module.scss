@@ -1,0 +1,172 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 240rpx;
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.section {
+  margin-top: $spacing-lg;
+}
+
+.label {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.daysNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  color: $color-accent;
+  font-weight: $font-weight-bold;
+}
+
+.inputWrap {
+  width: $max-content-width;
+  height: 88rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-button;
+  padding: 0 $spacing-lg;
+  margin-top: $spacing-sm;
+  box-sizing: border-box;
+}
+
+.input {
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.opt {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  transition: all $transition-fast;
+}
+
+.optActive {
+  border-color: $color-primary;
+  background: #f2f5f1;
+}
+
+.optText {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.optTextActive {
+  font-size: $font-size-md;
+  color: $color-primary;
+  font-weight: $font-weight-semibold;
+}
+
+.optDesc {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 6rpx;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.stepBtn {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  @include flex-center;
+}
+
+.stepBar {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 $spacing-sm;
+}
+
+.stepMark {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: $radius-round;
+  background: $color-border;
+  transition: all $transition-fast;
+}
+
+.stepMarkActive {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: $radius-round;
+  background: $color-accent;
+  transition: all $transition-fast;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}
+
+.notice {
+  display: block;
+  text-align: center;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-sm;
+}

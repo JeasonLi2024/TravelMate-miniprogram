@@ -1,0 +1,9 @@
+{
+  "name": "reports",
+  "version": "1.0.0",
+  "description": "出行搭子：举报与拉黑",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

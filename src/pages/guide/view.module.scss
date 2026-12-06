@@ -1,0 +1,500 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 220rpx;
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+// 出发前体检入口（草稿态与已写入态均可，R5 §6.4）；可点区域 ≥64rpx
+.checkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+  min-height: 64rpx;
+  box-sizing: border-box;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+  background: $color-bg-card;
+  border: 1rpx solid $color-primary;
+  border-radius: 999rpx;
+  padding: 0 24rpx;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+}
+
+.routeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+  font-size: $font-size-sm;
+  color: #B98E5F;
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: 999rpx;
+  padding: 10rpx 24rpx;
+
+  &:active {
+    opacity: 0.75;
+  }
+}
+
+.histMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(46, 75, 63, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.histPanel {
+  width: 100%;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: #FFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: $spacing-lg $page-padding calc(#{$page-padding} + 24rpx);
+}
+
+.histHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.histTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.histClose {
+  font-size: $font-size-lg;
+  color: $color-text-secondary;
+  padding: 8rpx 12rpx;
+}
+
+.histEmpty {
+  display: block;
+  text-align: center;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+  padding: $spacing-xl 0;
+}
+
+.histItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: $spacing-md 0;
+  border-bottom: 1rpx solid $color-border;
+}
+
+.histInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.histTime {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-primary;
+}
+
+.histMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: 6rpx;
+}
+
+.histRestoreBtn {
+  flex-shrink: 0;
+  font-size: $font-size-sm;
+  color: #FFF;
+  background: $color-primary;
+  border-radius: 999rpx;
+  padding: 10rpx 28rpx;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+.refineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.refineLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.refineChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-sm;
+  color: #8A6B3F;
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: 999rpx;
+  padding: 8rpx 20rpx;
+
+  &:active {
+    opacity: 0.75;
+  }
+}
+
+.dayCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.dayTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.dayDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.weatherNote {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-xs;
+  color: #8A6B3F;
+  background: $color-accent-bg;
+  border-radius: $radius-sm;
+  padding: $spacing-xs $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.slotBlock {
+  margin-top: $spacing-md;
+}
+
+.slotHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.slotLabel {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.slotAdd {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-primary;
+  padding: 4rpx 12rpx;
+}
+
+.itemCard {
+  background: $color-bg-page;
+  border: 1rpx solid $color-divider;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-sm;
+}
+
+.itemTop {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.itemIcon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.itemName {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.itemCost {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  flex-shrink: 0;
+}
+
+/* O4：候选池接地点位（grounded=true）的「已验证」小标——与手加/AI 新增点区分 */
+.verifiedTag {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: $radius-xs;
+  padding: 2rpx 10rpx;
+}
+
+.itemOps {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.opBtn {
+  @include flex-center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-xs;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.opDelete {
+  color: $color-error;
+}
+
+.minuteRow {
+  display: flex;
+  gap: 10rpx;
+  margin-top: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.minuteChip {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  padding: 6rpx 16rpx;
+}
+
+.minuteChipActive {
+  color: $color-text-white;
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.itemMinutes {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-sm;
+}
+
+.calibrateRow {
+  display: flex;
+  margin-top: $spacing-sm;
+}
+
+.calibrateChip {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border: 1rpx solid $color-accent;
+  border-radius: 24rpx;
+  padding: 6rpx 20rpx;
+  line-height: $line-height-tight;
+
+  &:active {
+    opacity: 0.7;
+    background: #EFE2CD;
+  }
+}
+
+.addForm {
+  background: $color-accent-bg;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+}
+
+.addInput {
+  height: 72rpx;
+  background: $color-bg-card;
+  border-radius: $radius-sm;
+  padding: 0 $spacing-md;
+  font-size: $font-size-md;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+.typeRow {
+  display: flex;
+  gap: 10rpx;
+  margin-top: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.typeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  padding: 8rpx 16rpx;
+}
+
+.typeChipActive {
+  color: $color-text-white;
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.addBtnRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.addCancel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  padding: 8rpx 16rpx;
+}
+
+.addConfirm {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  background: $color-primary;
+  border-radius: $radius-round;
+  padding: 8rpx 28rpx;
+  font-weight: $font-weight-medium;
+}
+
+.budgetCard {
+  width: $max-content-width;
+  background: $color-accent-bg;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+}
+
+.budgetTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.budgetText {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin-top: $spacing-sm;
+}
+
+.tips {
+  margin-top: $spacing-md;
+}
+
+.tipText {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: $line-height-loose;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}
+
+.footerHint {
+  display: block;
+  text-align: center;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-sm;
+}

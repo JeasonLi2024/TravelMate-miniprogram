@@ -1,0 +1,148 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 80vh;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  animation: riseIn $transition-base;
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.close {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+// ---------- 时段类目提示 ----------
+.hintRow {
+  margin-bottom: $spacing-md;
+}
+
+.hintText {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+// ---------- 推荐列表 ----------
+.list {
+  max-height: 52vh;
+  box-sizing: border-box;
+}
+
+.listStatus {
+  display: block;
+  text-align: center;
+  padding: $spacing-xl 0;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.poiRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md 0;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.poiBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.poiTitle {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.poiMetaRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: 6rpx;
+}
+
+.poiAddr {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  @include text-ellipsis;
+}
+
+.poiDist {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-accent;
+}
+
+.addWrap {
+  flex-shrink: 0;
+}
+
+.foot {
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}

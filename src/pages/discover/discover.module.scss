@@ -1,0 +1,155 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 120rpx;
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.headerTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.headerSub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.card {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.cardTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.cardLink {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.cardBadge {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+  font-weight: $font-weight-semibold;
+  letter-spacing: 0.08em;
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.hint {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.cardDesc {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin-bottom: $spacing-md;
+}
+
+.recommendBtn {
+  @include flex-center;
+  height: $button-height-md;
+  border-radius: $radius-button;
+  background: $gradient-primary;
+}
+
+.recommendText {
+  color: $color-text-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+}
+
+.blindboxCard {
+  position: relative;
+  width: $max-content-width;
+  background: $gradient-accent;
+  border-radius: 24rpx;
+  padding: $spacing-xl $spacing-lg;
+  overflow: hidden;
+  margin-top: $spacing-lg;
+}
+
+.blindboxDecor {
+  position: absolute;
+  right: -16rpx;
+  top: -16rpx;
+  opacity: 0.18;
+  transform: rotate(12deg);
+}
+
+.blindboxTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+}
+
+.blindboxDesc {
+  display: block;
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.92);
+  line-height: $line-height-normal;
+  margin: $spacing-sm 0 $spacing-lg;
+}
+
+.blindboxBtn {
+  @include flex-center;
+  height: 76rpx;
+  width: 280rpx;
+  border-radius: $radius-button;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.blindboxBtnText {
+  color: $color-primary;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+}
+
+.notice {
+  display: block;
+  text-align: center;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-lg;
+}

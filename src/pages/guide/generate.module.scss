@@ -1,0 +1,379 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  // 底部固定条含「导入已有攻略」次级入口（64rpx）+ 主按钮：预留 256rpx + 安全区，避免内容被压
+  padding: 0 $page-padding calc(#{$spacing-md} + 232rpx + env(safe-area-inset-bottom));
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.section {
+  margin-top: $spacing-lg;
+}
+
+.label {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.daysNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  color: $color-accent;
+  font-weight: $font-weight-bold;
+}
+
+.inputWrap {
+  width: $max-content-width;
+  height: 88rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+  margin-top: $spacing-sm;
+}
+
+.input {
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+.dayChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.dayChip {
+  @include flex-center;
+  width: 88rpx;
+  height: 72rpx;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+}
+
+.dayChipActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.dayChipText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+.dayChipTextActive {
+  font-size: $font-size-md;
+  color: $color-text-white;
+  font-weight: $font-weight-semibold;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.injectCard {
+  margin-top: $spacing-md;
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+}
+
+.injectText {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $font-size-xs;
+  color: #8A6B3F;
+  line-height: $line-height-normal;
+  margin-bottom: 4rpx;
+}
+
+.budgetRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.budgetChip {
+  @include flex-center;
+  height: 76rpx;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+}
+
+.budgetChipActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.budgetText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.budgetTextActive {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}
+
+.footerBtn {
+  @include flex-center;
+  height: $button-height-lg;
+  border-radius: $radius-button;
+  background: $gradient-accent;
+}
+
+.footerBtnText {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+}
+
+// ---------- 底部「导入已有攻略」次级入口（R5 §6.1，≥64rpx 可点区） ----------
+.importEntry {
+  @include flex-center;
+  gap: $spacing-xs;
+  height: 64rpx;
+  margin-bottom: $spacing-xs;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+}
+
+.importEntryText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+// ---------- 导入面板（半屏抽屉，与 ReportDrawer 同语言：riseIn 进场 + 安全区） ----------
+.importMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.importPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  animation: riseIn $transition-base;
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.importHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.importTitleRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.importTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.importClose {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.importHint {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: $line-height-normal;
+  margin-bottom: $spacing-sm;
+}
+
+.importBox {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-sm $spacing-md;
+}
+
+.importArea {
+  width: 100%;
+  height: 280rpx;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+}
+
+.importPlaceholder {
+  color: $color-text-tertiary;
+  font-size: $font-size-md;
+}
+
+.importCount {
+  display: block;
+  text-align: right;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+.importActions {
+  margin-top: $spacing-lg;
+}
+
+.importFoot {
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}
+
+// ---------- 截图导入（R5 §6.1：≤9 张截图，与文本二选一/可并用；行内入口 + 缩略图网格） ----------
+.importImgRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  height: 72rpx;
+  margin-top: $spacing-sm;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx dashed $color-border;
+  border-radius: $radius-md;
+  box-sizing: border-box;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.85;
+  }
+}
+
+.importImgRowText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.importGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.importThumb {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $radius-sm;
+  overflow: hidden;
+}
+
+.importThumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// 删除角标（可点区 64rpx，AGENTS 1.3；压在缩略图右上角，深绿半透明与遮罩同色系）
+.importThumbRemove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  background: rgba(31, 53, 44, 0.65);
+  border-radius: 0 0 0 $radius-sm;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.9);
+  }
+}

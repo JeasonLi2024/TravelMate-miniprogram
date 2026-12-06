@@ -1,0 +1,407 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: $page-padding;
+  padding-bottom: calc(64rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.loadingBox {
+  @include flex-center;
+  padding: 200rpx 0;
+}
+
+.loadingRow {
+  @include flex-center;
+  padding: $spacing-md 0;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 分段切换（复用行程详情 tabBar 模式，本页自有实现） ----------
+.tabBar {
+  display: flex;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  padding: 6rpx;
+  box-sizing: border-box;
+}
+
+.tabItem {
+  flex: 1;
+  height: 64rpx;
+  @include flex-center;
+  border-radius: $radius-round;
+  transition: $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.tabItemActive {
+  background: $color-primary;
+}
+
+.tabIcon {
+  margin-right: 4rpx;
+  flex-shrink: 0;
+}
+
+.tabText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.tabTextActive {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+.tabContent {
+  margin-top: $spacing-md;
+}
+
+// ---------- 视图切换 pills（待处理/已处理、今日/近7日） ----------
+.pillRow {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.pill {
+  min-height: 64rpx;
+  padding: 0 $spacing-lg;
+  @include flex-center;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  transition: $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.pillActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.pillText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.pillTextActive {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+// ---------- 举报卡 ----------
+.reportCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  transition: $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.reportTop {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.reportReason {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.reportTime {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.badgeHandled {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-success;
+}
+
+.badgeDismissed {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.reportMeta {
+  margin-top: $spacing-sm;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.metaLine {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  word-break: break-all;
+}
+
+.expandBox {
+  margin-top: $spacing-md;
+  padding: $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-sm;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+// 下架勾选（仅 checkin / comment 类目标展示）
+.hideCheck {
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  transition: $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.checkBox {
+  @include flex-center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: $radius-xs;
+  border: 2rpx solid $color-border;
+  background: $color-bg-card;
+  flex-shrink: 0;
+}
+
+.checkBoxOn {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.hideCheckText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.actionRow {
+  margin-top: $spacing-sm;
+  display: flex;
+  gap: $spacing-sm;
+}
+
+.actionBtnWrap {
+  flex: 1;
+}
+
+// ---------- AI 用量 ----------
+.statCard {
+  display: flex;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.statCell {
+  flex: 1;
+  @include flex-center;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.statNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statNumWarn {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-error;
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.budgetNote {
+  display: block;
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-error;
+  text-align: center;
+}
+
+.blockCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+}
+
+.emptyLine {
+  display: block;
+  padding: $spacing-sm 0;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+// 按动作分布：纯 CSS 横向条形（AGENTS 禁图表库）
+.barList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.barRow {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.barTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.barLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.barValue {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.barTrack {
+  height: 16rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  background: $color-primary;
+  border-radius: $radius-round;
+  transition: $transition-base;
+}
+
+// 用量前十用户
+.userList {
+  margin-top: $spacing-sm;
+  display: flex;
+  flex-direction: column;
+}
+
+.userRow {
+  min-height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1rpx solid $color-divider;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.userMask {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.userStat {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+// ---------- 运维动作 ----------
+.opCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.opTop {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.opBadge {
+  @include flex-center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  flex-shrink: 0;
+}
+
+.opInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.opTitle {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.opDesc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: $line-height-normal;
+}

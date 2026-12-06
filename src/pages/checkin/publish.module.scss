@@ -1,0 +1,167 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 220rpx;
+}
+
+// ---------- 位置状态条 ----------
+.statusBar {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  width: $max-content-width;
+  margin-top: $spacing-lg;
+  padding: $spacing-md $spacing-lg;
+  border-radius: $radius-md;
+}
+
+.statusAt {
+  background: #e9f1ec;
+
+  .statusText {
+    color: $color-success;
+  }
+}
+
+.statusFar {
+  background: #f9e9e6;
+
+  .statusText {
+    color: $color-error;
+  }
+}
+
+.statusChecking,
+.statusFree {
+  background: $color-accent-bg;
+
+  .statusText {
+    color: $color-accent;
+  }
+}
+
+.statusText {
+  font-size: $font-size-sm;
+}
+
+// ---------- 区块 ----------
+.section {
+  margin-top: $spacing-lg;
+}
+
+.label {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.counter {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.poiDisplay {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+  margin-top: $spacing-sm;
+}
+
+.poiText {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.freeBadge {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.poiInput {
+  display: block;
+  width: $max-content-width;
+  height: $button-height-md;
+  box-sizing: border-box;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  margin-top: $spacing-sm;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.addPhoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 200rpx;
+  height: 200rpx;
+  margin-top: $spacing-sm;
+  border: 2rpx dashed $color-border;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+}
+
+.addPhotoText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+.failedHint {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-error;
+  margin-top: $spacing-sm;
+}
+
+.noteWrap {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.noteInput {
+  width: 100%;
+  height: 160rpx;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+// ---------- 底部 ----------
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}

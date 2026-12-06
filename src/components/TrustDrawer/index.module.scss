@@ -1,0 +1,216 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.close {
+  padding: 0 $spacing-xs;
+  display: flex;
+  align-items: center;
+}
+
+.profileCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg $spacing-md;
+}
+
+.profileHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid $color-border;
+}
+
+.avatarFallback {
+  @include flex-center;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-round;
+  background: $color-accent;
+}
+
+.avatarText {
+  font-size: $font-size-lg;
+  color: $color-text-white;
+}
+
+.nameCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.nickname {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.starLabel {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.starLabelOn {
+  color: $color-accent;
+  font-weight: $font-weight-semibold;
+}
+
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.scoreBig {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.scoreNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 48rpx;
+  font-weight: $font-weight-bold;
+  color: $color-accent;
+}
+
+.scoreHint {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.statRow {
+  display: flex;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.statCell {
+  flex: 1;
+  @include flex-center;
+  flex-direction: column;
+  gap: 4rpx;
+
+  & + & {
+    border-left: 1rpx solid $color-divider;
+  }
+}
+
+.statNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.dimsBox {
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.dimRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.dimLabel {
+  width: 120rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.dimTrack {
+  flex: 1;
+  height: 12rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.dimFill {
+  height: 100%;
+  background: $color-accent;
+  border-radius: $radius-round;
+}
+
+.dimVal {
+  width: 56rpx;
+  text-align: right;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.dimsHint {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.noSummary {
+  display: block;
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.foot {
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}

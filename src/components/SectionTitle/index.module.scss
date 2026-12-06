@@ -1,0 +1,39 @@
+@use '@/styles/variables.scss' as *;
+
+.wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: $spacing-lg $page-padding $spacing-md;
+}
+
+.left {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-sm;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.subtitle {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  padding: 4rpx 8rpx;
+}
+
+.actionText {
+  font-size: $font-size-sm;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}

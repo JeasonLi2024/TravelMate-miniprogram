@@ -1,0 +1,19 @@
+@use '@/styles/compat.scss';
+@use '@/styles/variables.scss' as *;
+
+// 全局样式 —— 旅行手账质感
+// 正文系统字体优先：数字与汉字同字体族渲染，避免跨字体基线错位（Georgia 旧式数字已弃用）
+page {
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  font-size: $font-size-md;
+  line-height: 1.6;
+  color: $color-text-primary;
+  background-color: $color-bg-page;
+}
+
+// 通用卡片基础（供页面复用的感觉基调）
+view,
+text {
+  box-sizing: border-box;
+}

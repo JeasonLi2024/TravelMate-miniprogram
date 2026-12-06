@@ -1,0 +1,40 @@
+// ============================================
+// 主题配色变量 ——《出行搭子》旅行手账质感
+// 墨绿主色 × 赭石金点缀 × 暖米白纸面
+// ============================================
+
+// 品牌主题色
+$color-primary: #2e4b3f; // 墨绿：标题、主按钮、选中态
+$color-primary-light: #3d6353; // 墨绿亮
+$color-primary-dark: #1f352c; // 墨绿暗
+$color-accent: #b98e5f; // 赭石金：角标、进度、盲盒装饰
+$color-accent-light: #d4b48c; // 赭石金亮
+$color-accent-bg: #f7efe3; // 赭石金浅底（标签背景）
+
+// 功能色
+$color-success: #4a7b5c; // 苔绿：已打卡
+$color-warning: #c99143; // 沙金：即将截止
+$color-error: #c25b4e; // 赭红：警示、自由打卡
+$color-info: #5a7d9a; // 灰蓝：信息
+
+// 背景色
+$color-bg-page: #faf6ef; // 暖米白（羊皮纸呼应）
+$color-bg-card: #ffffff; // 纯白卡片
+$color-bg-hover: #f5efe4; // 悬浮态
+$color-bg-parchment: #f3e9d2; // 羊皮纸（活点地图底色）
+
+// 文本色
+$color-text-primary: #33302b; // 墨色
+$color-text-secondary: #8b857a; // 灰褐
+$color-text-tertiary: #b0a89a; // 浅灰褐
+$color-text-disabled: #d8d2c4;
+$color-text-white: #ffffff;
+
+// 边框色
+$color-border: #ebe3d5; // 浅褐描边
+$color-divider: #f0eadd;
+
+// 渐变
+$gradient-primary: linear-gradient(135deg, #2e4b3f 0%, #3d6353 100%);
+$gradient-accent: linear-gradient(135deg, #b98e5f 0%, #d4b48c 100%);
+$gradient-page: linear-gradient(180deg, #f7f1e5 0%, #faf6ef 100%);

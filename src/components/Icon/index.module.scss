@@ -1,0 +1,8 @@
+.icon {
+  display: block;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.active {
+  transform: scale(0.92) rotate(-4deg);
+}

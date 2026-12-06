@@ -1,0 +1,380 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 120rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// 离线数据提示条：虚线描边 + 赭石金浅底，标识「离线 / 降级」状态（AGENTS 1.8，同 UploadQueueBanner 语言）
+.offlineBanner {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  background: $color-accent-bg;
+  border: 1rpx dashed $color-accent;
+  border-radius: $radius-md;
+}
+
+.offlineBannerText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.headMain {
+  flex: 1;
+  min-width: 0;
+}
+
+/* R5 §6.6 行中「附近惊喜」入口（目的地有坐标才显示；主色胶囊，64rpx 触达） */
+.nearbyBtn {
+  @include flex-center;
+  flex-shrink: 0;
+  gap: 6rpx;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  border-radius: $radius-round;
+  background: $gradient-primary;
+  box-shadow: $shadow-card;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.nearbyBtnText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.progress {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+}
+
+.progressBarBg {
+  height: 12rpx;
+  background: $color-divider;
+  border-radius: $radius-round;
+  overflow: hidden;
+  margin-bottom: $spacing-lg;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: $gradient-accent;
+  border-radius: $radius-round;
+  transition: width 400ms ease-out;
+}
+
+// ---------- 动态流 ----------
+.feedSection {
+  margin-bottom: $spacing-lg;
+}
+
+.sectionLabel {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  letter-spacing: 0.08em;
+  margin-bottom: $spacing-sm;
+}
+
+.feedScroll {
+  white-space: nowrap;
+}
+
+.feedCard {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 200rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-right: $spacing-sm;
+}
+
+// 举报入口（…）：64rpx 触达区，圆点图标在头像行右侧，与文字行错位
+.feedMore {
+  @include flex-center;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.feedAvatar {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-round;
+}
+
+.feedName {
+  font-size: $font-size-xs;
+  color: $color-text-primary;
+  margin-top: 8rpx;
+}
+
+.feedPoi {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.feedThumb {
+  width: 100%;
+  height: 110rpx;
+  border-radius: $radius-sm;
+  margin-top: $spacing-sm;
+}
+
+.feedEmpty {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.freeEntry {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx dashed $color-border;
+  border-radius: $radius-md;
+}
+
+.freeText {
+  font-size: $font-size-sm;
+  color: $color-primary;
+}
+
+// ---------- 时间轴 ----------
+.dayGroup {
+  position: relative;
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md 0 $spacing-sm;
+}
+
+.dayDot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: $radius-round;
+  background: $color-accent;
+  flex-shrink: 0;
+}
+
+.dayLabel {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.dayBody {
+  margin-left: 9rpx;
+  padding-left: $spacing-lg;
+  border-left: 2rpx solid $color-divider;
+}
+
+.itemRow {
+  position: relative;
+  padding-bottom: $spacing-md;
+}
+
+.nodeDot {
+  position: absolute;
+  left: calc(-1 * $spacing-lg - 7rpx);
+  top: 22rpx;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 3rpx solid $color-border;
+}
+
+.nodeDotDone {
+  background: $color-success;
+  border-color: $color-success;
+}
+
+.itemContent {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.itemIcon {
+  flex-shrink: 0;
+}
+
+.itemPoi {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.itemSlot {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  flex-shrink: 0;
+}
+
+.itemMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 6rpx;
+}
+
+.checkinInfo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: $spacing-sm;
+}
+
+.checkinAvatars {
+  display: flex;
+}
+
+.checkinAvatar {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid $color-bg-card;
+  margin-left: -10rpx;
+
+  &:first-child {
+    margin-left: 0;
+  }
+}
+
+.checkinThumb {
+  width: 96rpx;
+  height: 72rpx;
+  border-radius: $radius-sm;
+}
+
+.doneMark {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: $font-size-sm;
+  color: $color-success;
+  font-weight: $font-weight-medium;
+}
+
+.checkinBtn {
+  display: inline-block;
+  padding: 10rpx 40rpx;
+  border-radius: $radius-round;
+  background: $gradient-accent;
+}
+
+.checkinBtnText {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+// ---------- 行尾：打卡动作 + 评论入口（R5 §6.3） ----------
+.itemFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.commentChip {
+  @include flex-center;
+  flex-shrink: 0;
+  gap: 6rpx;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  border-radius: $radius-round;
+  background: $color-bg-hover;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.commentChipText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+// ---------- 票据穿插（R5 §6.2）：当天块头部、行程行之前 ----------
+.bookingRow {
+  margin-bottom: $spacing-md;
+}
+
+.timelineEnd {
+  @include flex-center;
+  padding: $spacing-md 0;
+}
+
+.timelineEndText {
+  font-size: $font-size-xs;
+  color: $color-text-disabled;
+}

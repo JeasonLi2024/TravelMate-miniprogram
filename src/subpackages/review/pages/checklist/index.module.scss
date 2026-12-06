@@ -1,0 +1,308 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: $page-padding;
+  padding-bottom: 64rpx;
+  box-sizing: border-box;
+}
+
+.loadingBox {
+  @include flex-center;
+  padding: 200rpx 0;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: #8B857A;
+}
+
+// ---------- 顶部进度卡 ----------
+.hero {
+  background: #FFF;
+  border-radius: $radius-xl;
+  border: 2rpx solid $color-border;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.heroTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.heroInfo {
+  flex: 1;
+  min-width: 0;
+  margin-right: $spacing-sm;
+}
+
+.heroTitle {
+  display: block;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  @include text-ellipsis;
+}
+
+.heroDate {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: #8B857A;
+}
+
+.sceneChip {
+  @include flex-center;
+  flex-shrink: 0;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  background: #F3E9D2;
+  border-radius: $radius-round;
+}
+
+.sceneIcon {
+  flex-shrink: 0;
+}
+
+.sceneName {
+  font-size: $font-size-sm;
+  color: #8A6B3F;
+  font-weight: $font-weight-medium;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  margin-top: $spacing-lg;
+  gap: $spacing-lg;
+}
+
+.ring {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: $radius-round;
+  @include flex-center;
+  flex-shrink: 0;
+  background: #EBE3D5;
+}
+
+.ringInner {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: $radius-round;
+  background: #FFF;
+  @include flex-center;
+}
+
+.ringPct {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+}
+
+.progressInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.progressTitle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.progressSub {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: #8B857A;
+}
+
+// ---------- 分类分组 ----------
+.group {
+  background: #FFF;
+  border-radius: $radius-xl;
+  border: 2rpx solid $color-border;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-xs 0 $spacing-sm;
+  border-bottom: 2rpx solid #F5EFE3;
+  margin-bottom: $spacing-xs;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.groupCount {
+  font-size: $font-size-sm;
+  color: #8B857A;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-sm 0;
+}
+
+.checkbox {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-sm;
+  border: 3rpx solid #D8CFBE;
+  @include flex-center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition: all $transition-fast;
+}
+
+.checkboxOn {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+// 勾选形变：两态间 opacity/scale 过渡（AGENTS 1.5 动效语言）
+.checkMark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.checkMarkOff {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.checkMark,
+.checkMarkOff {
+  transition: opacity $transition-fast, transform $transition-fast;
+}
+
+.itemName {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  color: #4A443C;
+  transition: color $transition-fast;
+}
+
+.itemNameOn {
+  color: #B8B0A2;
+  text-decoration: line-through;
+}
+
+// ---------- 底部说明 ----------
+.footer {
+  padding: $spacing-md $spacing-sm;
+}
+
+.footerText {
+  font-size: $font-size-xs;
+  color: #B8B0A2;
+  text-align: center;
+  line-height: $line-height-normal;
+}
+
+// ---------- 场景抽屉 ----------
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 26, 20, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #FFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: $spacing-xl $page-padding calc(48rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheetTitle {
+  display: block;
+  text-align: center;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  margin-bottom: $spacing-lg;
+}
+
+.sheetItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  border: 2rpx solid $color-border;
+  border-radius: $radius-lg;
+  margin-bottom: $spacing-sm;
+}
+
+.sheetItemOn {
+  border-color: $color-primary;
+  background: #F0F4F0;
+}
+
+.sheetIcon {
+  flex-shrink: 0;
+}
+
+.sheetInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.sheetName {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.sheetDesc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-sm;
+  color: #8B857A;
+}
+
+.sheetCurrent {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.sheetCancel {
+  margin-top: $spacing-sm;
+  padding: $spacing-md;
+  @include flex-center;
+  background: #F5EFE3;
+  border-radius: $radius-button;
+}
+
+.sheetCancelText {
+  font-size: $font-size-md;
+  color: #8B857A;
+}

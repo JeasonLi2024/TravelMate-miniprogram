@@ -1,0 +1,292 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  animation: riseIn $transition-base;
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.close {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+// ---------- 总分 ----------
+.scoreCard {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+}
+
+.scoreBadge {
+  @include flex-center;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: $radius-round;
+  background: $gradient-primary;
+}
+
+.scoreNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+  line-height: $line-height-tight;
+}
+
+.scoreUnit {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.scoreInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.scoreComment {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  line-height: $line-height-normal;
+}
+
+.scoreMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xs;
+}
+
+// ---------- 维度条形 ----------
+.barsCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin-top: $spacing-md;
+}
+
+.barRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  height: 64rpx;
+}
+
+.barLabel {
+  flex-shrink: 0;
+  width: 64rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.barTrack {
+  flex: 1;
+  height: 12rpx;
+  background: $color-divider;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: $radius-round;
+  transition: width $transition-base;
+}
+
+.barScore {
+  flex-shrink: 0;
+  width: 48rpx;
+  text-align: right;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+// ---------- 问题列表 ----------
+.issueList {
+  margin-top: $spacing-md;
+}
+
+.issueRow {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-sm;
+}
+
+.issueHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.sev {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+// 严重度用色：fail 赭红实底 / warn 沙金字浅金底 / remind 灰褐字悬浮底（与 Tag 色板同源）
+.sevFail {
+  color: $color-text-white;
+  background: $color-error;
+}
+
+.sevWarn {
+  color: $color-warning;
+  background: $color-accent-bg;
+}
+
+.sevRemind {
+  color: $color-text-secondary;
+  background: $color-bg-hover;
+}
+
+.issueDim {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.dayChip {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-primary;
+  background: $color-bg-hover;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.issueMsg {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+  margin-top: $spacing-sm;
+}
+
+.allGood {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-lg $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.allGoodText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+// ---------- 一键修复 / 主动追问 ----------
+.fixWrap {
+  margin-top: $spacing-md;
+}
+
+.sectionLabel {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+}
+
+.fixRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-xs $spacing-md;
+  margin-bottom: $spacing-sm;
+  min-height: 88rpx;
+}
+
+.fixText {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+// ---------- 底部 ----------
+.actions {
+  margin-top: $spacing-md;
+}

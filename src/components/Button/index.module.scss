@@ -1,0 +1,102 @@
+@use '@/styles/variables.scss' as *;
+
+.button {
+  @include button-reset;
+  border-radius: $radius-button;
+  transition: opacity $transition-fast, transform $transition-fast;
+
+  &:active {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+}
+
+.text {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  letter-spacing: 0.02em;
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+// ---------- 类型 ----------
+.primary {
+  background: $gradient-primary;
+  .text {
+    color: $color-text-white;
+  }
+}
+
+.secondary {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  .text {
+    color: $color-primary;
+  }
+}
+
+.accent {
+  background: $gradient-accent;
+  .text {
+    color: $color-text-white;
+  }
+}
+
+.danger {
+  background: $color-error;
+  .text {
+    color: $color-text-white;
+  }
+}
+
+// ---------- 尺寸 ----------
+.lg {
+  height: $button-height-lg;
+  padding: 0 $spacing-xl;
+  .text {
+    font-size: $font-size-lg;
+  }
+}
+
+.md {
+  height: $button-height-md;
+  padding: 0 $spacing-lg;
+}
+
+.sm {
+  height: $button-height-sm;
+  padding: 0 $spacing-md;
+  .text {
+    font-size: $font-size-sm;
+  }
+}
+
+.block {
+  width: 100%;
+}
+
+.disabled {
+  opacity: 0.45;
+}
+
+.spinner {
+  width: 24rpx;
+  height: 24rpx;
+  margin-right: $spacing-sm;
+  border-radius: $radius-round;
+  border: 3rpx solid rgba(255, 255, 255, 0.4);
+  border-top-color: $color-text-white;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

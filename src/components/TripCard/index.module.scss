@@ -1,0 +1,116 @@
+@use '@/styles/variables.scss' as *;
+
+.card {
+  width: $max-content-width;
+  margin: 0 auto $spacing-md;
+  background: $color-bg-card;
+  border-radius: 24rpx;
+  border: 1rpx solid $color-border;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  overflow: hidden;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+.coverWrap {
+  position: relative;
+  height: 260rpx;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+}
+
+.coverMask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 80rpx;
+  background: linear-gradient(180deg, transparent 0%, rgba(46, 75, 63, 0.18) 100%);
+}
+
+.body {
+  padding: $spacing-md $spacing-lg $spacing-lg;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.title {
+  flex: 1;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 34rpx;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: $spacing-sm;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.badge {
+  align-self: flex-start;
+  margin-top: $spacing-sm;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+  padding: 6rpx 18rpx;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.badgeText {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.metaText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+}
+
+.avatars {
+  display: flex;
+}
+
+.avatar {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-round;
+  border: 3rpx solid $color-bg-card;
+  margin-right: -12rpx;
+}
+
+.memberCount {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}

@@ -1,0 +1,9 @@
+{
+  "name": "trips",
+  "version": "1.0.0",
+  "description": "出行搭子：出行与行程项",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

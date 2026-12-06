@@ -1,0 +1,119 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 220rpx;
+}
+
+.sourceTag {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: $spacing-lg;
+  padding: $spacing-sm $spacing-md;
+  background: $color-accent-bg;
+  border-radius: $radius-sm;
+}
+
+.sourceText {
+  font-size: $font-size-sm;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.sourceBudget {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.section {
+  margin-top: $spacing-lg;
+}
+
+.label {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.inputWrap {
+  width: $max-content-width;
+  height: 88rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+}
+
+.inputWrapGap {
+  width: $max-content-width;
+  height: 88rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+  margin-top: $spacing-sm;
+}
+
+.input {
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  width: $max-content-width;
+}
+
+.dateCell {
+  flex: 1;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+}
+
+.dateLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.dateValue {
+  display: block;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  margin-top: 6rpx;
+}
+
+.daysHint {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: $spacing-sm;
+}
+
+.daysHintWarn {
+  color: $color-warning;
+}
+
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}

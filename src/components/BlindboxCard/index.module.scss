@@ -1,0 +1,100 @@
+@use '@/styles/variables.scss' as *;
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(31, 53, 44, 0.55); // $color-primary-dark 半透明浮层底
+  z-index: 1000;
+  @include flex-center;
+  padding: $page-padding;
+}
+
+.panel {
+  width: 100%;
+  max-width: $max-content-width;
+  max-height: 88vh;
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  padding: $spacing-lg;
+  box-shadow: $shadow-popup;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.panelTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  margin-bottom: $spacing-md;
+}
+
+.canvas {
+  border-radius: $radius-md;
+  border: 1rpx solid $color-border;
+}
+
+.actions {
+  width: 100%;
+  margin-top: $spacing-lg;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+// ---------- H5 降级预览 ----------
+.h5Card {
+  width: 100%;
+  background: $color-bg-parchment;
+  border: 2rpx solid #E8D9BC;
+  border-radius: $radius-md;
+  padding: $spacing-xl $spacing-lg;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.h5Label {
+  font-size: $font-size-sm;
+  color: $color-accent;
+  letter-spacing: 4rpx;
+}
+
+.h5City {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 72rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  margin: $spacing-md 0;
+  text-align: center;
+}
+
+.h5Teaser {
+  font-size: $font-size-md;
+  line-height: $line-height-loose;
+  color: $color-text-primary;
+  text-align: center;
+  @include text-ellipsis-multi(3);
+}
+
+.h5Highlights {
+  width: 100%;
+  margin-top: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.h5Highlight {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+  @include text-ellipsis;
+}
+
+.h5Foot {
+  margin-top: $spacing-xl;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}

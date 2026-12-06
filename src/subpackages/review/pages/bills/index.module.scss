@@ -1,0 +1,351 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $color-bg-page;
+  padding: $page-padding;
+  padding-bottom: 64rpx;
+  box-sizing: border-box;
+}
+
+.loadingBox {
+  @include flex-center;
+  padding: 200rpx 0;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 顶部总览 ----------
+.hero {
+  background: $color-primary;
+  border-radius: $radius-xl;
+  padding: $spacing-xl $spacing-lg;
+  margin-bottom: $spacing-md;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroLabel {
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.heroAmount {
+  margin-top: $spacing-sm;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 64rpx;
+  font-weight: $font-weight-bold;
+  color: #FFF;
+}
+
+.heroSub {
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+// ---------- 结清建议 ----------
+.settleCard {
+  background: #F3E9D2;
+  border-radius: $radius-xl;
+  border: 2rpx solid #E8D9BC;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.settleTitle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: #8A6B3F;
+  margin-bottom: $spacing-sm;
+}
+
+.settleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-sm 0;
+  border-bottom: 2rpx dashed #E0D0B0;
+}
+
+.settleText {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+  font-size: $font-size-md;
+  color: #5A4A2F;
+}
+
+.settleAmount {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: #B98E5F;
+}
+
+.settleEmpty {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: $font-size-md;
+  color: #5A7D5C;
+  padding: $spacing-xs 0;
+}
+
+.settleNote {
+  display: block;
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: #B0A285;
+}
+
+// ---------- 成员净额 ----------
+.netsCard {
+  background: #FFF;
+  border-radius: $radius-xl;
+  border: 2rpx solid $color-border;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.netsTitle {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+}
+
+.netRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-xs 0;
+}
+
+.netAvatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: $radius-round;
+  background: $color-bg-hover;
+}
+
+.netName {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.netValue {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+}
+
+.netPos {
+  color: $color-success;
+}
+
+.netNeg {
+  color: $color-error;
+}
+
+.netZero {
+  color: $color-text-tertiary;
+}
+
+// ---------- 流水 ----------
+.flowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: $spacing-md 0 $spacing-sm;
+}
+
+.flowTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.bill {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  background: #FFF;
+  border: 2rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-sm;
+}
+
+.billAvatar {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  background: $color-bg-hover;
+  flex-shrink: 0;
+}
+
+.billMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.billLine1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.billTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  @include text-ellipsis;
+}
+
+.billAmount {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.billLine2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6rpx;
+}
+
+.billCategory {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: $font-size-xs;
+  color: #8A6B3F;
+  background: $color-accent-bg;
+  padding: 4rpx 12rpx;
+  border-radius: $radius-xs;
+  flex-shrink: 0;
+}
+
+.billMeta {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.billDelete {
+  flex-shrink: 0;
+  padding: $spacing-xs $spacing-sm;
+}
+
+.billDeleteText {
+  font-size: $font-size-xs;
+  color: $color-error;
+}
+
+// ---------- 记一笔抽屉 ----------
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 26, 20, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet {
+  width: 100%;
+  background: #FFF;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: $spacing-xl $page-padding calc(48rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.sheetTitle {
+  display: block;
+  text-align: center;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  margin-bottom: $spacing-lg;
+}
+
+.field {
+  margin-bottom: $spacing-lg;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+}
+
+.input {
+  width: 100%;
+  height: 88rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.catRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.catChip {
+  padding: $spacing-sm $spacing-md;
+  border: 2rpx solid $color-border;
+  border-radius: $radius-round;
+  background: #FFF;
+}
+
+.catChipOn {
+  border-color: $color-primary;
+  background: #F0F4F0;
+}
+
+.catInner {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.catText {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.sheetCancel {
+  margin-top: $spacing-sm;
+  padding: $spacing-md;
+  @include flex-center;
+  background: $color-bg-hover;
+  border-radius: $radius-button;
+}
+
+.sheetCancelText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}

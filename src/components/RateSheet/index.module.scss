@@ -1,0 +1,174 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78vh;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.close {
+  padding: 0 $spacing-xs;
+  display: flex;
+  align-items: center;
+}
+
+.list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.memberCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.memberHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.memberName {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.memberHint {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.starRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: 6rpx 0;
+}
+
+.starLabel {
+  width: 120rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.stars {
+  display: flex;
+  gap: 6rpx;
+}
+
+.star {
+  position: relative;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* morphicons 式两态形变：描边星常驻，实心星透明度 + 缩放过渡叠放其上 */
+.starFillOn,
+.starFillOff {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+}
+
+.starFillOn {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.starFillOff {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.55);
+}
+
+.starFillOn,
+.starFillOff {
+  transition: opacity $transition-fast, transform $transition-fast;
+}
+
+.starVal {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.commentInput {
+  margin-top: $spacing-sm;
+  height: $button-height-sm;
+  padding: 0 $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.submitBtn {
+  @include flex-center;
+  height: $button-height-md;
+  margin-top: $spacing-md;
+  background: $color-primary;
+  border-radius: $radius-round;
+}
+
+.submitting {
+  opacity: 0.6;
+}
+
+.submitText {
+  font-size: $font-size-md;
+  color: $color-text-white;
+}
+
+.foot {
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}
+
+.emptyBox {
+  @include flex-center;
+  padding: $spacing-xl 0;
+}
+
+.emptyText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}

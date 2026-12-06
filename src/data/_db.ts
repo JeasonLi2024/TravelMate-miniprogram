@@ -1,0 +1,661 @@
+// ============================================
+// Mock 共享数据集：与 types/index.ts 字段完全一致
+// 仅 H5 预览使用；weapp 端走云函数 + 云数据库
+// ============================================
+import dayjs from 'dayjs';
+import { pic, avatar } from '@/utils/constants';
+import type {
+  User,
+  Trip,
+  ItineraryItem,
+  Vote,
+  Checkin,
+  Story,
+  VideoPack,
+  Checklist,
+  Bill,
+  Reminder,
+  PlanBPlan
+} from '@/types';
+
+const NOW = dayjs();
+const d = (offsetDays: number, hour = 12) =>
+  NOW.add(offsetDays, 'day').hour(hour).minute(0).second(0).toISOString();
+/** dayjs 对象版（需要 .format() 时使用） */
+const dJ = (offsetDays: number, hour = 12) =>
+  NOW.add(offsetDays, 'day').hour(hour).minute(0).second(0);
+
+// ---------- 用户 ----------
+// 靠谱档案演示值：与 REVIEWS 口径一致（me/u2 各 2 条互评，u3 一条，u4/u5 无）
+const trustOf = (sum: number, count: number) => ({
+  completedTrips: 3,
+  lastTripAt: d(-25),
+  ratings: { sum, count }
+});
+
+export const ME: User = {
+  _id: 'u_me',
+  _openid: 'mock_me',
+  nickname: '旅行家小鹿',
+  avatarUrl: avatar(64),
+  interestTags: ['美食寻味', '人文古迹', '城市漫游'],
+  createdAt: d(-300),
+  trustProfile: trustOf(28, 6)
+};
+
+export const USERS: User[] = [
+  ME,
+  {
+    _id: 'u_2',
+    _openid: 'mock_u2',
+    nickname: '阿澈',
+    avatarUrl: avatar(91),
+    interestTags: ['自然风光', '徒步登山', '露营星空'],
+    createdAt: d(-280),
+    trustProfile: trustOf(28, 6)
+  },
+  {
+    _id: 'u_3',
+    _openid: 'mock_u3',
+    nickname: '泡泡',
+    avatarUrl: avatar(177),
+    interestTags: ['美食寻味', '摄影出片', '小众秘境'],
+    createdAt: d(-260),
+    trustProfile: trustOf(12, 3)
+  },
+  {
+    _id: 'u_4',
+    _openid: 'mock_u4',
+    nickname: '老白',
+    avatarUrl: avatar(338),
+    interestTags: ['人文古迹', '博物馆控', '夜市烟火气'],
+    createdAt: d(-240),
+    trustProfile: trustOf(0, 0)
+  },
+  {
+    _id: 'u_5',
+    _openid: 'mock_u5',
+    nickname: '桃子',
+    avatarUrl: avatar(1027),
+    interestTags: ['海岛度假', '温泉疗愈', '亲子同游'],
+    createdAt: d(-220),
+    trustProfile: trustOf(0, 0)
+  }
+];
+
+export const openidOf = (openid: string) =>
+  USERS.find((u) => u._openid === openid);
+
+// ---------- 行程项 ----------
+const item = (
+  id: string,
+  tripId: string,
+  dayIndex: number,
+  timeSlot: 'morning' | 'afternoon' | 'evening',
+  seq: number,
+  poiName: string,
+  poiType: 'sight' | 'food' | 'transport' | 'hotel',
+  estMinutes: number,
+  opts: { lat?: number; lng?: number; note?: string; checked?: string[] } = {}
+): ItineraryItem => ({
+  _id: id,
+  tripId,
+  dayIndex,
+  timeSlot,
+  seq,
+  poiName,
+  poiType,
+  lat: opts.lat,
+  lng: opts.lng,
+  estMinutes,
+  note: opts.note,
+  checkedInOpenids: opts.checked || [],
+  checkedInAvatars: (opts.checked || [])
+    .map((o) => openidOf(o)?.avatarUrl)
+    .filter(Boolean) as string[]
+});
+
+// ---------- 出行 ----------
+export const TRIPS: Trip[] = [
+  {
+    _id: 't_dali',
+    title: '洱海环线慢游记',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5'],
+    memberCount: 5,
+    memberAvatars: USERS.slice(0, 5).map((u) => u.avatarUrl),
+    startDate: '2026-10-22',
+    endDate: '2026-10-25',
+    destination: { city: '大理', name: '大理古城', lat: 25.693, lng: 100.16 },
+    status: 'finished',
+    sourceType: 'recommendation',
+    createdAt: d(-40),
+    updatedAt: d(-25)
+  },
+  {
+    _id: 't_kangding',
+    title: '川西雪线 · 温泉疗愈',
+    creatorOpenid: 'mock_u2',
+    creatorNickname: '阿澈',
+    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    memberCount: 3,
+    memberAvatars: [USERS[0], USERS[1], USERS[2]].map((u) => u.avatarUrl),
+    startDate: dJ(-2).format('YYYY-MM-DD'),
+    endDate: dJ(2).format('YYYY-MM-DD'),
+    destination: { city: '康定', name: '海螺沟', lat: 29.63, lng: 102.01 },
+    status: 'ongoing',
+    sourceType: 'blindbox',
+    createdAt: d(-20),
+    updatedAt: d(-1)
+  },
+  {
+    _id: 't_xiamen',
+    title: '厦门环岛路 · 落日计划',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u4'],
+    memberCount: 2,
+    memberAvatars: [USERS[0], USERS[3]].map((u) => u.avatarUrl),
+    startDate: dJ(2).format('YYYY-MM-DD'),
+    endDate: dJ(5).format('YYYY-MM-DD'),
+    destination: { city: '厦门', name: '环岛路', lat: 24.44, lng: 118.11 },
+    status: 'voting',
+    sourceType: 'manual',
+    createdAt: d(-6),
+    updatedAt: d(-1),
+    safetyConfirm: { openids: ['mock_u4'], updatedAt: d(-1) }
+  },
+  {
+    _id: 't_chongqing',
+    title: '重庆火锅江湖 · 3日暴走',
+    creatorOpenid: 'mock_u2',
+    creatorNickname: '阿澈',
+    memberOpenids: ['mock_me', 'mock_u2'],
+    memberCount: 2,
+    memberAvatars: [USERS[0], USERS[1]].map((u) => u.avatarUrl),
+    startDate: '2027-01-01',
+    endDate: '2027-01-03',
+    destination: { city: '重庆', name: '解放碑', lat: 29.56, lng: 106.55 },
+    status: 'planning',
+    sourceType: 'manual',
+    createdAt: d(-3),
+    updatedAt: d(-3)
+  },
+  {
+    _id: 't_mohe',
+    title: '漠河极光追光之旅',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u3', 'mock_u5'],
+    memberCount: 3,
+    memberAvatars: [USERS[0], USERS[2], USERS[4]].map((u) => u.avatarUrl),
+    startDate: '2026-12-28',
+    endDate: '2026-12-30',
+    destination: { city: '漠河', name: '北极村', lat: 53.48, lng: 122.35 },
+    status: 'planning',
+    sourceType: 'blindbox',
+    createdAt: d(-2),
+    updatedAt: d(-2)
+  },
+  {
+    _id: 't_qinghai',
+    title: '青海湖骑行少年',
+    creatorOpenid: 'mock_u4',
+    creatorNickname: '老白',
+    memberOpenids: ['mock_me', 'mock_u4', 'mock_u5'],
+    memberCount: 3,
+    memberAvatars: [USERS[0], USERS[3], USERS[4]].map((u) => u.avatarUrl),
+    startDate: '2026-08-10',
+    endDate: '2026-08-13',
+    destination: { city: '西宁', name: '青海湖', lat: 36.88, lng: 100.21 },
+    status: 'finished',
+    sourceType: 'manual',
+    createdAt: d(-102),
+    updatedAt: d(-95)
+  }
+];
+
+// ---------- 行程项（关联行程） ----------
+export const ITINERARIES: ItineraryItem[] = [
+  // ---- 大理（已结束，4 天，全部打卡） ----
+  item('it_d1_1', 't_dali', 1, 'morning', 1, '大理古城', 'sight', 180, {
+    lat: 25.693, lng: 100.16, note: '五华楼看全景', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d1_2', 't_dali', 1, 'morning', 2, '再回首凉鸡米线', 'food', 60, {
+    lat: 25.692, lng: 100.161, checked: ['mock_me', 'mock_u3', 'mock_u4']
+  }),
+  item('it_d1_3', 't_dali', 1, 'afternoon', 1, '崇圣寺三塔', 'sight', 150, {
+    lat: 25.72, lng: 100.14, checked: ['mock_me', 'mock_u2', 'mock_u5']
+  }),
+  item('it_d1_4', 't_dali', 1, 'evening', 1, '人民路夜市', 'food', 120, {
+    lat: 25.694, lng: 100.158, note: '烤乳扇必吃', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d2_1', 't_dali', 2, 'morning', 1, '喜洲古镇', 'sight', 210, {
+    lat: 25.856, lng: 100.128, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d2_2', 't_dali', 2, 'morning', 2, '喜洲破酥粑粑', 'food', 40, {
+    lat: 25.855, lng: 100.129, checked: ['mock_me', 'mock_u2']
+  }),
+  item('it_d2_3', 't_dali', 2, 'afternoon', 1, '海舌生态公园', 'sight', 120, {
+    lat: 25.79, lng: 100.14, checked: ['mock_me', 'mock_u3', 'mock_u5']
+  }),
+  item('it_d2_4', 't_dali', 2, 'evening', 1, '双廊海景晚餐', 'food', 90, {
+    lat: 25.958, lng: 100.185, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d3_1', 't_dali', 3, 'morning', 1, '环海西路骑行', 'transport', 240, {
+    lat: 25.72, lng: 100.15, note: '电动车环海', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d3_2', 't_dali', 3, 'afternoon', 1, '小普陀', 'sight', 60, {
+    lat: 25.9, lng: 100.2, checked: ['mock_me', 'mock_u2', 'mock_u5']
+  }),
+  item('it_d3_3', 't_dali', 3, 'evening', 1, '才村码头日落', 'sight', 90, {
+    lat: 25.7, lng: 100.16, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_d4_1', 't_dali', 4, 'morning', 1, '寂照庵', 'sight', 120, {
+    lat: 25.68, lng: 100.14, note: '斋饭值得排队', checked: ['mock_me', 'mock_u3', 'mock_u4']
+  }),
+  item('it_d4_2', 't_dali', 4, 'afternoon', 1, '返程大理站', 'transport', 60, {
+    checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+
+  // ---- 康定（进行中，5 天，day1/2 已打卡，day3 上午已打卡） ----
+  item('it_k1_1', 't_kangding', 1, 'morning', 1, '木格措景区', 'sight', 210, {
+    lat: 30.13, lng: 101.9, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k1_2', 't_kangding', 1, 'morning', 2, '磨西老街藏面', 'food', 50, {
+    lat: 29.632, lng: 102.011, checked: ['mock_me', 'mock_u2']
+  }),
+  item('it_k1_3', 't_kangding', 1, 'afternoon', 1, '海螺沟冰川森林公园', 'sight', 240, {
+    lat: 29.6, lng: 102.02, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k1_4', 't_kangding', 1, 'evening', 1, '磨西古镇夜逛', 'sight', 90, {
+    lat: 29.633, lng: 102.01, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k2_1', 't_kangding', 2, 'morning', 1, '红石滩', 'sight', 120, {
+    lat: 29.58, lng: 102.05, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k2_2', 't_kangding', 2, 'afternoon', 1, '二号营地温泉', 'hotel', 180, {
+    lat: 29.61, lng: 102.03, note: '雪山下的温泉', checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k2_3', 't_kangding', 2, 'evening', 1, '藏式火锅', 'food', 100, {
+    lat: 29.631, lng: 102.012, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_k3_1', 't_kangding', 3, 'morning', 1, '折多山观景台', 'sight', 90, {
+    lat: 30.02, lng: 101.88, note: '垭口风大注意保暖', checked: ['mock_me']
+  }),
+  item('it_k3_2', 't_kangding', 3, 'afternoon', 1, '康定情歌广场', 'sight', 120, {
+    lat: 30.05, lng: 101.96
+  }),
+  item('it_k3_3', 't_kangding', 3, 'evening', 1, '康定夜市', 'food', 90, {
+    lat: 30.051, lng: 101.962
+  }),
+  item('it_k4_1', 't_kangding', 4, 'morning', 1, '新都桥摄影天堂', 'sight', 180, {
+    lat: 30.05, lng: 101.5
+  }),
+  item('it_k4_2', 't_kangding', 4, 'afternoon', 1, '塔公草原', 'sight', 150, {
+    lat: 30.42, lng: 101.51
+  }),
+  item('it_k4_3', 't_kangding', 4, 'evening', 1, '牧民家访 · 酥油茶', 'food', 90, {}),
+  item('it_k5_1', 't_kangding', 5, 'morning', 1, '返程甘孜格萨尔机场', 'transport', 120, {}),
+
+  // ---- 厦门（投票中，行程未定） ----
+  item('it_x1_1', 't_xiamen', 1, 'evening', 1, '中山路步行街', 'food', 120, {}),
+
+  // ---- 青海湖（已结束，4 天） ----
+  item('it_q1_1', 't_qinghai', 1, 'morning', 1, '塔尔寺', 'sight', 180, {
+    lat: 36.48, lng: 101.57, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  }),
+  item('it_q1_2', 't_qinghai', 1, 'afternoon', 1, '日月山', 'sight', 90, {
+    lat: 36.24, lng: 101.12, checked: ['mock_me', 'mock_u4']
+  }),
+  item('it_q2_1', 't_qinghai', 2, 'morning', 1, '二郎剑景区', 'sight', 180, {
+    lat: 36.58, lng: 100.24, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  }),
+  item('it_q2_2', 't_qinghai', 2, 'afternoon', 1, '湖畔骑行', 'transport', 200, {
+    lat: 36.62, lng: 100.19, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  }),
+  item('it_q3_1', 't_qinghai', 3, 'morning', 1, '茶卡盐湖', 'sight', 240, {
+    lat: 36.77, lng: 99.1, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  }),
+  item('it_q4_1', 't_qinghai', 4, 'morning', 1, '返程西宁 · 莫家街', 'food', 120, {
+    lat: 36.62, lng: 101.78, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  })
+];
+
+// ---------- 投票 ----------
+const itinOf = (id: string) => ITINERARIES.find((i) => i._id === id);
+
+export const VOTES: Vote[] = [
+  {
+    _id: 'v_dali1',
+    tripId: 't_dali',
+    title: 'Day2 上午去哪儿',
+    options: [
+      { id: 'opt_d1', label: '喜洲古镇', poiName: '喜洲古镇', voteCount: 4 },
+      { id: 'opt_d2', label: '苍山索道', poiName: '苍山', voteCount: 1 }
+    ],
+    maxVotesPerUser: 1,
+    deadline: d(-38, 20),
+    status: 'closed',
+    resultOptionId: 'opt_d1',
+    createdBy: 'mock_me',
+    createdAt: d(-39),
+    myOptionIds: ['opt_d1'],
+    creatorNickname: '旅行家小鹿'
+  },
+  {
+    _id: 'v_xiamen1',
+    tripId: 't_xiamen',
+    title: '首晚住宿选哪儿',
+    options: [
+      { id: 'opt_x1', label: '曾厝垵海景民宿', poiName: '曾厝垵', lat: 24.434, lng: 118.105, voteCount: 2 },
+      { id: 'opt_x2', label: '环岛路海景酒店', poiName: '环岛路', lat: 24.44, lng: 118.11, voteCount: 1 },
+      { id: 'opt_x3', label: '中山路老城客栈', poiName: '中山路', lat: 24.455, lng: 118.08, voteCount: 1 }
+    ],
+    maxVotesPerUser: 2,
+    deadline: NOW.add(2, 'day').toISOString(),
+    status: 'open',
+    createdBy: 'mock_me',
+    createdAt: d(-1),
+    myOptionIds: ['opt_x1', 'opt_x2'],
+    creatorNickname: '旅行家小鹿'
+  }
+];
+
+/** 投票明细（限票校验用） */
+export const VOTE_RECORDS: {
+  _id: string;
+  voteId: string;
+  optionId: string;
+  _openid: string;
+  createdAt: string;
+}[] = [
+  { _id: 'vr1', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_me', createdAt: d(-39) },
+  { _id: 'vr2', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_u2', createdAt: d(-39) },
+  { _id: 'vr3', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_u3', createdAt: d(-38) },
+  { _id: 'vr4', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_u4', createdAt: d(-38) },
+  { _id: 'vr5', voteId: 'v_dali1', optionId: 'opt_d2', _openid: 'mock_u5', createdAt: d(-38) },
+  { _id: 'vr6', voteId: 'v_xiamen1', optionId: 'opt_x1', _openid: 'mock_u4', createdAt: d(-1) },
+  { _id: 'vr7', voteId: 'v_xiamen1', optionId: 'opt_x1', _openid: 'mock_me', createdAt: d(-1) },
+  { _id: 'vr8', voteId: 'v_xiamen1', optionId: 'opt_x2', _openid: 'mock_me', createdAt: d(-1) },
+  { _id: 'vr9', voteId: 'v_xiamen1', optionId: 'opt_x3', _openid: 'mock_u4', createdAt: d(-1) }
+];
+
+// ---------- 打卡 ----------
+const checkin = (
+  id: string,
+  tripId: string,
+  _openid: string,
+  itineraryId: string | undefined,
+  poiName: string,
+  lat: number,
+  lng: number,
+  freeCheckin: boolean,
+  photoIds: number[],
+  note: string,
+  checkedAt: string
+): Checkin => ({
+  _id: id,
+  tripId,
+  _openid,
+  itineraryId,
+  poiName,
+  lat,
+  lng,
+  freeCheckin,
+  photos: photoIds.map((_, i) => `cloud://mock/${tripId}/${id}/${i + 1}.jpg`),
+  photoUrls: photoIds.map((pid) => pic(pid, 750, 500)),
+  note,
+  checkedAt,
+  createdAt: checkedAt,
+  nickname: openidOf(_openid)?.nickname,
+  avatarUrl: openidOf(_openid)?.avatarUrl
+});
+
+export const CHECKINS: Checkin[] = [
+  // ---- 大理 ----
+  checkin('ck_d1', 't_dali', 'mock_me', 'it_d1_1', '大理古城', 25.693, 100.16, false,
+    [1082, 787], '洋人街的阳光刚刚好', d(-24, 10)),
+  checkin('ck_d2', 't_dali', 'mock_u2', 'it_d1_1', '大理古城', 25.693, 100.159, false,
+    [1082], '城墙根下晒太阳', d(-24, 11)),
+  checkin('ck_d3', 't_dali', 'mock_me', 'it_d1_2', '再回首凉鸡米线', 25.692, 100.161, false,
+    [312], '米线必点，酸甜口绝了', d(-24, 12)),
+  checkin('ck_d4', 't_dali', 'mock_me', 'it_d1_3', '崇圣寺三塔', 25.72, 100.14, false,
+    [1036], '三塔倒影经典机位', d(-24, 15)),
+  checkin('ck_d5', 't_dali', 'mock_u2', 'it_d2_1', '喜洲古镇', 25.856, 100.128, false,
+    [787, 3], '稻田边喝咖啡', d(-23, 10)),
+  checkin('ck_d6', 't_dali', 'mock_u3', 'it_d2_2', '喜洲破酥粑粑', 25.855, 100.129, false,
+    [401], '排队半小时，值得', d(-23, 11)),
+  checkin('ck_d7', 't_dali', 'mock_me', 'it_d3_1', '环海西路', 25.72, 100.15, false,
+    [1015, 1018, 1044], '一路都是风和湖', d(-22, 14)),
+  checkin('ck_d8', 't_dali', 'mock_u4', 'it_d3_3', '才村码头', 25.7, 100.16, false,
+    [1018], '日落时分的洱海', d(-22, 19)),
+  checkin('ck_d9', 't_dali', 'mock_me', undefined, '双廊某家无名咖啡馆', 25.958, 100.186, true,
+    [1039], '自由打卡：路过随手拍', d(-22, 16)),
+
+  // ---- 康定（进行中） ----
+  checkin('ck_k1', 't_kangding', 'mock_me', 'it_k1_1', '木格措景区', 30.13, 101.9, false,
+    [1015, 1036], '高山湖水蓝得不像话', d(-2, 10)),
+  checkin('ck_k2', 't_kangding', 'mock_u2', 'it_k1_1', '木格措景区', 30.131, 101.901, false,
+    [1015], '七色海打卡', d(-2, 10)),
+  checkin('ck_k3', 't_kangding', 'mock_u3', 'it_k1_3', '海螺沟冰川森林公园', 29.6, 102.02, false,
+    [1039, 1044], '冰川就在眼前！', d(-2, 15)),
+  checkin('ck_k4', 't_kangding', 'mock_me', 'it_k2_2', '二号营地温泉', 29.61, 102.03, false,
+    [1080], '雪山温泉yyds', d(-1, 16)),
+  checkin('ck_k5', 't_kangding', 'mock_u2', 'it_k2_2', '二号营地温泉', 29.611, 102.031, false,
+    [1080, 570], '泡完皮肤滑滑的', d(-1, 17)),
+  checkin('ck_k6', 't_kangding', 'mock_me', 'it_k3_1', '折多山观景台', 30.02, 101.88, false,
+    [1044], '垭口经幡与云海', d(0, 9))
+];
+
+// ---------- 故事 / 素材包（大理已生成） ----------
+export const STORIES: Story[] = [
+  {
+    _id: 'st_dali',
+    tripId: 't_dali',
+    chapters: [
+      {
+        dayIndex: 1,
+        date: '2026-10-22',
+        title: '古城的第一缕风',
+        content: '你在五华楼上看完整片灰瓦，风从洱海的方向吹上来。凉鸡米线的酸甜恰好压住了午后的燥意，晚上人民路的烟火气把一天的疲惫都收走了。',
+        photoFileIds: ['cloud://mock/t_dali/ck_d1/1.jpg'],
+        photoUrls: [pic(1082, 750, 500), pic(312, 750, 500)],
+        locationNames: ['大理古城', '人民路夜市']
+      },
+      {
+        dayIndex: 2,
+        date: '2026-10-23',
+        title: '喜洲的稻田与粑粑',
+        content: '你在稻田边喝完那杯咖啡，破酥粑粑的排队没有白等。海舌的水面向你展示了另一种蓝，晚上的海景餐桌上，所有人都在等同一轮落日。',
+        photoFileIds: ['cloud://mock/t_dali/ck_d5/1.jpg'],
+        photoUrls: [pic(787, 750, 500), pic(401, 750, 500)],
+        locationNames: ['喜洲古镇', '海舌生态公园']
+      },
+      {
+        dayIndex: 3,
+        date: '2026-10-24',
+        title: '环海西路的风是自由形状',
+        content: '电动车碾过一整段环海西路，你在小普陀停下看海鸥。才村码头的日落把湖面染成金色，你举起手机的时候，谁都没有说话。',
+        photoFileIds: ['cloud://mock/t_dali/ck_d7/1.jpg'],
+        photoUrls: [pic(1015, 750, 500), pic(1018, 750, 500)],
+        locationNames: ['环海西路', '才村码头']
+      },
+      {
+        dayIndex: 4,
+        date: '2026-10-25',
+        title: '在寂照庵说再见',
+        content: '最后一天你在寂照庵排队吃斋饭，多肉拼盆精致得像画。返程的高铁上，大家已经在计划下一次出发。',
+        photoFileIds: ['cloud://mock/t_dali/ck_d6/1.jpg'],
+        photoUrls: [pic(3, 750, 500)],
+        locationNames: ['寂照庵']
+      }
+    ],
+    model: 'mock-model',
+    createdAt: d(-24)
+  }
+];
+
+export const VIDEO_PACKS: VideoPack[] = [
+  {
+    _id: 'vp_dali',
+    tripId: 't_dali',
+    durationTemplate: '30s',
+    storyboard: [
+      { shotId: 's1', photoRef: 'cloud://mock/t_dali/ck_d1/1.jpg', photoUrl: pic(1082, 750, 500), durationSec: 2, caption: '出发，去有风的地方', transition: '定格开场', filter: '复古胶片' },
+      { shotId: 's2', photoRef: 'cloud://mock/t_dali/ck_d1/2.jpg', photoUrl: pic(312, 750, 500), durationSec: 1.5, caption: '一碗米线开启旅程', transition: '叠化', filter: '暖阳' },
+      { shotId: 's3', photoRef: 'cloud://mock/t_dali/ck_d4/1.jpg', photoUrl: pic(1036, 750, 500), durationSec: 2, caption: '三塔之下风马旗响', transition: '运镜', filter: '清透' },
+      { shotId: 's4', photoRef: 'cloud://mock/t_dali/ck_d5/1.jpg', photoUrl: pic(787, 750, 500), durationSec: 1.5, caption: '喜洲的稻田在发呆', transition: '闪切', filter: '暖阳' },
+      { shotId: 's5', photoRef: 'cloud://mock/t_dali/ck_d6/1.jpg', photoUrl: pic(401, 750, 500), durationSec: 1.5, caption: '排队的快乐是粑粑味', transition: '叠化', filter: '暖阳' },
+      { shotId: 's6', photoRef: 'cloud://mock/t_dali/ck_d7/1.jpg', photoUrl: pic(1015, 750, 500), durationSec: 2, caption: '环海西路全是自由的风', transition: '运镜', filter: '清透' },
+      { shotId: 's7', photoRef: 'cloud://mock/t_dali/ck_d8/1.jpg', photoUrl: pic(1018, 750, 500), durationSec: 2, caption: '把日落装进口袋', transition: '叠化', filter: '对比' },
+      { shotId: 's8', photoRef: 'cloud://mock/t_dali/ck_d9/1.jpg', photoUrl: pic(1039, 750, 500), durationSec: 3, caption: '下一次出发，已经在路上', transition: '定格结尾', filter: '复古胶片' }
+    ],
+    bgm: {
+      mood: '轻快治愈',
+      bpm: '100-120',
+      styleTags: ['木吉他民谣', '清新电子', 'Lo-Fi 慢摇'],
+      tracks: ['轻快的木吉他扫弦', '带口哨的清新电子', 'Lo-Fi 慢节奏节拍']
+    },
+    script: {
+      open: '如果生活有开关，那一定是洱海的风',
+      ending: '旅程会结束，但风会记得我们'
+    },
+    createdAt: d(-23)
+  }
+];
+
+// ---------- 打包清单 / AA 账单 / 提醒 ----------
+export const CHECKLISTS: Checklist[] = [
+  {
+    _id: 'cl_kangding_me',
+    tripId: 't_kangding',
+    ownerOpenid: 'mock_me',
+    scene: '徒步',
+    generatedBy: 'template',
+    updatedAt: d(-1),
+    items: [
+      { id: 'it_0_证件', name: '身份证', category: '证件', checked: true },
+      { id: 'it_1_证件', name: '现金 / 银行卡', category: '证件', checked: true },
+      { id: 'it_2_衣物', name: '登山鞋', category: '衣物', checked: true },
+      { id: 'it_3_衣物', name: '冲锋衣 / 速干衣', category: '衣物', checked: false },
+      { id: 'it_4_其他', name: '登山杖', category: '其他', checked: false },
+      { id: 'it_5_数码', name: '头灯 / 手电', category: '数码', checked: false },
+      { id: 'it_6_药品', name: '驱蚊液', category: '药品', checked: true },
+      { id: 'it_7_药品', name: '急救包 / 创可贴', category: '药品', checked: false },
+      { id: 'it_8_其他', name: '雨衣', category: '其他', checked: false },
+      { id: 'it_9_数码', name: '手机充电器', category: '数码', checked: true },
+      { id: 'it_10_数码', name: '充电宝', category: '数码', checked: true },
+      { id: 'it_11_洗护', name: '牙刷牙膏', category: '洗护', checked: false }
+    ]
+  }
+];
+
+export const BILLS: Bill[] = [
+  {
+    _id: 'b_kd_1',
+    tripId: 't_kangding',
+    payerOpenid: 'mock_u3',
+    payerNickname: '泡泡',
+    payerAvatar: avatar(177),
+    amount: 86.5,
+    title: '磨西古镇晚饭',
+    category: '餐饮',
+    involvedOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    createdAt: d(-1, 18)
+  },
+  {
+    _id: 'b_kd_2',
+    tripId: 't_kangding',
+    payerOpenid: 'mock_u2',
+    payerNickname: '阿澈',
+    payerAvatar: avatar(91),
+    amount: 300,
+    title: '海螺沟民宿两晚',
+    category: '住宿',
+    involvedOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    createdAt: d(-2, 15)
+  },
+  {
+    _id: 'b_kd_3',
+    tripId: 't_kangding',
+    payerOpenid: 'mock_me',
+    payerNickname: '旅行家小鹿',
+    payerAvatar: avatar(64),
+    amount: 45,
+    title: '成都往返包车油费',
+    category: '交通',
+    involvedOpenids: ['mock_me', 'mock_u2'],
+    createdAt: d(-2, 9)
+  }
+];
+
+export const REMINDERS: Reminder[] = [
+  {
+    _id: 'r_kd_slot1',
+    tripId: 't_kangding',
+    type: 'itinerary_slot',
+    title: '康定 · 第3天 09:00 该去海螺沟冰川观景台了',
+    fireAt: d(0, 9),
+    targetOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    readBy: [],
+    createdAt: d(-1, 20)
+  },
+  {
+    _id: 'r_kd_start',
+    tripId: 't_kangding',
+    type: 'trip_start',
+    title: '「川西雪线 · 温泉疗愈」明天出发，记得核对打包清单',
+    fireAt: d(-2, 8),
+    targetOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    readBy: ['mock_me'],
+    createdAt: d(-3, 8)
+  },
+  {
+    _id: 'r_kd_slot2',
+    tripId: 't_kangding',
+    type: 'itinerary_slot',
+    title: '康定 · 第3天 14:00 该去雅家梗红石滩了',
+    fireAt: d(0, 14),
+    targetOpenids: ['mock_me', 'mock_u2', 'mock_u3'],
+    readBy: [],
+    createdAt: d(-1, 20)
+  },
+  {
+    _id: 'r_xm_safety',
+    tripId: 't_xiamen',
+    type: 'safety_confirm',
+    title: '「厦门环岛路 · 落日计划」后天出发，请确认行程要素与应急信息',
+    fireAt: d(0, 8),
+    targetOpenids: ['mock_me', 'mock_u4'],
+    readBy: [],
+    createdAt: d(0, 8)
+  }
+];
+
+// ---------- 引用工具 ----------
+export const itinOfTrip = (tripId: string) =>
+  ITINERARIES.filter((i) => i.tripId === tripId);
+export const votesOfTrip = (tripId: string) =>
+  VOTES.filter((v) => v.tripId === tripId);
+export { itinOf };
+
+/** Plan B 建议缓存（ai mock 落库，trips mock 读取——与云端 planb 集合语义一致） */
+export const PLANB_CACHE = new Map<string, PlanBPlan>();
+
+// ---------- 行程互评（t_dali 演示数据） ----------
+export const REVIEWS: {
+  tripId: string;
+  fromOpenid: string;
+  toOpenid: string;
+  dims: { punctual: number; friendly: number; safety: number };
+  comment?: string;
+  createdAt: string;
+}[] = [
+  { tripId: 't_dali', fromOpenid: 'mock_u2', toOpenid: 'mock_me', dims: { punctual: 5, friendly: 5, safety: 5 }, comment: '全程靠谱，攻略做得好', createdAt: d(-20) },
+  { tripId: 't_dali', fromOpenid: 'mock_u3', toOpenid: 'mock_me', dims: { punctual: 4, friendly: 5, safety: 4 }, createdAt: d(-19) },
+  { tripId: 't_dali', fromOpenid: 'mock_u4', toOpenid: 'mock_u2', dims: { punctual: 5, friendly: 4, safety: 5 }, createdAt: d(-20) },
+  { tripId: 't_dali', fromOpenid: 'mock_me', toOpenid: 'mock_u2', dims: { punctual: 5, friendly: 4, safety: 5 }, comment: '摄影担当，稳', createdAt: d(-18) },
+  { tripId: 't_dali', fromOpenid: 'mock_u5', toOpenid: 'mock_u3', dims: { punctual: 3, friendly: 5, safety: 4 }, createdAt: d(-19) }
+];

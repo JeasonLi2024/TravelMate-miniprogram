@@ -1,0 +1,47 @@
+@use '@/styles/variables.scss' as *;
+
+.grid {
+  display: flex;
+  gap: $spacing-xs;
+}
+
+.cell {
+  flex: 1;
+  min-width: 0;
+  @include flex-center;
+  gap: 6rpx;
+  height: 68rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-sm;
+  transition:
+    transform $transition-fast,
+    background $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.cellActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.cellDisabled {
+  opacity: 0.55;
+}
+
+.cellText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  white-space: nowrap;
+}
+
+.cellTextActive {
+  font-size: $font-size-xs;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+}

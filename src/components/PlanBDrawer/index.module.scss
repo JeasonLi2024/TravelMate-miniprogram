@@ -1,0 +1,160 @@
+@use '@/styles/variables.scss' as *;
+
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.close {
+  padding: 0 $spacing-xs;
+  display: flex;
+  align-items: center;
+}
+
+.forecastCard {
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.forecastText {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: #8A6B3F;
+  margin-bottom: 8rpx;
+}
+
+.forecastHint {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+.suggestList {
+  max-height: 520rpx;
+  overflow-y: auto;
+  margin-bottom: $spacing-md;
+}
+
+.suggestRow {
+  display: flex;
+  gap: $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  margin-bottom: $spacing-sm;
+
+  &.suggestRowOn {
+    border-color: $color-accent;
+    background: $color-accent-bg;
+  }
+}
+
+.checkbox {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-xs;
+  background: $color-bg-card;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4rpx;
+}
+
+.checkboxMark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* morphicons 式勾选形变：透明度 + 缩放过渡（AGENTS 1.4/1.5，纯 CSS） */
+.checkboxMarkOff {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.checkboxMark,
+.checkboxMarkOff {
+  transition: opacity $transition-fast, transform $transition-fast;
+}
+
+.suggestArrowText {
+  font-size: $font-size-xs;
+  color: $color-accent;
+}
+
+.suggestBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestRoute {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  text-decoration: line-through;
+}
+
+.suggestArrow {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  margin: 6rpx 0;
+}
+
+.suggestPoi {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.suggestReason {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: 6rpx;
+  line-height: $line-height-normal;
+}

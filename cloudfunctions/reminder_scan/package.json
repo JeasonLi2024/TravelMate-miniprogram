@@ -1,0 +1,9 @@
+{
+  "name": "reminder_scan",
+  "version": "1.0.0",
+  "description": "出行搭子：定时扫描行程事项生成站内提醒",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^4.0.2"
+  }
+}

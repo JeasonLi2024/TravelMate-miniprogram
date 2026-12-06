@@ -1,0 +1,243 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 120rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 封面 ----------
+.cover {
+  padding: $spacing-xl $spacing-lg $spacing-lg;
+  text-align: center;
+}
+
+.coverTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.coverMeta {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+}
+
+// ---------- 章节 ----------
+.chapter {
+  margin-top: $spacing-lg;
+}
+
+.chapterHead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-sm;
+  padding: $spacing-md $page-padding;
+  background: rgba(250, 246, 239, 0.92);
+  backdrop-filter: blur(8px);
+  margin: 0 (-$page-padding);
+}
+
+.chapterDay {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.chapterDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.chapterTitle {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  @include text-ellipsis;
+}
+
+.photoBlock {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx 24rpx 0 0;
+  overflow: hidden;
+}
+
+.photoMain {
+  width: 100%;
+  height: 380rpx;
+}
+
+.photoSubGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6rpx;
+  padding: 6rpx;
+}
+
+.photoSub {
+  width: 100%;
+  height: 150rpx;
+  border-radius: $radius-sm;
+}
+
+.contentCard {
+  background: $color-bg-parchment;
+  border: 1rpx solid $color-border;
+  border-top: none;
+  border-radius: 0 0 24rpx 24rpx;
+  padding: $spacing-lg;
+}
+
+.contentText {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  line-height: $line-height-loose;
+  color: #5d4b32;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: $spacing-md;
+  padding-top: $spacing-sm;
+  border-top: 1rpx dashed rgba(93, 75, 50, 0.3);
+}
+
+.metaText {
+  font-size: $font-size-xs;
+  color: rgba(93, 75, 50, 0.75);
+}
+
+// ---------- 尾页 ----------
+.ending {
+  @include flex-center;
+  flex-direction: column;
+  padding: $spacing-xl 0 $spacing-lg;
+}
+
+.endingAvatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: $radius-round;
+  border: 4rpx solid $color-accent-bg;
+}
+
+.endingText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: $spacing-md;
+}
+
+.endingQuote {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  color: $color-primary;
+  margin-top: $spacing-sm;
+}
+
+.endingBtns {
+  display: flex;
+  gap: $spacing-md;
+  margin-top: $spacing-lg;
+}
+
+// ---------- T16：故行长图浮层（canvas 之后才是正常文档流操作区，AGENTS 1.9） ----------
+.posterMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+  @include flex-center;
+}
+
+.posterPanel {
+  width: 640rpx;
+  max-height: 82vh;
+  padding: $spacing-lg;
+  background: $color-bg-page;
+  border-radius: 32rpx;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  animation: riseIn $transition-base;
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.posterHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.posterTitleRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.posterTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.posterClose {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.posterScroll {
+  height: 56vh;
+  border-radius: $radius-md;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.posterCanvas {
+  display: block;
+  width: 260px;
+  margin: 0 auto;
+}
+
+.posterActions {
+  margin-top: $spacing-md;
+}

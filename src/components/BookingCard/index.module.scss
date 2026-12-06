@@ -1,0 +1,84 @@
+@use '@/styles/variables.scss' as *;
+
+.card {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  box-sizing: border-box;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.kindBadge {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  flex-shrink: 0;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.kindText {
+  font-size: $font-size-xs;
+  color: #8a6b3f;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: $spacing-sm;
+}
+
+.metaText {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+// 凭证码：等宽字体强调
+.codeText {
+  font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: #8a6b3f;
+  letter-spacing: 0.04em;
+}
+
+.note {
+  display: block;
+  margin-top: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+.photoRow {
+  display: flex;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.photo {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: $radius-sm;
+  background: $color-bg-hover;
+}

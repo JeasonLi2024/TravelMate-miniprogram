@@ -1,0 +1,332 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 80rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+}
+
+.tieNote {
+  display: block;
+  width: $max-content-width;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  background: $color-bg-hover;
+  border-radius: $radius-sm;
+  padding: $spacing-sm $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+// ---- 日期投票：可用性网格（行=候选日期段，列=成员，格=意向） ----
+.gridCard {
+  width: $max-content-width;
+  margin-top: $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  box-sizing: border-box;
+}
+
+.gridRow {
+  display: flex;
+  align-items: center;
+  padding: $spacing-xs 0;
+}
+
+.gridHead {
+  border-bottom: 1rpx solid $color-divider;
+  padding-bottom: $spacing-sm;
+}
+
+.gridOptionHead {
+  flex: 1.6;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.gridMember {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridOption {
+  flex: 1.6;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.gridLabel {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridCell {
+  flex: 1;
+  text-align: center;
+  font-size: $font-size-xs;
+}
+
+.cellHot {
+  color: $color-primary;
+  font-weight: $font-weight-bold;
+}
+
+.cellWant {
+  color: $color-primary;
+}
+
+.cellMeh {
+  color: $color-error;
+}
+
+.cellOut {
+  color: $color-text-tertiary;
+}
+
+.cellNone {
+  color: $color-text-disabled;
+}
+
+.gridBestRow {
+  background: rgba(185, 142, 95, 0.1);
+  border-radius: $radius-sm;
+  padding: $spacing-xs $spacing-sm;
+  margin: 0 (-$spacing-sm);
+}
+
+// ---- 最佳日期 ----
+.bestCard {
+  width: $max-content-width;
+  margin-top: $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-accent-light;
+  border-radius: $radius-md;
+  padding: $spacing-md $spacing-lg;
+  box-sizing: border-box;
+}
+
+.bestLabel {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.bestValue {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  margin-top: 4rpx;
+}
+
+.bestMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+// ---- 得定日期（落锁结果） ----
+.resultCard {
+  width: $max-content-width;
+  margin-top: $spacing-xl;
+  background: $color-bg-card;
+  border: 1rpx solid $color-success;
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+  box-sizing: border-box;
+}
+
+.resultLabel {
+  font-size: $font-size-xs;
+  color: $color-success;
+  font-weight: $font-weight-medium;
+}
+
+.resultValue {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  margin-top: 8rpx;
+}
+
+.resultBtnWrap {
+  margin-top: $spacing-md;
+}
+
+.optionList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.optionCard {
+  position: relative;
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+}
+
+.optionMine {
+  border-color: $color-primary;
+}
+
+.optionWinner {
+  border-color: $color-success;
+}
+
+.optionBgBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background: rgba(185, 142, 95, 0.14);
+  transition: width 400ms ease-out;
+}
+
+.optionContent {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-lg $spacing-lg $spacing-sm;
+}
+
+.optionTextCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.dateRange {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.intentRow {
+  position: relative;
+  padding: $spacing-xs $spacing-lg $spacing-md;
+}
+
+.optionRight {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex-shrink: 0;
+}
+
+.optionLabel {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.optionCount {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.myMark {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  background: rgba(46, 75, 63, 0.08);
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+.winnerMark,
+.winnerMarkOff {
+  @include flex-center;
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: $radius-round;
+  background: $color-success;
+  transition: opacity $transition-fast, transform $transition-fast;
+}
+
+.winnerMark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.winnerMarkOff {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.decideBtn {
+  padding: 8rpx 20rpx;
+  border-radius: $radius-round;
+  background: $color-warning;
+}
+
+.decideText {
+  font-size: $font-size-xs;
+  color: $color-text-white;
+}
+
+.actions {
+  width: $max-content-width;
+  margin-top: $spacing-xl;
+}
+
+.shareHint {
+  display: block;
+  text-align: center;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: $spacing-xl;
+}

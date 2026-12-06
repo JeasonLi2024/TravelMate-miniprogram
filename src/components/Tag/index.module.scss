@@ -1,0 +1,76 @@
+@use '@/styles/variables.scss' as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 $spacing-md;
+  height: 56rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  border: 1rpx solid transparent;
+  transition: all $transition-fast;
+}
+
+.sm {
+  height: 48rpx;
+  padding: 0 $spacing-sm;
+
+  .label {
+    font-size: $font-size-xs;
+  }
+}
+
+.icon {
+  margin-right: 6rpx;
+  flex-shrink: 0;
+}
+
+.label {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+}
+
+.selected {
+  background: $color-primary;
+  .label {
+    color: $color-text-white;
+  }
+}
+
+.readonly {
+  background: transparent;
+  border-color: $color-border;
+
+  .label {
+    color: $color-text-secondary;
+    font-weight: $font-weight-normal;
+  }
+}
+
+/* block：在网格单元中通栏居中（三列对齐） */
+.block {
+  width: 100%;
+  justify-content: center;
+  box-sizing: border-box;
+
+  .label {
+    @include text-ellipsis;
+  }
+}
+
+/* 自定义标签删除按钮（不冒泡，见 onRemove） */
+.remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  margin-right: -10rpx;
+  margin-left: 2rpx;
+  border-radius: $radius-round;
+}
+
+.removeIcon {
+  flex-shrink: 0;
+}

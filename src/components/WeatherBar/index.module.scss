@@ -1,0 +1,255 @@
+@use '@/styles/variables.scss' as *;
+
+.wrapper {
+  margin: 0 $page-padding $spacing-md;
+}
+
+/* ---- 天气条 ---- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  // 与详情页地点卡/各内容卡的 24rpx 圆角保持一致（$radius-lg 16rpx 偏小，页面卡片均为 24rpx 字面量）
+  border-radius: 24rpx;
+  box-shadow: $shadow-card;
+}
+
+.city {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.cityName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  @include text-ellipsis;
+}
+
+.dayCell {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+// 日期标注（今天/明天），赭石金点缀与图标同色系
+.dayTag {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+}
+
+.dayText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.barArrow {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ---- 半屏抽屉 ---- */
+.mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 53, 44, 0.45);
+  z-index: 1000;
+}
+
+.drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 68vh;
+  padding: $spacing-lg $page-padding calc($page-padding + env(safe-area-inset-bottom));
+  background: $color-bg-page;
+  border-radius: $radius-xl $radius-xl 0 0;
+  box-shadow: $shadow-popup;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.drawerTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.drawerClose {
+  @include flex-center;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  color: $color-text-tertiary;
+
+  &:active {
+    background: rgba(185, 142, 95, 0.14);
+  }
+}
+
+/* ---- 3 日预报 ---- */
+.forecastList {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+}
+
+.forecastRow {
+  display: flex;
+  align-items: center;
+  padding: $spacing-sm $spacing-md;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.forecastDay {
+  width: 96rpx;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.forecastIcon {
+  display: flex;
+  align-items: center;
+  width: 56rpx;
+  flex-shrink: 0;
+}
+
+.forecastText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.forecastTemp {
+  width: 130rpx;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  text-align: right;
+}
+
+.forecastMeta {
+  width: 150rpx;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: right;
+  @include text-ellipsis;
+}
+
+/* ---- 城市搜索 ---- */
+.searchSection {
+  margin-top: $spacing-lg;
+}
+
+.searchLabel {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: $spacing-sm;
+}
+
+.searchLabelText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.searchRow {
+  display: flex;
+  gap: $spacing-sm;
+}
+
+.searchInput {
+  flex: 1;
+  height: $button-height-md;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.searchBtn {
+  @include flex-center;
+  width: 140rpx;
+  height: $button-height-md;
+  background: $color-primary;
+  border-radius: $radius-round;
+}
+
+.searchBtnText {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+}
+
+.resultList {
+  margin-top: $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  overflow: hidden;
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-sm $spacing-md;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.resultName {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.resultProvince {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.resultEmpty {
+  display: block;
+  padding: $spacing-sm 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.drawerFoot {
+  margin-top: $spacing-md;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}

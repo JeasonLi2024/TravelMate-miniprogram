@@ -1,0 +1,206 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 220rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// ---------- 分镜表 ----------
+.shotList {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-sm $spacing-lg;
+}
+
+.shotRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md 0;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.shotIndex {
+  @include flex-center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  color: $color-accent;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  flex-shrink: 0;
+}
+
+.shotThumb {
+  width: 120rpx;
+  height: 88rpx;
+  border-radius: $radius-sm;
+  flex-shrink: 0;
+}
+
+.shotBody {
+  flex: 1;
+}
+
+.shotCaption {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.shotMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 6rpx;
+}
+
+// ---------- 开场结尾 ----------
+.scriptCard {
+  width: $max-content-width;
+  background: $color-bg-parchment;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-top: $spacing-md;
+}
+
+.scriptRow {
+  & + & {
+    margin-top: $spacing-md;
+    padding-top: $spacing-md;
+    border-top: 1rpx dashed rgba(93, 75, 50, 0.3);
+  }
+}
+
+.scriptLabel {
+  display: inline-block;
+  font-size: $font-size-xs;
+  color: $color-bg-parchment;
+  background: rgba(93, 75, 50, 0.8);
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+  margin-right: $spacing-sm;
+}
+
+.scriptText {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  color: #5d4b32;
+}
+
+// ---------- BGM ----------
+.bgmCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+}
+
+.bgmHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.bgmMood {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.bgmBpm {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.bgmTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.bgmTag {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+  padding: 8rpx 20rpx;
+}
+
+.bgmTracks {
+  margin-top: $spacing-md;
+}
+
+.bgmTrack {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+// ---------- 套用指南 ----------
+.guideCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-top: $spacing-md;
+}
+
+.guideTitle {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+}
+
+.guidePanel {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 0 0 24rpx 24rpx;
+  padding: 0 $spacing-lg $spacing-lg;
+  margin-top: -12rpx;
+}
+
+.guideStep {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-loose;
+}
+
+// ---------- 底部 ----------
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}

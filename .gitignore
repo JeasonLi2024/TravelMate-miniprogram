@@ -1,0 +1,36 @@
+# ---- 环境变量（密钥零入库） ----
+.env
+.env.*
+!.env.example
+
+# ---- 依赖 ----
+node_modules/
+
+# ---- 构建产物 ----
+dist/
+
+# ---- 日志 ----
+*.log
+npm-debug.log*
+
+# ---- IDE ----
+.idea/
+.vscode/
+*.swp
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
+
+# ---- 头脑风暴工作台（含本地凭证） ----
+.superpowers/
+
+# ---- 本地凭证（小程序上传私钥等，严禁入库） ----
+.auth/
+
+# ---- IDE / 工具工作区 ----
+.trae/
+.pai/
+.swc/
+.screenshots/
+project.private.config.json

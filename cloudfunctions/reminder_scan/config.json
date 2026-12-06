@@ -1,0 +1,16 @@
+{
+  "timeout": 60,
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send",
+      "security.mediaCheckAsync"
+    ]
+  },
+  "triggers": [
+    {
+      "name": "scan-5min",
+      "type": "timer",
+      "config": "0 */5 * * * * *"
+    }
+  ]
+}

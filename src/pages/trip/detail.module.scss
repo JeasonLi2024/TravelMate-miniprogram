@@ -1,0 +1,936 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding-bottom: 80rpx;
+}
+
+.loadingBox {
+  @include flex-center;
+  height: 60vh;
+}
+
+.loadingText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+// 离线数据提示条：虚线描边 + 赭石金浅底，标识「离线 / 降级」状态（AGENTS 1.8，同 UploadQueueBanner 语言）
+.offlineBanner {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  width: $max-content-width;
+  margin: $spacing-md auto 0;
+  padding: $spacing-sm $spacing-md;
+  background: $color-accent-bg;
+  border: 1rpx dashed $color-accent;
+  border-radius: $radius-md;
+}
+
+.offlineBannerText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+// ---------- 头部 ----------
+.hero {
+  width: $max-content-width;
+  // 底部留 $spacing-md：与下方天气条/安全卡形成统一卡距（此前为 0，两卡贴在一起）
+  margin: $spacing-lg auto $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+}
+
+.heroCover {
+  width: 100%;
+  height: 280rpx;
+}
+
+.heroBody {
+  padding: $spacing-lg;
+}
+
+.heroTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.heroTitle {
+  flex: 1;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 38rpx;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.heroMeta {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  margin-top: 8rpx;
+}
+
+.heroMetaText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+// ---------- Tab ----------
+.tabBar {
+  display: flex;
+  width: $max-content-width;
+  margin: $spacing-md auto 0;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  padding: 6rpx;
+  box-sizing: border-box;
+}
+
+.tabItem {
+  flex: 1;
+  height: 64rpx;
+  @include flex-center;
+  border-radius: $radius-round;
+}
+
+.tabItemActive {
+  background: $color-primary;
+}
+
+.tabIcon {
+  margin-right: 4rpx;
+  flex-shrink: 0;
+}
+
+.tabText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.tabTextActive {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+.tabContent {
+  padding: $spacing-md $page-padding 0;
+}
+
+.sectionLabel {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin: $spacing-md 0 $spacing-sm;
+  letter-spacing: 0.08em;
+}
+
+.sectionAction {
+  width: $max-content-width;
+  margin-bottom: $spacing-md;
+}
+
+// ---------- 引导卡 ----------
+.guideCard {
+  width: $max-content-width;
+  background: $color-accent-bg;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+}
+
+.guideCardTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.guideCardDesc {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-top: 8rpx;
+}
+
+.guideCardBtns {
+  display: flex;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.outlineBtn {
+  flex: 1;
+  @include flex-center;
+  height: $button-height-md;
+  border-radius: $radius-button;
+  // 2rpx 描边 + 白底：1rpx 在 iOS 真机米色卡底上渲染成半物理像素，边缘几乎不可见
+  border: 2rpx solid $color-primary;
+  background: $color-bg-card;
+  box-sizing: border-box;
+}
+
+.outlineText {
+  color: $color-primary;
+  font-size: $font-size-sm;
+}
+
+.solidBtn {
+  flex: 1;
+  @include flex-center;
+  height: $button-height-md;
+  border-radius: $radius-button;
+  background: $gradient-primary;
+}
+
+.solidText {
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.bannerCard {
+  width: $max-content-width;
+  background: #f9f1e2;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  @include flex-center;
+  gap: $spacing-sm;
+}
+
+.bannerIcon {
+  flex-shrink: 0;
+}
+
+.bannerText {
+  font-size: $font-size-sm;
+  color: $color-warning;
+}
+
+// ---------- 时间轴入口 ----------
+.mapCapsule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-sm $spacing-md;
+  margin-bottom: $spacing-md;
+  background: $color-primary;
+  border-radius: $radius-round;
+  box-shadow: $shadow-card;
+}
+
+.mapCapsuleLead {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.mapCapsuleText {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+}
+
+.mapCapsuleArrow {
+  flex-shrink: 0;
+}
+
+.timelineEntry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: $max-content-width;
+  background: $gradient-primary;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.timelineTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-white;
+}
+
+.timelineDesc {
+  display: block;
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: 6rpx;
+}
+
+.timelineArrow {
+  flex-shrink: 0;
+}
+
+// ---------- 回顾卡 ----------
+.reviewCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.reviewTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.reviewCell {
+  @include flex-center;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: $spacing-sm 0;
+}
+
+.reviewIcon {
+  flex-shrink: 0;
+}
+
+.reviewLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+// ---------- 行程天卡片 ----------
+.dayCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: $spacing-sm;
+  border-bottom: 1rpx solid $color-divider;
+}
+
+.dayTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.dayDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.slotBlock {
+  margin-top: $spacing-md;
+}
+
+.slotLabel {
+  display: inline-block;
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+  margin-bottom: $spacing-sm;
+}
+
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-sm 0;
+}
+
+.itemIcon {
+  flex-shrink: 0;
+}
+
+.itemBody {
+  flex: 1;
+}
+
+.itemName {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.itemMeta {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 2rpx;
+}
+
+.checkedAvatars {
+  display: flex;
+}
+
+.checkedAvatar {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid $color-bg-card;
+  margin-left: -10rpx;
+
+  &:first-child {
+    margin-left: 0;
+  }
+}
+
+.emptyBox {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx dashed $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-xl;
+  @include flex-center;
+}
+
+.emptyText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+// ---------- 投票行 ----------
+.voteRow {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.voteRowHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.voteRowTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  @include text-ellipsis;
+}
+
+.voteStatus {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.voteStatusOpen {
+  color: $color-warning;
+  font-weight: $font-weight-medium;
+}
+
+.voteBarBg {
+  height: 12rpx;
+  border-radius: $radius-round;
+  background: $color-divider;
+  margin-top: $spacing-md;
+  overflow: hidden;
+}
+
+.voteBarFill {
+  height: 100%;
+  border-radius: $radius-round;
+  background: $gradient-accent;
+  transition: width 300ms ease-out;
+}
+
+.voteRowFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: $spacing-sm;
+}
+
+.voteMeta {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.voteResult {
+  font-size: $font-size-xs;
+  color: $color-success;
+  font-weight: $font-weight-medium;
+}
+
+// ---------- 成员 ----------
+.memberCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-sm $spacing-lg;
+}
+
+.memberTrust {
+  margin-left: auto;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.memberTrustOn {
+  color: $color-accent;
+  font-weight: $font-weight-semibold;
+}
+
+.memberRatedBadge {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  display: flex;
+  align-items: center;
+  gap: 2rpx;
+  font-size: $font-size-xs;
+  color: $color-accent;
+}
+
+.memberRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md 0;
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.memberAvatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+}
+
+.memberName {
+  flex: 1;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.memberBadge {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-xs;
+  padding: 4rpx 12rpx;
+}
+
+// ---------- 行中提醒条 ----------
+.reminderBanner {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  background: $color-accent-bg;
+  border: 1rpx solid #E8D9BC;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin: $spacing-sm $page-padding 0;
+}
+
+// ---- 安全要素确认卡 ----
+.safetyCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  // 顶部 0（与 hero 的底部间距衔接），底部 $spacing-md 统一卡距
+  margin: 0 $page-padding $spacing-md;
+  padding: $spacing-lg;
+}
+
+.safetyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-sm;
+}
+
+.safetyTitle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.safetyTitleText {
+  font-size: $font-size-md;
+  font-weight: 600;
+  color: $color-primary;
+}
+
+.safetyProgress {
+  font-size: $font-size-xs;
+  color: #B98E5F;
+}
+
+.safetyDesc {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin-bottom: $spacing-md;
+}
+
+.emergencyGrid {
+  display: flex;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.emergencyCell {
+  flex: 1;
+  min-width: 0;
+  background: $color-accent-bg;
+  border-radius: $radius-md;
+  padding: $spacing-sm;
+  text-align: center;
+}
+
+.emergencyNum {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: 600;
+  color: #8A6B3F;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+}
+
+.emergencyLabel {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 4rpx;
+}
+
+.reminderBannerIcon {
+  flex-shrink: 0;
+}
+
+.reminderBannerText {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-sm;
+  color: #8A6B3F;
+  line-height: $line-height-normal;
+}
+
+.reminderBannerArrow {
+  flex-shrink: 0;
+}
+
+// ---------- 三段阶段进度条 ----------
+.stageBar {
+  // 与页面各卡片同宽（686rpx 居中），此前通铺 750rpx 视觉上比卡片宽一圈
+  width: $max-content-width;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-sm $spacing-xs;
+  box-sizing: border-box;
+}
+
+.stageSeg {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.stageTrack {
+  position: relative;
+  height: 8rpx;
+  border-radius: $radius-round;
+  background: $color-border;
+}
+
+.stageTrackOn {
+  background: $color-accent;
+}
+
+.stageDot {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+  background: $color-accent;
+  box-shadow: 0 0 0 6rpx rgba(185, 142, 95, 0.18);
+}
+
+.stageLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}
+
+.stageLabelOn {
+  color: $color-accent;
+  font-weight: $font-weight-semibold;
+}
+
+// ---------- 通用入口卡 ----------
+.entryCard {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.entryIcon {
+  flex-shrink: 0;
+}
+
+.entryBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.entryTitle {
+  display: block;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.entryDesc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.entryBadge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  color: $color-accent;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+  padding: 6rpx 16rpx;
+}
+
+.entryBadgeText {
+  font-size: $font-size-xs;
+}
+
+.entryArrow {
+  flex-shrink: 0;
+}
+
+// ---------- 出发前体检卡（R5 §6.4） ----------
+.checkCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.checkCardHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.checkScoreBadge {
+  @include flex-center;
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: $radius-round;
+  background: $gradient-primary;
+}
+
+.checkScoreNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+}
+
+.checkCardAction {
+  margin-top: $spacing-md;
+}
+
+// ---------- 预订与票据摘要卡（R5 §6.2） ----------
+.bookingCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.bookingHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.bookingKindRow {
+  display: flex;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.bookingKindChip {
+  @include flex-center;
+  flex: 1;
+  min-width: 0;
+  gap: 6rpx;
+  height: 56rpx;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+}
+
+.bookingKindText {
+  font-size: $font-size-xs;
+  color: #8a6b3f;
+}
+
+.bookingAction {
+  margin-top: $spacing-md;
+}
+
+// ---------- 行程项评论入口（R5 §6.3，仅行中行程 Tab） ----------
+.itemComment {
+  @include flex-center;
+  flex-shrink: 0;
+  gap: 6rpx;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  border-radius: $radius-round;
+  background: $color-bg-hover;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.itemCommentText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+// ---------- 动态预览 ----------
+.feedRow {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-sm;
+}
+
+.feedPoi {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.feedPoiText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.feedMeta {
+  display: block;
+  margin-top: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  @include text-ellipsis-multi(2);
+}
+
+// ---------- 统计速览 ----------
+.statsCard {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  padding: $spacing-lg;
+}
+
+.statsRow {
+  display: flex;
+}
+
+.statsCell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.statsNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statsLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+// ---------- 非成员加入条（T29）：与 publish 页底部操作条同一浮层语言 ----------
+.pageJoinBar {
+  padding-bottom: 220rpx;
+}
+
+.joinBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(8px);
+  border-top: 1rpx solid $color-divider;
+}
+
+// ---------- 成员举报（长按头像）与创建人删除/恢复 ----------
+.memberHint {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin: -$spacing-xs 0 $spacing-md;
+  text-align: center;
+}
+
+.manageRow {
+  margin-top: $spacing-sm;
+}

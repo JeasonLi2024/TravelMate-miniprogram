@@ -1,0 +1,291 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding-bottom: 180rpx;
+}
+
+.hero {
+  padding: $spacing-lg $page-padding $spacing-md;
+}
+
+.heroDate {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  letter-spacing: 0.06em;
+}
+
+.heroTitle {
+  display: block;
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  margin-top: $spacing-xs;
+}
+
+.heroSub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+}
+
+// ---------- 顶栏：出行统计 + 铃铛 ----------
+.heroTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.statChip {
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  padding: 8rpx 20rpx;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.statChipText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.bell {
+  position: relative;
+  width: 64rpx;
+  height: 64rpx;
+  @include flex-center;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+}
+
+.bellDot {
+  position: absolute;
+  top: -8rpx;
+  right: -8rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  @include flex-center;
+  background: $color-error;
+  border-radius: $radius-round;
+  border: 2rpx solid #FFF;
+}
+
+.bellDotText {
+  font-size: 18rpx;
+  color: #FFF;
+  font-weight: $font-weight-bold;
+  line-height: 1;
+}
+
+// ---------- 提醒抽屉 ----------
+.reminderMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 26, 20, 0.45);
+  z-index: 100;
+}
+
+.reminderSheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: $color-bg-card;
+  border-radius: 0 0 32rpx 32rpx;
+  padding: $spacing-xl $page-padding calc($spacing-xl + env(safe-area-inset-top));
+  box-sizing: border-box;
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.reminderHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.reminderTitle {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.reminderTitleText {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.reminderClose {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.reminderEmpty {
+  padding: $spacing-xl 0;
+  @include flex-center;
+}
+
+.reminderEmptyText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  text-align: center;
+  line-height: $line-height-loose;
+}
+
+.reminderList {
+  max-height: 44vh;
+}
+
+.reminderRow {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+  padding: $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-lg;
+  margin-bottom: $spacing-sm;
+}
+
+.reminderIcon {
+  flex-shrink: 0;
+}
+
+.reminderBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminderText {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+}
+
+.reminderTime {
+  display: block;
+  margin-top: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.reminderUnread {
+  flex-shrink: 0;
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: $radius-round;
+  background: $color-error;
+  margin-top: 10rpx;
+}
+
+// scroll-view 原生组件不支持 padding，内边距由内层容器承担
+.filterBar {
+  white-space: nowrap;
+}
+
+.filterBarInner {
+  display: inline-block;
+  padding: $spacing-sm $page-padding 0;
+}
+
+.filterChip {
+  display: inline-block;
+  height: 60rpx;
+  line-height: 58rpx;
+  padding: 0 $spacing-md;
+  margin-right: $spacing-sm;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  transition: all $transition-fast;
+}
+
+.filterChipActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.filterText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.filterTextActive {
+  font-size: $font-size-sm;
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
+.list {
+  padding: $spacing-md $page-padding 0;
+}
+
+.item {
+  animation: cardIn 240ms ease-out both;
+}
+
+.itemIn {
+  animation: cardIn 240ms ease-out both;
+}
+
+.fab {
+  position: fixed;
+  right: $page-padding;
+  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: $radius-round;
+  background: $gradient-primary;
+  box-shadow: 0 8rpx 24rpx rgba(46, 75, 63, 0.35);
+  @include flex-center;
+  flex-direction: column;
+  z-index: 100;
+  // 拖拽位移走 transform,提示浏览器/渲染层走合成
+  will-change: transform;
+}
+
+// 吸附/复位过渡仅在就绪且非拖拽中启用(首帧恢复历史位置不产生滑动)
+.fabSettled {
+  transition: transform $transition-base;
+}
+
+// 按压反馈(AGENTS 1.3):不用 transform,避免与拖拽位移冲突
+.fab:active {
+  filter: brightness(0.96);
+  box-shadow: 0 4rpx 16rpx rgba(46, 75, 63, 0.4);
+}
+
+.fabText {
+  color: $color-text-white;
+  font-size: 18rpx;
+  margin-top: 4rpx;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,225 @@
+@use '@/styles/variables.scss' as *;
+
+.page {
+  min-height: 100vh;
+  background: $gradient-page;
+  padding: 0 $page-padding 120rpx;
+}
+
+.header {
+  padding: $spacing-lg 0 $spacing-md;
+}
+
+.title {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.sub {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 8rpx;
+  @include text-ellipsis;
+}
+
+/* ---- 手动搜城市（R5 §5.3 / G-12）---- */
+.searchSection {
+  margin-bottom: $spacing-md;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.searchInput {
+  flex: 1;
+  height: $button-height-md;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.cityDropdown {
+  margin-top: $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+}
+
+.cityOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  height: $button-height-sm; // 64rpx：满足可点区域 ≥64rpx（AGENTS 1.3）
+  padding: 0 $spacing-md;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  & + & {
+    border-top: 1rpx solid $color-divider;
+  }
+}
+
+.cityOptionName {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+  @include text-ellipsis;
+}
+
+.cityOptionProvince {
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.cityCardActions {
+  margin-top: $spacing-md;
+}
+
+.card {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  animation: cardIn 240ms ease-out both;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.name {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: 36rpx;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.region {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: 4rpx;
+}
+
+.scoreWrap {
+  @include flex-center;
+  flex-direction: column;
+  gap: 6rpx;
+  width: 140rpx;
+}
+
+.scoreBar {
+  width: 100%;
+  height: 10rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  overflow: hidden;
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: $radius-round;
+  background: $gradient-accent;
+  transition: width 300ms ease-out;
+}
+
+.scoreText {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-semibold;
+}
+
+.reason {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+  margin-top: $spacing-md;
+}
+
+.season {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-top: $spacing-sm;
+}
+
+.tagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.btnRow {
+  display: flex;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.voteBtn {
+  flex: 1;
+  @include flex-center;
+  height: $button-height-md;
+  border-radius: $radius-button;
+  border: 1rpx solid $color-primary;
+  background: transparent;
+}
+
+.voteBtnText {
+  color: $color-primary;
+  font-size: $font-size-md;
+}
+
+.createBtn {
+  flex: 1;
+  @include flex-center;
+  height: $button-height-md;
+  border-radius: $radius-button;
+  background: $gradient-primary;
+}
+
+.createBtnText {
+  color: $color-text-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+}
+
+.retryWrap {
+  display: flex;
+  justify-content: center;
+  margin-top: $spacing-lg;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

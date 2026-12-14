@@ -75,7 +75,7 @@ export const tripApi = {
     endDate: string;
     destination: { city: string; name?: string; lat?: number; lng?: number };
     travelStyle?: 'self_drive' | 'car_free';
-    sourceType?: 'manual' | 'recommendation' | 'blindbox';
+    sourceType?: 'manual' | 'recommendation' | 'blindbox' | 'template';
     sourceRefId?: string;
   }) => callFunction<Trip>('trips', { action: 'createTrip', payload }),
   listMyTrips: () => callFunction<Trip[]>('trips', { action: 'listMyTrips' }),

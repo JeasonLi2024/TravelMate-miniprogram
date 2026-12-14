@@ -107,6 +107,86 @@
   color: $color-warning;
 }
 
+/* ---------- 校园出行模板（仅 manual 直入显示） ---------- */
+.templateGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: $spacing-sm;
+  width: $max-content-width;
+}
+
+.templateCard {
+  width: calc((#{$max-content-width} - #{$spacing-sm}) / 2);
+  box-sizing: border-box;
+  padding: $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  transition: transform $transition-fast, border-color $transition-fast,
+    background-color $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.templateCardActive {
+  border-color: $color-primary;
+  background: rgba($color-primary, 0.05);
+}
+
+.templateHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.templateIcon {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: $radius-md;
+  background: $color-accent-bg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.templateIconActive {
+  background: rgba($color-primary, 0.1);
+}
+
+.templateLabel {
+  display: block;
+  margin-top: $spacing-sm;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.templateDesc {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+.templateMeta {
+  display: block;
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-accent;
+}
+
+.templateHint {
+  display: block;
+  margin-top: $spacing-sm;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
 .footer {
   position: fixed;
   left: 0;

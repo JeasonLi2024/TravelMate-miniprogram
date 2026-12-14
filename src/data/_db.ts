@@ -213,6 +213,41 @@ export const TRIPS: Trip[] = [
     sourceType: 'manual',
     createdAt: d(-102),
     updatedAt: d(-95)
+  },
+  // ---- 校园模板演示（campus-trip-templates：毕业旅行 / 社团团建） ----
+  {
+    _id: 't_grad_cd',
+    title: '毕业旅行 · 成都5日行',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'],
+    memberCount: 4,
+    memberAvatars: [USERS[0], USERS[1], USERS[2], USERS[3]].map((u) => u.avatarUrl),
+    startDate: '2026-06-22',
+    endDate: '2026-06-26',
+    destination: { city: '成都', name: '宽窄巷子', lat: 30.6696, lng: 104.0556 },
+    status: 'finished',
+    sourceType: 'template',
+    sourceRefId: 'graduation',
+    createdAt: d(-190),
+    updatedAt: d(-168)
+  },
+  {
+    _id: 't_club_djy',
+    title: '社团团建 · 青城山2日',
+    creatorOpenid: 'mock_u3',
+    creatorNickname: '泡泡',
+    memberOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'],
+    memberCount: 4,
+    memberAvatars: [USERS[0], USERS[2], USERS[3], USERS[4]].map((u) => u.avatarUrl),
+    startDate: dJ(-33).format('YYYY-MM-DD'),
+    endDate: dJ(-32).format('YYYY-MM-DD'),
+    destination: { city: '都江堰', name: '青城山', lat: 30.902, lng: 103.567 },
+    status: 'finished',
+    sourceType: 'template',
+    sourceRefId: 'club',
+    createdAt: d(-45),
+    updatedAt: d(-31)
   }
 ];
 
@@ -320,6 +355,61 @@ export const ITINERARIES: ItineraryItem[] = [
   }),
   item('it_q4_1', 't_qinghai', 4, 'morning', 1, '返程西宁 · 莫家街', 'food', 120, {
     lat: 36.62, lng: 101.78, checked: ['mock_me', 'mock_u4', 'mock_u5']
+  }),
+
+  // ---- 毕业旅行 · 成都（校园模板，已结束，5 天） ----
+  item('it_g1_1', 't_grad_cd', 1, 'morning', 1, '宽窄巷子', 'sight', 150, {
+    lat: 30.6696, lng: 104.0556, note: '学士服合影首站', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g1_2', 't_grad_cd', 1, 'afternoon', 1, '人民公园鹤鸣茶社', 'food', 90, {
+    lat: 30.6574, lng: 104.0555, checked: ['mock_me', 'mock_u2', 'mock_u3']
+  }),
+  item('it_g1_3', 't_grad_cd', 1, 'evening', 1, '玉林路小酒馆', 'food', 120, {
+    lat: 30.63, lng: 104.06, note: '最后一晚的 live', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g2_1', 't_grad_cd', 2, 'morning', 1, '大熊猫繁育研究基地', 'sight', 210, {
+    lat: 30.735, lng: 104.145, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g2_2', 't_grad_cd', 2, 'afternoon', 1, '建设路小吃街', 'food', 90, {
+    lat: 30.672, lng: 104.109, checked: ['mock_me', 'mock_u2', 'mock_u4']
+  }),
+  item('it_g3_1', 't_grad_cd', 3, 'morning', 1, '都江堰景区', 'sight', 240, {
+    lat: 31.002, lng: 103.618, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g3_2', 't_grad_cd', 3, 'evening', 1, '南桥夜景', 'sight', 60, {
+    lat: 31.0, lng: 103.616, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g4_1', 't_grad_cd', 4, 'morning', 1, '青城山前山', 'sight', 240, {
+    lat: 30.902, lng: 103.568, checked: ['mock_me', 'mock_u3']
+  }),
+  item('it_g4_2', 't_grad_cd', 4, 'afternoon', 1, '街子古镇', 'sight', 120, {
+    lat: 30.728, lng: 103.556, checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g5_1', 't_grad_cd', 5, 'morning', 1, '四川大学望江校区', 'sight', 90, {
+    lat: 30.63, lng: 104.083, note: '毕业照补拍', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+  item('it_g5_2', 't_grad_cd', 5, 'afternoon', 1, '返程成都东站', 'transport', 60, {
+    checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4']
+  }),
+
+  // ---- 社团团建 · 青城山（校园模板，已结束，2 天） ----
+  item('it_c1_1', 't_club_djy', 1, 'morning', 1, '青城山山门集合', 'sight', 30, {
+    lat: 30.9, lng: 103.57, note: '清点人数领物资', checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_c1_2', 't_club_djy', 1, 'morning', 2, '青城山前山徒步', 'sight', 180, {
+    lat: 30.902, lng: 103.568, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_c1_3', 't_club_djy', 1, 'afternoon', 1, '团队拓展草坪', 'sight', 120, {
+    lat: 30.899, lng: 103.571, note: '破冰游戏与协作挑战', checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_c1_4', 't_club_djy', 1, 'evening', 1, '青城山老腊肉农家菜', 'food', 120, {
+    lat: 30.898, lng: 103.573, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_c2_1', 't_club_djy', 2, 'morning', 1, '都江堰景区', 'sight', 180, {
+    lat: 31.002, lng: 103.618, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
+  }),
+  item('it_c2_2', 't_club_djy', 2, 'afternoon', 1, '南桥 · 返程', 'transport', 90, {
+    lat: 31.0, lng: 103.616, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5']
   })
 ];
 
@@ -446,7 +536,33 @@ export const CHECKINS: Checkin[] = [
   checkin('ck_k5', 't_kangding', 'mock_u2', 'it_k2_2', '二号营地温泉', 29.611, 102.031, false,
     [1080, 570], '泡完皮肤滑滑的', d(-1, 17)),
   checkin('ck_k6', 't_kangding', 'mock_me', 'it_k3_1', '折多山观景台', 30.02, 101.88, false,
-    [1044], '垭口经幡与云海', d(0, 9))
+    [1044], '垭口经幡与云海', d(0, 9)),
+
+  // ---- 毕业旅行 · 成都（校园模板） ----
+  checkin('ck_g1', 't_grad_cd', 'mock_me', 'it_g1_1', '宽窄巷子', 30.6696, 104.0556, false,
+    [1082, 787], '学士服合影开拍', d(-174, 10)),
+  checkin('ck_g2', 't_grad_cd', 'mock_u2', 'it_g1_3', '玉林路小酒馆', 30.63, 104.06, false,
+    [1080], '最后一晚的 live 好上头', d(-174, 20)),
+  checkin('ck_g3', 't_grad_cd', 'mock_u2', 'it_g2_1', '大熊猫繁育研究基地', 30.735, 104.145, false,
+    [1015], '早八冲熊猫，值了', d(-173, 9)),
+  checkin('ck_g4', 't_grad_cd', 'mock_u3', 'it_g3_1', '都江堰景区', 31.002, 103.618, false,
+    [1036, 1044], '鱼嘴分水好壮观', d(-172, 10)),
+  checkin('ck_g5', 't_grad_cd', 'mock_me', 'it_g4_1', '青城山前山', 30.902, 103.568, false,
+    [1015, 1039], '前山爬完腿在抖', d(-171, 9)),
+  checkin('ck_g6', 't_grad_cd', 'mock_u4', 'it_g5_1', '四川大学望江校区', 30.63, 104.083, false,
+    [1082], '毕业照补拍完成', d(-170, 10)),
+
+  // ---- 社团团建 · 青城山（校园模板） ----
+  checkin('ck_c1', 't_club_djy', 'mock_me', 'it_c1_2', '青城山前山', 30.902, 103.568, false,
+    [1015, 1018], '团建第一爬', d(-33, 10)),
+  checkin('ck_c2', 't_club_djy', 'mock_u3', 'it_c1_3', '团队拓展草坪', 30.899, 103.571, false,
+    [787], '破冰游戏笑到岔气', d(-33, 15)),
+  checkin('ck_c3', 't_club_djy', 'mock_u5', 'it_c1_4', '青城山老腊肉农家菜', 30.898, 103.573, false,
+    [312], '干饭现场，一扫而空', d(-33, 19)),
+  checkin('ck_c4', 't_club_djy', 'mock_u4', 'it_c2_1', '都江堰景区', 31.002, 103.618, false,
+    [1036], '全员合影打卡', d(-32, 10)),
+  checkin('ck_c5', 't_club_djy', 'mock_me', 'it_c2_2', '南桥', 31.0, 103.616, false,
+    [1039], '收工返程', d(-32, 16))
 ];
 
 // ---------- 故事 / 素材包（大理已生成） ----------
@@ -494,6 +610,67 @@ export const STORIES: Story[] = [
     ],
     model: 'mock-model',
     createdAt: d(-24)
+  },
+  {
+    _id: 'st_grad_cd',
+    tripId: 't_grad_cd',
+    chapters: [
+      {
+        dayIndex: 1,
+        date: '2026-06-22',
+        title: '把学士服穿给成都看',
+        content: '上午在宽窄巷子拍下第一张学士服合影，下午在鹤鸣茶社被盖碗茶续了一下午的命。晚上玉林路的 live 一响，所有人都忘了明天还要早起。',
+        photoFileIds: ['cloud://mock/t_grad_cd/ck_g1/1.jpg'],
+        photoUrls: [pic(1082, 750, 500), pic(787, 750, 500)],
+        locationNames: ['宽窄巷子', '玉林路']
+      },
+      {
+        dayIndex: 3,
+        date: '2026-06-24',
+        title: '都江堰的水声很轻',
+        content: '鱼嘴把岷江分成两半，你在安澜索桥上晃着拍完了全班合照。南桥的夜灯亮起来时，有人说这趟毕业旅行值回票价。',
+        photoFileIds: ['cloud://mock/t_grad_cd/ck_g4/1.jpg'],
+        photoUrls: [pic(1036, 750, 500), pic(1044, 750, 500)],
+        locationNames: ['都江堰景区', '南桥']
+      },
+      {
+        dayIndex: 5,
+        date: '2026-06-26',
+        title: '川大门口的最后一张合影',
+        content: '回到望江校区补拍毕业照，图书馆前的台阶还是四年前的样子。返程的东站人很多，你们约好下次谁先结婚谁请客。',
+        photoFileIds: ['cloud://mock/t_grad_cd/ck_g6/1.jpg'],
+        photoUrls: [pic(1082, 750, 500)],
+        locationNames: ['四川大学望江校区']
+      }
+    ],
+    model: 'mock-model',
+    createdAt: d(-168)
+  },
+  {
+    _id: 'st_club_djy',
+    tripId: 't_club_djy',
+    chapters: [
+      {
+        dayIndex: 1,
+        date: dJ(-33).format('YYYY-MM-DD'),
+        title: '破冰从一顿老腊肉开始',
+        content: '前山徒步时大家还客气，到了草坪上的破冰游戏就彻底放开。晚饭一桌老腊肉，新老成员的名字总算都对上了脸。',
+        photoFileIds: ['cloud://mock/t_club_djy/ck_c2/1.jpg'],
+        photoUrls: [pic(787, 750, 500), pic(312, 750, 500)],
+        locationNames: ['青城山前山', '团队拓展草坪']
+      },
+      {
+        dayIndex: 2,
+        date: dJ(-32).format('YYYY-MM-DD'),
+        title: '都江堰合影，团建收官',
+        content: '第二天在都江堰景区拍下全员合影，南桥边分完最后一份特产。回程车上已经有人在问下次团建去哪儿。',
+        photoFileIds: ['cloud://mock/t_club_djy/ck_c4/1.jpg'],
+        photoUrls: [pic(1036, 750, 500)],
+        locationNames: ['都江堰景区', '南桥']
+      }
+    ],
+    model: 'mock-model',
+    createdAt: d(-31)
   }
 ];
 

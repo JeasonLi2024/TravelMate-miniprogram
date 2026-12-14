@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { View, Text, Input, Picker } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import dayjs from 'dayjs';
@@ -7,15 +7,59 @@ import Icon from '@/components/Icon';
 import Tag from '@/components/Tag';
 import { tripApi } from '@/services/api';
 import { requestSubscribes } from '@/utils/subscribe';
-import { MAX_TRIP_DAYS, TRIP_TITLE_MAX, TRAVEL_STYLE_OPTIONS } from '@/utils/constants';
+import {
+  CAMPUS_TRIP_TEMPLATES,
+  HOLIDAY_PRESETS,
+  MAX_TRIP_DAYS,
+  TRIP_TITLE_MAX,
+  TRAVEL_STYLE_OPTIONS
+} from '@/utils/constants';
+import type { CampusTripTemplate, TemplateKey } from '@/utils/constants';
 import type { TravelStyle } from '@/types';
 import styles from './create.module.scss';
 
 const SOURCE_LABEL: Record<string, string> = {
   manual: '自由创建',
   recommendation: '来自兴趣推荐',
-  blindbox: '来自盲盒揭晓'
+  blindbox: '来自盲盒揭晓',
+  template: '来自校园模板'
 };
+
+/** 模板 → 预填方案（纯本地计算，零请求；日期为建议值可自由调整） */
+function resolveTemplatePlan(tpl: CampusTripTemplate) {
+  let start = dayjs();
+  let days = tpl.days;
+  let holidayLabel = '';
+  let fallback = false;
+  if (tpl.holidayPreset) {
+    const next = HOLIDAY_PRESETS.find(
+      (p) => !dayjs(p.startDate).isBefore(dayjs(), 'day')
+    );
+    if (next) {
+      start = dayjs(next.startDate);
+      days = dayjs(next.endDate).diff(start, 'day') + 1;
+      holidayLabel = next.label;
+    } else {
+      // 无未来假期档位：退化为今日 + 3 天，仍可自行调整
+      fallback = true;
+    }
+  } else if (typeof tpl.startWeekday === 'number') {
+    // 下个指定星期（今日即该星期时取 7 天后）
+    const diff = ((tpl.startWeekday - dayjs().day() + 7) % 7) || 7;
+    start = dayjs().add(diff, 'day');
+  } else if (typeof tpl.startOffsetDays === 'number') {
+    start = dayjs().add(tpl.startOffsetDays, 'day');
+  }
+  days = Math.min(days, MAX_TRIP_DAYS);
+  return {
+    startDate: start.format('YYYY-MM-DD'),
+    endDate: start.add(days - 1, 'day').format('YYYY-MM-DD'),
+    days,
+    title: tpl.titleHint.replace('{days}', String(days)),
+    holidayLabel,
+    fallback
+  };
+}
 
 const TripCreatePage: React.FC = () => {
   const router = useRouter();
@@ -28,19 +72,72 @@ const TripCreatePage: React.FC = () => {
 
   const today = dayjs().format('YYYY-MM-DD');
   const defaultStart = daysParam > 0 ? dayjs().add(7, 'day').format('YYYY-MM-DD') : today;
+  const defaultEnd =
+    daysParam > 0
+      ? dayjs(defaultStart).add(daysParam - 1, 'day').format('YYYY-MM-DD')
+      : defaultStart;
+  const defaultTitle = cityParam
+    ? `${cityParam}${daysParam > 0 ? ` · ${daysParam}日行` : '出发计划'}`
+    : '';
 
-  const [title, setTitle] = useState(
-    cityParam ? `${cityParam}${daysParam > 0 ? ` · ${daysParam}日行` : '出发计划'}` : ''
-  );
+  const [title, setTitle] = useState(defaultTitle);
   const [city, setCity] = useState(cityParam);
   const [destName, setDestName] = useState(nameParam);
   const [startDate, setStartDate] = useState(defaultStart);
-  const [endDate, setEndDate] = useState(
-    daysParam > 0 ? dayjs(defaultStart).add(daysParam - 1, 'day').format('YYYY-MM-DD') : defaultStart
-  );
+  const [endDate, setEndDate] = useState(defaultEnd);
   const [submitting, setSubmitting] = useState(false);
   /** 出行方式（S5：AI 分区约束与地图路段判定的输入；用户可随时切换筛选） */
   const [travelStyle, setTravelStyle] = useState<TravelStyle>('car_free');
+  /** 校园模板选中项（仅 source=manual 直入可用；再次点击取消） */
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateKey | null>(null);
+  /** 自动预填的标题（取消选中时只回滚未被用户改过的标题） */
+  const autoTitleRef = useRef('');
+  /** 选中模板前的名称 / 日期快照（取消选中时恢复） */
+  const preSelectRef = useRef<{ title: string; startDate: string; endDate: string } | null>(
+    null
+  );
+
+  /** 模板卡片数据（挂载时计算一次，避免每次渲染重复算日期） */
+  const templatePlans = useMemo(
+    () => CAMPUS_TRIP_TEMPLATES.map((tpl) => ({ tpl, plan: resolveTemplatePlan(tpl) })),
+    []
+  );
+
+  const onPickTemplate = (tpl: CampusTripTemplate) => {
+    if (selectedTemplate === tpl.key) {
+      // 再次点击取消选中：恢复选中前的名称与日期
+      if (autoTitleRef.current && title === autoTitleRef.current) {
+        setTitle(preSelectRef.current?.title ?? '');
+      }
+      if (preSelectRef.current) {
+        setStartDate(preSelectRef.current.startDate);
+        setEndDate(preSelectRef.current.endDate);
+      }
+      autoTitleRef.current = '';
+      preSelectRef.current = null;
+      setSelectedTemplate(null);
+      return;
+    }
+    const hit = templatePlans.find((v) => v.tpl.key === tpl.key);
+    if (!hit) return;
+    if (!selectedTemplate) {
+      preSelectRef.current = { title, startDate, endDate };
+    }
+    // 名称仅在空着（或仍是上一次自动预填值）时覆盖，用户自己写的标题保留
+    if (!title.trim() || title === autoTitleRef.current) {
+      setTitle(hit.plan.title);
+      autoTitleRef.current = hit.plan.title;
+    }
+    setStartDate(hit.plan.startDate);
+    setEndDate(hit.plan.endDate);
+    setSelectedTemplate(tpl.key);
+    if (hit.plan.fallback) {
+      Taro.showToast({
+        title: '暂无未来假期建议，已按今日+3预填，可自行调整',
+        icon: 'none'
+      });
+    }
+  };
 
   const days = useMemo(() => {
     if (!startDate || !endDate) return 0;
@@ -86,8 +183,12 @@ const TripCreatePage: React.FC = () => {
           name: destName.trim() || city.trim()
         },
         travelStyle,
-        sourceType: source as 'manual' | 'recommendation' | 'blindbox',
-        sourceRefId: refId || undefined
+        sourceType: (selectedTemplate ? 'template' : source) as
+          | 'manual'
+          | 'recommendation'
+          | 'blindbox'
+          | 'template',
+        sourceRefId: selectedTemplate || refId || undefined
       });
       Taro.showToast({ title: '创建成功', icon: 'success' });
       setTimeout(() => {
@@ -106,6 +207,45 @@ const TripCreatePage: React.FC = () => {
         <View className={styles.sourceTag}>
           <Text className={styles.sourceText}>{SOURCE_LABEL[source] || source}</Text>
           {budgetParam && <Text className={styles.sourceBudget}>预算 · {budgetParam}</Text>}
+        </View>
+      )}
+
+      {source === 'manual' && (
+        <View className={styles.section}>
+          <Text className={styles.label}>校园出行模板</Text>
+          <View className={styles.templateGrid}>
+            {templatePlans.map(({ tpl, plan }) => {
+              const active = selectedTemplate === tpl.key;
+              return (
+                <View
+                  key={tpl.key}
+                  className={`${styles.templateCard} ${active ? styles.templateCardActive : ''}`}
+                  onClick={() => onPickTemplate(tpl)}
+                >
+                  <View className={styles.templateHead}>
+                    <View
+                      className={`${styles.templateIcon} ${
+                        active ? styles.templateIconActive : ''
+                      }`}
+                    >
+                      <Icon name={tpl.icon} size={32} color={active ? '#2E4B3F' : '#B98E5F'} />
+                    </View>
+                    {active && <Icon name='check' size={26} color='#2E4B3F' />}
+                  </View>
+                  <Text className={styles.templateLabel}>{tpl.label}</Text>
+                  <Text className={styles.templateDesc}>{tpl.desc}</Text>
+                  <Text className={styles.templateMeta}>
+                    {plan.holidayLabel
+                      ? `${plan.holidayLabel} · ${plan.days} 天`
+                      : `建议 ${plan.days} 天`}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+          <Text className={styles.templateHint}>
+            选中即预填名称与日期（建议日期，可按校历自由调整）
+          </Text>
         </View>
       )}
 

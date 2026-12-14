@@ -61,6 +61,85 @@ export const GUIDE_PREFERENCES: string[] = [
   '烟火市集'
 ];
 
+// ---------- 校园出行模板（campus-trip-templates） ----------
+
+export type TemplateKey = 'graduation' | 'club' | 'weekend' | 'holiday';
+
+/**
+ * 校园场景模板：选中只做本地预填（零请求），sceneHint 随攻略生成注入偏好
+ * 开始日优先级：holidayPreset > startWeekday > startOffsetDays（缺省今日）
+ */
+export interface CampusTripTemplate {
+  key: TemplateKey;
+  label: string;
+  /** 图标复用 icons.ts，不新增 SVG（AGENTS 1.4） */
+  icon: IconName;
+  /** 卡片一句话场景描述 */
+  desc: string;
+  /** 建议天数（holidayPreset 时取最近假期预设天数，无未来档位回退 3 天） */
+  days: number;
+  /** 开始日 = 今日 + N 天 */
+  startOffsetDays?: number;
+  /** 开始日 = 下一个指定星期（0=周日 … 6=周六；今日即该星期时取 7 天后） */
+  startWeekday?: number;
+  /** 开始日与天数取 HOLIDAY_PRESETS 中今日之后最近一条 */
+  holidayPreset?: boolean;
+  /** 注入攻略偏好的场景文案（与用户勾选偏好一起进入 preferences） */
+  sceneHint: string;
+  /** 默认标题格式（{days} 运行时替换；title 为空时才预填，可编辑） */
+  titleHint: string;
+}
+
+export const CAMPUS_TRIP_TEMPLATES: CampusTripTemplate[] = [
+  {
+    key: 'graduation',
+    label: '毕业旅行',
+    icon: 'id',
+    desc: '最后一次以学生身份出发',
+    days: 5,
+    startOffsetDays: 21,
+    sceneHint: '毕业旅行主题：结业聚餐、毕业合影点位、纪念仪式感，节奏不宜紧凑',
+    titleHint: '毕业旅行 · {days}日行'
+  },
+  {
+    key: 'club',
+    label: '社团团建',
+    icon: 'users',
+    desc: '破冰、协作、尽兴',
+    days: 2,
+    startWeekday: 6,
+    sceneHint: '社团团建主题：破冰互动、团队协作小游戏、聚餐收尾，节奏轻松',
+    titleHint: '社团团建 · {days}日行'
+  },
+  {
+    key: 'weekend',
+    label: '周末周边游',
+    icon: 'train',
+    desc: '高铁两小时内的松弛',
+    days: 2,
+    startWeekday: 6,
+    sceneHint: '周末周边主题：单城深度、不赶路，咖啡 / 市集 / 夜景收尾',
+    titleHint: '周末周边游 · {days}日行'
+  },
+  {
+    key: 'holiday',
+    label: '假期拼假',
+    icon: 'calendar',
+    desc: '长假别宅在宿舍',
+    days: 3,
+    holidayPreset: true,
+    sceneHint: '假期长途主题：跨城大交通友好、第一天留缓冲',
+    titleHint: '假期拼假 · {days}日行'
+  }
+];
+
+/** 假期拼假建议档（建议日期，按校历自行调整；仅取今日之后最近一条） */
+export const HOLIDAY_PRESETS: { label: string; startDate: string; endDate: string }[] = [
+  { label: '元旦', startDate: '2027-01-01', endDate: '2027-01-03' },
+  { label: '寒假', startDate: '2027-01-23', endDate: '2027-01-31' },
+  { label: '五一', startDate: '2027-05-01', endDate: '2027-05-05' }
+];
+
 /** 出行状态元信息 */
 export const TRIP_STATUS_META: Record<
   string,
@@ -206,7 +285,9 @@ const COVER_MAP: Record<string, number[]> = {
   北海: [1018, 1039],
   阿勒泰: [1039, 1015],
   兴安盟: [1044, 1036],
-  景德镇: [1082, 3]
+  景德镇: [1082, 3],
+  成都: [1082, 1036],
+  都江堰: [1015, 1018]
 };
 
 /** 行程封面图（按城市 + 种子取图） */

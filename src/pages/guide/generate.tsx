@@ -13,7 +13,14 @@ import { buildCandidatePool } from '@/utils/candidatePool';
 import { runGeoCheck } from '@/utils/geoCheck';
 import { useTripStore } from '@/stores/trip';
 import { useUserStore } from '@/stores/user';
-import { BUDGET_LEVELS, GUIDE_PREFERENCES, GUIDE_MAX_DAYS, TRAVEL_STYLE_OPTIONS } from '@/utils/constants';
+import {
+  BUDGET_LEVELS,
+  CAMPUS_TRIP_TEMPLATES,
+  GUIDE_PREFERENCES,
+  GUIDE_MAX_DAYS,
+  TRAVEL_STYLE_OPTIONS
+} from '@/utils/constants';
+import type { CampusTripTemplate } from '@/utils/constants';
 import type { TravelPace, TravelStyle } from '@/types';
 import styles from './generate.module.scss';
 
@@ -60,6 +67,8 @@ const GuideGeneratePage: React.FC = () => {
   /** 注入上下文：搭子兴趣标签 + 出发日天气 */
   const [memberTags, setMemberTags] = useState<string[]>([]);
   const [weatherBrief, setWeatherBrief] = useState('');
+  /** 校园模板行程：场景模板（sceneHint 随 preferences 注入，失败不阻断生成） */
+  const [sceneTemplate, setSceneTemplate] = useState<CampusTripTemplate | null>(null);
   /** B1-2：同一份 3 天天气简报透传给 aiGuide（省一次云函数往返；ref 免重渲染） */
   const weatherFullRef = useRef<string>('');
   /** B1-4：候选池预热防抖定时器 */
@@ -81,6 +90,11 @@ const GuideGeneratePage: React.FC = () => {
         setMemberTags([
           ...new Set((t.members || []).flatMap((m) => m.interestTags || []))
         ]);
+        // 校园模板行程：查表命中才注入场景（查不到静默跳过，不影响攻略生成）
+        if (t.sourceType === 'template' && t.sourceRefId) {
+          const tpl = CAMPUS_TRIP_TEMPLATES.find((x) => x.key === t.sourceRefId);
+          if (tpl) setSceneTemplate(tpl);
+        }
         // 出发日天气一句话
         try {
           const f = await weatherApi.getForecast({
@@ -142,10 +156,17 @@ const GuideGeneratePage: React.FC = () => {
     setGenerating(true);
     try {
       // T12 偏好档案带入：节奏注入为一条偏好；饮食/排除项合并（用户勾选的芯片优先保留）
+      // 校园模板：sceneHint 并成一条偏好（去重后随 preferences 传 aiGuide）
       const paceLabel = profile ? PACE_LABELS[profile.pace] : '节奏轻松';
       const mergedPrefs = Array.from(
-        new Set([...(profile ? [paceLabel] : []), ...prefs, ...profilePrefs])
+        new Set([
+          ...(profile ? [paceLabel] : []),
+          ...(sceneTemplate ? [sceneTemplate.sceneHint] : []),
+          ...prefs,
+          ...profilePrefs
+        ])
       );
+      console.warn('[generate] preferences:', mergedPrefs.join(' | '));
       // 端侧 AI：模型经工具调用自动查天气 + 搜真实 POI 坐标
       const guide = await aiGuide({
         destination: destination.trim(),
@@ -435,8 +456,14 @@ const GuideGeneratePage: React.FC = () => {
             />
           ))}
         </View>
-        {(memberTags.length > 0 || weatherBrief || profilePrefs.length > 0) && (
+        {(sceneTemplate || memberTags.length > 0 || weatherBrief || profilePrefs.length > 0) && (
           <View className={styles.injectCard}>
+            {sceneTemplate && (
+              <View className={styles.injectText}>
+                <Icon name={sceneTemplate.icon} size={28} color='#8A6B3F' />
+                <Text>场景模板 · {sceneTemplate.label}</Text>
+              </View>
+            )}
             {profilePrefs.length > 0 && (
               <View className={styles.injectText}>
                 <Icon name='target' size={28} color='#8A6B3F' />

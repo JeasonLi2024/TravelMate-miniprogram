@@ -198,7 +198,7 @@ export interface Trip {
   status: TripStatus;
   /** 出行方式（缺省 car_free；影响 AI 分区约束与地图路段判定） */
   travelStyle?: TravelStyle;
-  sourceType?: 'manual' | 'recommendation' | 'blindbox';
+  sourceType?: 'manual' | 'recommendation' | 'blindbox' | 'template';
   sourceRefId?: string;
   createdAt: string;
   updatedAt: string;

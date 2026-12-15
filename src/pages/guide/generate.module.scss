@@ -126,6 +126,27 @@
   margin-bottom: 4rpx;
 }
 
+.campusInjectRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-top: $spacing-xs;
+  padding: $spacing-xs $spacing-sm;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-sm;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.campusInjectText {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  line-height: $line-height-normal;
+}
+
 .budgetRow {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

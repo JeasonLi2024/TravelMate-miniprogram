@@ -35,6 +35,13 @@ function scoreBand(score: number): { label: string; color: string } {
   return { label: '建议调整后再出发', color: '#C25B4E' };
 }
 
+const CAMPUS_CUES: { keyword: string; label: string }[] = [
+  { keyword: '学生证', label: '学生证优惠' },
+  { keyword: '门禁', label: '宿舍门禁' },
+  { keyword: '青旅', label: '青旅/平价住宿' },
+  { keyword: '社团', label: '社团节奏' }
+];
+
 const formatTime = (iso: string): string => {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
@@ -55,12 +62,15 @@ const CheckReport: React.FC<Props> = ({ visible, report, onFix, onClose }) => {
     if (d && !fixItems.some((f) => f.directive === d)) fixItems.push({ directive: d, issue });
   }
 
-  // 主动追问（借鉴 Trip.com）：取首个强度问题所在天，生成 1-2 条追问 + 修复按钮
+  // 主动追问（借鉴 Trip.com）：取首个强度/通勤/门禁问题所在天，生成 1-2 条追问 + 修复按钮
   const firstStrengthDay = report.issues.find(
     (it) => it.dimension === 'strength' && it.dayIndex
   );
   const firstCommuteDay = report.issues.find(
     (it) => it.dimension === 'commute' && it.dayIndex
+  );
+  const firstCurfewDay = report.issues.find(
+    (it) => it.dimension === 'time' && it.dayIndex && it.message.includes('门禁')
   );
   const followUps: { text: string; directive: string; issue: TripCheckIssue }[] = [];
   if (firstStrengthDay && firstStrengthDay.dayIndex) {
@@ -83,6 +93,20 @@ const CheckReport: React.FC<Props> = ({ visible, report, onFix, onClose }) => {
       });
     }
   }
+  if (followUps.length < 2 && firstCurfewDay && firstCurfewDay.dayIndex) {
+    const d = directiveForIssue(firstCurfewDay);
+    if (d) {
+      followUps.push({
+        text: `要不要精简第 ${firstCurfewDay.dayIndex} 天晚间行程避开门禁？`,
+        directive: d,
+        issue: firstCurfewDay
+      });
+    }
+  }
+
+  const campusTags = CAMPUS_CUES.filter(({ keyword }) =>
+    report.issues.some((it) => it.message.includes(keyword))
+  ).map((item) => item.label);
 
   return (
     <View className={styles.mask} onClick={onClose}>
@@ -115,6 +139,16 @@ const CheckReport: React.FC<Props> = ({ visible, report, onFix, onClose }) => {
               </Text>
             </View>
           </View>
+
+          {/* 校园出行校准提示（命中学生证/门禁/青旅/社团规则时极简展示） */}
+          {campusTags.length > 0 && (
+            <View className={styles.campusBanner}>
+              <Icon name='target' size={26} color='#2E4B3F' />
+              <Text className={styles.campusBannerText}>
+                已按校园口径校准：{campusTags.join(' · ')}
+              </Text>
+            </View>
+          )}
 
           {/* 六维度条形（纯 CSS，禁图表库） */}
           <View className={styles.barsCard}>

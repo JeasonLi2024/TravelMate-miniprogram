@@ -3,7 +3,7 @@ import { View, Text } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import Tag from '@/components/Tag';
 import Icon, { type IconName } from '@/components/Icon';
-import { INTEREST_TAGS, MIN_INTEREST_TAGS } from '@/utils/constants';
+import { INTEREST_TAGS, MIN_INTEREST_TAGS, CAMPUS_TRIP_TEMPLATES, type TemplateKey } from '@/utils/constants';
 import { useUserStore } from '@/stores/user';
 import styles from './discover.module.scss';
 
@@ -25,6 +25,8 @@ const DiscoverPage: React.FC = () => {
     });
   };
   const goBlindbox = () => Taro.navigateTo({ url: '/pages/blindbox/draw' });
+  const goTemplate = (key: TemplateKey) =>
+    Taro.navigateTo({ url: `/pages/trip/create?template=${key}` });
 
   // 预设标签带专属图标；自定义标签回退通用 tag 图标（AGENTS 1.4 禁 emoji）
   const previewTags = interestTags
@@ -84,6 +86,31 @@ const DiscoverPage: React.FC = () => {
         </Text>
         <View className={styles.blindboxBtn} onClick={goBlindbox}>
           <Text className={styles.blindboxBtnText}>抽一个盲盒</Text>
+        </View>
+      </View>
+
+      {/* 校园场景快建 */}
+      <View className={styles.card}>
+        <View className={styles.cardHead}>
+          <Text className={styles.cardTitle}>校园出行场景</Text>
+          <Text className={styles.cardBadge}>模板</Text>
+        </View>
+        <View className={styles.tplGrid}>
+          {CAMPUS_TRIP_TEMPLATES.map((tpl) => (
+            <View
+              key={tpl.key}
+              className={styles.tplCard}
+              onClick={() => goTemplate(tpl.key)}
+            >
+              <View className={styles.tplIcon}>
+                <Icon name={tpl.icon} size={28} color='#2E4B3F' />
+              </View>
+              <View className={styles.tplBody}>
+                <Text className={styles.tplLabel}>{tpl.label}</Text>
+                <Text className={styles.tplDesc}>{tpl.desc}</Text>
+              </View>
+            </View>
+          ))}
         </View>
       </View>
 

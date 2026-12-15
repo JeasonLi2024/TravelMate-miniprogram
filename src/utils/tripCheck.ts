@@ -62,11 +62,25 @@ const COMMUTE_DAY_TOTAL_WARN = 120;
 /** 时间：单日 estMinutes + 通勤 > 600 分钟 warn */
 const DAY_TOTAL_MINUTES_WARN = 600;
 
-/** 预算：住宿估算常量（trip 无 budget 字段时按每晚 300 元估算；Trip 类型当前无 budget，预留分支） */
-const HOTEL_PER_NIGHT = 300;
+/** 预算：住宿单晚估算与展示标签（trip 无 budget 字段时按档位估算） */
+export function hotelPerNightForBudget(budgetLevel?: string): { price: number; label: string } {
+  switch (budgetLevel) {
+    case '极限特种兵':
+      return { price: 80, label: '青旅拼房' };
+    case '学生穷游':
+      return { price: 120, label: '青旅/平价民宿' };
+    case '经济穷游':
+      return { price: 200, label: '经济住宿' };
+    default:
+      return { price: 300, label: '住宿' };
+  }
+}
+
 /** 预算档位（src/utils/constants BUDGET_LEVELS）desc 标注的是「人均全程」区间上界：
  *  经济穷游 1500 以内 / 舒适出行 1500-4000 / 轻奢度假 4000-8000 / 不设上限（跳过检查） */
 const BUDGET_LEVEL_TRIP_CAP: Record<string, number> = {
+  极限特种兵: 300,
+  学生穷游: 800,
   经济穷游: 1500,
   舒适出行: 4000,
   轻奢度假: 8000
@@ -74,6 +88,8 @@ const BUDGET_LEVEL_TRIP_CAP: Record<string, number> = {
 /** 预算超 20% warn / 超 50% fail */
 const BUDGET_WARN_RATIO = 1.2;
 const BUDGET_FAIL_RATIO = 1.5;
+/** 学生证景点门票半价豁免词（已注记半价/免票则不重复折算） */
+const STUDENT_DISCOUNT_HINT = /学生|半价|免票|免费/;
 
 /** 预约：名称命中关键词且 note 未提示预约 → remind */
 const BOOKING_KEYWORDS = /博物馆|纪念馆|美术馆|科技馆|高校|大学/;
@@ -196,9 +212,11 @@ function checkStrength(
   byDay: Map<number, TripCheckItem[]>,
   isFamily: boolean,
   familyLabel: string,
-  push: (issue: TripCheckIssue) => void
+  push: (issue: TripCheckIssue) => void,
+  companion?: TravelProfile['companion']
 ) {
   const warnLine = isFamily ? SIGHT_WARN_FAMILY : SIGHT_WARN;
+  const isClub = companion === 'club';
   const dayCounts: { dayIndex: number; count: number }[] = [];
   const days = [...byDay.keys()].sort((a, b) => a - b);
   for (const dayIndex of days) {
@@ -223,11 +241,12 @@ function checkStrength(
           message: `第 ${dayIndex} 天安排了 ${count} 个景点，带${familyLabel}建议不超过 ${warnLine - 1} 个`
         });
       } else {
+        const clubHint = isClub ? '；社团集体出行建议留足集合与破冰时间' : '';
         push({
           dimension: 'strength',
           severity: 'warn',
           dayIndex,
-          message: `第 ${dayIndex} 天安排了 ${count} 个景点，节奏偏紧，建议减到 ${warnLine - 1} 个以内`
+          message: `第 ${dayIndex} 天安排了 ${count} 个景点，节奏偏紧，建议减到 ${warnLine - 1} 个以内${clubHint}`
         });
       }
     }
@@ -314,16 +333,25 @@ function checkCommute(
 function checkTime(
   byDay: Map<number, TripCheckItem[]>,
   dayCommute: Map<number, number>,
-  push: (issue: TripCheckIssue) => void
+  push: (issue: TripCheckIssue) => void,
+  dormCurfew?: string
 ) {
   for (const [dayIndex, items] of byDay) {
     let stay = 0;
     let pending = 0;
+    let eveningCount = 0;
+    let eveningMinutes = 0;
     for (const it of items) {
       if (typeof it.estMinutes === 'number' && it.estMinutes > 0) {
         stay += it.estMinutes;
       } else {
         pending += 1;
+      }
+      if (it.timeSlot === 'evening') {
+        eveningCount += 1;
+        if (typeof it.estMinutes === 'number' && it.estMinutes > 0) {
+          eveningMinutes += it.estMinutes;
+        }
       }
     }
     const total = stay + (dayCommute.get(dayIndex) || 0);
@@ -344,6 +372,15 @@ function checkTime(
         message: `第 ${dayIndex} 天有 ${pending} 个点位待估停留时长`
       });
     }
+    // 宿舍门禁提醒：晚间点位 >= 2 或晚间停留时长 >= 150 分钟
+    if (dormCurfew && dormCurfew !== 'none' && (eveningCount >= 2 || eveningMinutes >= 150)) {
+      push({
+        dimension: 'time',
+        severity: 'remind',
+        dayIndex,
+        message: `第 ${dayIndex} 天晚间安排较满，注意 ${dormCurfew} 宿舍门禁，提前预留返校时间`
+      });
+    }
   }
 }
 
@@ -358,39 +395,61 @@ function checkBudget(
   if (!profile || !profile.budgetLevel) return;
   const tripBudget =
     typeof input.trip.budget === 'number' ? input.trip.budget : null;
-  // trip 有 budget 字段时视为已含住宿；否则按每晚 300 元估算（HOTEL_PER_NIGHT）
+  // trip 有 budget 字段时视为已含住宿；否则按预算档位对应的单晚住宿估算
   const nights = Math.max(0, dayCount - 1);
-  const hotelCost = tripBudget != null ? 0 : nights * HOTEL_PER_NIGHT;
+  const hotel = hotelPerNightForBudget(profile.budgetLevel);
+  const hotelCost = tripBudget != null ? 0 : nights * hotel.price;
   const cap =
     tripBudget != null ? tripBudget : BUDGET_LEVEL_TRIP_CAP[profile.budgetLevel];
   // 「不设上限」或未识别的档位标签 → 跳过
   if (typeof cap !== 'number' || cap <= 0) return;
 
   let total = 0;
+  let studentSaved = 0;
   for (const items of byDay.values()) {
-    for (const it of items) total += parseCostYuan(it.costEstimate);
+    for (const it of items) {
+      const cost = parseCostYuan(it.costEstimate);
+      total += cost;
+      if (
+        profile.hasStudentId === true &&
+        it.poiType === 'sight' &&
+        cost > 0 &&
+        !STUDENT_DISCOUNT_HINT.test(it.costEstimate || '') &&
+        !STUDENT_DISCOUNT_HINT.test(it.note || '')
+      ) {
+        const saved = Math.round(cost * 0.5);
+        total -= saved;
+        studentSaved += saved;
+      }
+    }
   }
   total += hotelCost;
   if (total <= 0) return;
   const ratio = total / cap;
   const pct = Math.round((ratio - 1) * 100);
-  const base = `行程花费估算约 ${total} 元（含住宿 ${hotelCost} 元）`;
+  const base = `行程花费估算约 ${total} 元（含${hotel.label} ${hotelCost} 元）`;
+  const studentSuffix = studentSaved > 0 ? `（已按学生证半价省约 ${studentSaved} 元）` : '';
   if (ratio >= BUDGET_FAIL_RATIO) {
     push({
       dimension: 'budget',
       severity: 'fail',
-      message: `${base}，超出「${profile.budgetLevel}」预算 ${pct}%，建议压缩`
+      message: `${base}，超出「${profile.budgetLevel}」预算 ${pct}%，建议压缩${studentSuffix}`
     });
   } else if (ratio >= BUDGET_WARN_RATIO) {
     push({
       dimension: 'budget',
       severity: 'warn',
-      message: `${base}，超出「${profile.budgetLevel}」预算 ${pct}%`
+      message: `${base}，超出「${profile.budgetLevel}」预算 ${pct}%${studentSuffix}`
     });
   }
 }
 
-function checkBooking(byDay: Map<number, TripCheckItem[]>, push: (issue: TripCheckIssue) => void) {
+function checkBooking(
+  byDay: Map<number, TripCheckItem[]>,
+  push: (issue: TripCheckIssue) => void,
+  hasStudentId?: boolean
+) {
+  const studentHint = hasStudentId === true ? '（携带学生证可享优惠或核验）' : '';
   for (const [dayIndex, items] of byDay) {
     for (const it of items) {
       if (!BOOKING_KEYWORDS.test(it.poiName)) continue;
@@ -400,7 +459,7 @@ function checkBooking(byDay: Map<number, TripCheckItem[]>, push: (issue: TripChe
         severity: 'remind',
         dayIndex,
         poiName: it.poiName,
-        message: `${it.poiName}需提前预约，建议设分工任务`
+        message: `${it.poiName}需提前预约，建议设分工任务${studentHint}`
       });
     }
   }
@@ -471,10 +530,10 @@ export function runTripCheck(input: TripCheckInput): TripCheckReport {
     isFamily,
     push
   );
-  checkStrength(byDay, isFamily, familyLabel, push);
-  checkTime(byDay, dayCommute, push);
+  checkStrength(byDay, isFamily, familyLabel, push, companion);
+  checkTime(byDay, dayCommute, push, input.travelProfile?.dormCurfew);
   checkBudget(byDay, input, dayCount, push);
-  checkBooking(byDay, push);
+  checkBooking(byDay, push, input.travelProfile?.hasStudentId);
   checkWeather(input, byDay, push);
 
   // 展示排序：无 dayIndex（行程级）在前，其余按天升序 × 维度固定顺序
@@ -506,13 +565,16 @@ export function runTripCheck(input: TripCheckInput): TripCheckReport {
 
 // ---------- 一键修复：问题 → aiGuideRefine 指令 ----------
 
-/** 单条问题的修复指令（强度/通勤/预约可映射，其余维度无端内修复通道返回 null） */
+/** 单条问题的修复指令（强度/通勤/预约/晚间门禁可映射，其余维度无端内修复通道返回 null） */
 export function directiveForIssue(issue: TripCheckIssue): string | null {
   if (issue.dimension === 'strength' && issue.dayIndex) {
     return `让第 ${issue.dayIndex} 天轻松一点，减到 4 个景点以内`;
   }
   if (issue.dimension === 'commute' && issue.dayIndex) {
     return `把第 ${issue.dayIndex} 天的点按顺路重排，减少折返`;
+  }
+  if (issue.dimension === 'time' && issue.dayIndex && issue.message.includes('门禁')) {
+    return `精简第 ${issue.dayIndex} 天晚间行程，确保宿舍门禁前顺利返校`;
   }
   if (issue.dimension === 'booking' && issue.poiName) {
     return issue.dayIndex

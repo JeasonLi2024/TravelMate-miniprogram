@@ -107,6 +107,61 @@
   padding: $spacing-xl $spacing-lg;
   overflow: hidden;
   margin-top: $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.tplGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: $spacing-sm;
+}
+
+.tplCard {
+  width: calc((100% - #{$spacing-sm}) / 2);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md;
+  min-height: 88rpx;
+  background: $color-bg-page;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.tplIcon {
+  width: 52rpx;
+  height: 52rpx;
+  flex-shrink: 0;
+  border-radius: $radius-md;
+  background: $color-accent-bg;
+  @include flex-center;
+}
+
+.tplBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.tplLabel {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.tplDesc {
+  display: block;
+  font-size: 20rpx;
+  color: $color-text-tertiary;
+  margin-top: 2rpx;
+  @include text-ellipsis;
 }
 
 .blindboxDecor {

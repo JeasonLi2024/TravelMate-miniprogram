@@ -35,8 +35,62 @@ const USERS = [
 ];
 const openidOf = (openid) => USERS.find((u) => u._openid === openid);
 
-// ---------- 行程 ----------
+// ---------- 行程（校园 DLC 3 行程置顶） ----------
 const TRIPS = [
+  {
+    _id: 't_weekend_nj',
+    title: '周末周边游 · 南京2日',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'],
+    memberCount: 4,
+    memberAvatars: [avatar(64), avatar(91), avatar(177), avatar(338)],
+    startDate: dateStr(4),
+    endDate: dateStr(5),
+    destination: { city: '南京', name: '先锋书店与老门东', lat: 32.049, lng: 118.774 },
+    status: 'voting',
+    travelStyle: 'car_free',
+    sourceType: 'template',
+    sourceRefId: 'weekend',
+    createdAt: d(-3),
+    updatedAt: d(0, 14)
+  },
+  {
+    _id: 't_club_djy',
+    title: '社团团建 · 青城山2日',
+    creatorOpenid: 'mock_u3',
+    creatorNickname: '泡泡',
+    memberOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'],
+    memberCount: 4,
+    memberAvatars: [avatar(64), avatar(177), avatar(338), avatar(1027)],
+    startDate: dateStr(-1),
+    endDate: dateStr(0),
+    destination: { city: '都江堰', name: '青城山', lat: 30.902, lng: 103.567 },
+    status: 'ongoing',
+    travelStyle: 'car_free',
+    sourceType: 'template',
+    sourceRefId: 'club',
+    createdAt: d(-5),
+    updatedAt: d(0, 13)
+  },
+  {
+    _id: 't_grad_cd',
+    title: '毕业旅行 · 成都5日行',
+    creatorOpenid: 'mock_me',
+    creatorNickname: '旅行家小鹿',
+    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'],
+    memberCount: 4,
+    memberAvatars: [avatar(64), avatar(91), avatar(177), avatar(338)],
+    startDate: '2026-06-22',
+    endDate: '2026-06-26',
+    destination: { city: '成都', name: '宽窄巷子', lat: 30.6696, lng: 104.0556 },
+    status: 'finished',
+    travelStyle: 'car_free',
+    sourceType: 'template',
+    sourceRefId: 'graduation',
+    createdAt: d(-190),
+    updatedAt: d(0, 12)
+  },
   {
     _id: 't_dali',
     title: '洱海环线慢游记',
@@ -132,41 +186,6 @@ const TRIPS = [
     sourceType: 'manual',
     createdAt: d(-102),
     updatedAt: d(-95)
-  },
-  // ---- 校园模板演示（campus-trip-templates：毕业旅行 / 社团团建） ----
-  {
-    _id: 't_grad_cd',
-    title: '毕业旅行 · 成都5日行',
-    creatorOpenid: 'mock_me',
-    creatorNickname: '旅行家小鹿',
-    memberOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'],
-    memberCount: 4,
-    memberAvatars: [avatar(64), avatar(91), avatar(177), avatar(338)],
-    startDate: '2026-06-22',
-    endDate: '2026-06-26',
-    destination: { city: '成都', name: '宽窄巷子', lat: 30.6696, lng: 104.0556 },
-    status: 'finished',
-    sourceType: 'template',
-    sourceRefId: 'graduation',
-    createdAt: d(-190),
-    updatedAt: d(-168)
-  },
-  {
-    _id: 't_club_djy',
-    title: '社团团建 · 青城山2日',
-    creatorOpenid: 'mock_u3',
-    creatorNickname: '泡泡',
-    memberOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'],
-    memberCount: 4,
-    memberAvatars: [avatar(64), avatar(177), avatar(338), avatar(1027)],
-    startDate: dateStr(-33),
-    endDate: dateStr(-32),
-    destination: { city: '都江堰', name: '青城山', lat: 30.902, lng: 103.567 },
-    status: 'finished',
-    sourceType: 'template',
-    sourceRefId: 'club',
-    createdAt: d(-45),
-    updatedAt: d(-31)
   }
 ];
 
@@ -188,6 +207,13 @@ const item = (id, tripId, dayIndex, timeSlot, seq, poiName, poiType, estMinutes,
 });
 
 const ITINERARIES = [
+  // ---- 周末周边 · 南京（校园模板，投票筹备中） ----
+  item('it_nj1_1', 't_weekend_nj', 1, 'morning', 1, '先锋书店五台山店', 'sight', 90, { lat: 32.0493, lng: 118.7737, note: '防空洞书店打卡挑明信片' }),
+  item('it_nj1_2', 't_weekend_nj', 1, 'afternoon', 1, '南京博物院', 'sight', 180, { lat: 32.0414, lng: 118.8252, note: '需提前官方免费预约，带学生证' }),
+  item('it_nj1_3', 't_weekend_nj', 1, 'evening', 1, '科巷小吃街', 'food', 110, { lat: 32.0398, lng: 118.7958, note: '平价碳水巡礼：烤鸭、藕饼、糖芋苗' }),
+  item('it_nj2_1', 't_weekend_nj', 2, 'morning', 1, '玄武湖公园', 'sight', 150, { lat: 32.0717, lng: 118.7966, note: '免费入园，沿城墙环湖散步' }),
+  item('it_nj2_2', 't_weekend_nj', 2, 'afternoon', 1, '老门东历史街区', 'sight', 150, { lat: 32.0124, lng: 118.7897, note: '青砖老街与小众手账文创' }),
+  item('it_nj2_3', 't_weekend_nj', 2, 'evening', 1, '南京南站返程', 'transport', 60, { lat: 31.9708, lng: 118.7977, note: '预留地铁返校时间' }),
   // ---- 大理（已结束） ----
   item('it_d1_1', 't_dali', 1, 'morning', 1, '大理古城', 'sight', 180, { lat: 25.693, lng: 100.16, note: '五华楼看全景', checked: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4', 'mock_u5'] }),
   item('it_d1_2', 't_dali', 1, 'morning', 2, '再回首凉鸡米线', 'food', 60, { lat: 25.692, lng: 100.161, checked: ['mock_me', 'mock_u3', 'mock_u4'] }),
@@ -243,12 +269,30 @@ const ITINERARIES = [
   item('it_c1_2', 't_club_djy', 1, 'morning', 2, '青城山前山徒步', 'sight', 180, { lat: 30.902, lng: 103.568, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'] }),
   item('it_c1_3', 't_club_djy', 1, 'afternoon', 1, '团队拓展草坪', 'sight', 120, { lat: 30.899, lng: 103.571, note: '破冰游戏与协作挑战', checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'] }),
   item('it_c1_4', 't_club_djy', 1, 'evening', 1, '青城山老腊肉农家菜', 'food', 120, { lat: 30.898, lng: 103.573, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'] }),
-  item('it_c2_1', 't_club_djy', 2, 'morning', 1, '都江堰景区', 'sight', 180, { lat: 31.002, lng: 103.618, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'] }),
-  item('it_c2_2', 't_club_djy', 2, 'afternoon', 1, '南桥 · 返程', 'transport', 90, { lat: 31.0, lng: 103.616, checked: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'] })
+  item('it_c2_1', 't_club_djy', 2, 'morning', 1, '都江堰景区', 'sight', 180, { lat: 31.002, lng: 103.618, note: '凭学生证半价入园', checked: ['mock_u3', 'mock_u4'] }),
+  item('it_c2_2', 't_club_djy', 2, 'afternoon', 1, '南桥 · 返程', 'transport', 90, { lat: 31.0, lng: 103.616 })
 ];
 
 // ---------- 投票 ----------
 const VOTES = [
+  {
+    _id: 'v_nj_date',
+    tripId: 't_weekend_nj',
+    kind: 'date',
+    title: '凑个都有空的周末去南京',
+    options: [
+      { id: 'opt_nj_1', label: `${dateStr(4).slice(5).replace('-', '.')} - ${dateStr(5).slice(5).replace('-', '.')}（本周末）`, dateStart: dateStr(4), dateEnd: dateStr(5), intentScore: 6, voteCount: 3 },
+      { id: 'opt_nj_2', label: `${dateStr(11).slice(5).replace('-', '.')} - ${dateStr(12).slice(5).replace('-', '.')}（下周末）`, dateStart: dateStr(11), dateEnd: dateStr(12), intentScore: 2, voteCount: 2 },
+      { id: 'opt_nj_3', label: `${dateStr(18).slice(5).replace('-', '.')} - ${dateStr(19).slice(5).replace('-', '.')}（下旬）`, dateStart: dateStr(18), dateEnd: dateStr(19), intentScore: 0, voteCount: 1 }
+    ],
+    maxVotesPerUser: 2,
+    deadline: d(2),
+    status: 'open',
+    createdBy: 'mock_me',
+    createdAt: d(-2),
+    myOptionIds: ['opt_nj_1', 'opt_nj_2'],
+    creatorNickname: '旅行家小鹿'
+  },
   {
     _id: 'v_dali1',
     tripId: 't_dali',
@@ -286,6 +330,13 @@ const VOTES = [
 ];
 
 const VOTE_RECORDS = [
+  { _id: 'vr_nj1', voteId: 'v_nj_date', optionId: 'opt_nj_1', _openid: 'mock_me', createdAt: d(-2), intent: 2 },
+  { _id: 'vr_nj2', voteId: 'v_nj_date', optionId: 'opt_nj_2', _openid: 'mock_me', createdAt: d(-2), intent: 1 },
+  { _id: 'vr_nj3', voteId: 'v_nj_date', optionId: 'opt_nj_1', _openid: 'mock_u2', createdAt: d(-1), intent: 2 },
+  { _id: 'vr_nj4', voteId: 'v_nj_date', optionId: 'opt_nj_3', _openid: 'mock_u2', createdAt: d(-1), intent: -1 },
+  { _id: 'vr_nj5', voteId: 'v_nj_date', optionId: 'opt_nj_1', _openid: 'mock_u3', createdAt: d(-1), intent: 2 },
+  { _id: 'vr_nj6', voteId: 'v_nj_date', optionId: 'opt_nj_2', _openid: 'mock_u4', createdAt: d(0), intent: 1 },
+  { _id: 'vr_nj7', voteId: 'v_nj_date', optionId: 'opt_nj_3', _openid: 'mock_u4', createdAt: d(0), intent: 1 },
   { _id: 'vr1', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_me', createdAt: d(-39) },
   { _id: 'vr2', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_u2', createdAt: d(-39) },
   { _id: 'vr3', voteId: 'v_dali1', optionId: 'opt_d1', _openid: 'mock_u3', createdAt: d(-38) },
@@ -339,12 +390,12 @@ const CHECKINS = [
   checkin('ck_g4', 't_grad_cd', 'mock_u3', 'it_g3_1', '都江堰景区', 31.002, 103.618, false, [1036, 1044], '鱼嘴分水好壮观', d(-172, 10)),
   checkin('ck_g5', 't_grad_cd', 'mock_me', 'it_g4_1', '青城山前山', 30.902, 103.568, false, [1015, 1039], '前山爬完腿在抖', d(-171, 9)),
   checkin('ck_g6', 't_grad_cd', 'mock_u4', 'it_g5_1', '四川大学望江校区', 30.63, 104.083, false, [1082], '毕业照补拍完成', d(-170, 10)),
-  // ---- 社团团建 · 青城山（校园模板） ----
-  checkin('ck_c1', 't_club_djy', 'mock_me', 'it_c1_2', '青城山前山', 30.902, 103.568, false, [1015, 1018], '团建第一爬', d(-33, 10)),
-  checkin('ck_c2', 't_club_djy', 'mock_u3', 'it_c1_3', '团队拓展草坪', 30.899, 103.571, false, [787], '破冰游戏笑到岔气', d(-33, 15)),
-  checkin('ck_c3', 't_club_djy', 'mock_u5', 'it_c1_4', '青城山老腊肉农家菜', 30.898, 103.573, false, [312], '干饭现场，一扫而空', d(-33, 19)),
-  checkin('ck_c4', 't_club_djy', 'mock_u4', 'it_c2_1', '都江堰景区', 31.002, 103.618, false, [1036], '全员合影打卡', d(-32, 10)),
-  checkin('ck_c5', 't_club_djy', 'mock_me', 'it_c2_2', '南桥', 31.0, 103.616, false, [1039], '收工返程', d(-32, 16))
+  // ---- 社团团建 · 青城山（校园模板，进行中） ----
+  checkin('ck_c1', 't_club_djy', 'mock_me', 'it_c1_2', '青城山前山', 30.902, 103.568, false, [1015, 1018], '团建第一爬', d(-1, 10)),
+  checkin('ck_c2', 't_club_djy', 'mock_u3', 'it_c1_3', '团队拓展草坪', 30.899, 103.571, false, [787], '破冰游戏笑到岔气', d(-1, 15)),
+  checkin('ck_c3', 't_club_djy', 'mock_u5', 'it_c1_4', '青城山老腊肉农家菜', 30.898, 103.573, false, [312], '干饭现场，一扫而空', d(-1, 19)),
+  checkin('ck_c4', 't_club_djy', 'mock_u4', 'it_c2_1', '都江堰景区', 31.002, 103.618, false, [1036], '学生票半价入园，全员合影打卡', d(0, 10)),
+  checkin('ck_c5', 't_club_djy', 'mock_u3', 'it_c2_1', '都江堰景区', 31.003, 103.619, false, [1039], '安澜索桥晃起来了', d(0, 11))
 ];
 
 // ---------- 故事 / 素材包 ----------
@@ -410,7 +461,39 @@ const VIDEO_PACKS = [
       ending: '旅程会结束，但风会记得我们'
     },
     createdAt: d(-23)
+  },
+  {
+    _id: 'vp_grad_cd',
+    tripId: 't_grad_cd',
+    durationTemplate: '15s',
+    storyboard: [
+      { shotId: 's1', photoRef: 'cloud://mock/t_grad_cd/ck_g1/1.jpg', photoUrl: pic(1082, 750, 500), durationSec: 2, caption: '把学士服穿给成都看', transition: '定格开场', filter: '复古胶片' },
+      { shotId: 's2', photoRef: 'cloud://mock/t_grad_cd/ck_g2/1.jpg', photoUrl: pic(1080, 750, 500), durationSec: 1.5, caption: '玉林路小酒馆的毕业夜', transition: '叠化', filter: '暖阳' },
+      { shotId: 's3', photoRef: 'cloud://mock/t_grad_cd/ck_g3/1.jpg', photoUrl: pic(1015, 750, 500), durationSec: 2, caption: '早八冲熊猫基地', transition: '闪切', filter: '清透' },
+      { shotId: 's4', photoRef: 'cloud://mock/t_grad_cd/ck_g4/1.jpg', photoUrl: pic(1036, 750, 500), durationSec: 2, caption: '都江堰的夏天和风', transition: '运镜', filter: '清透' },
+      { shotId: 's5', photoRef: 'cloud://mock/t_grad_cd/ck_g6/1.jpg', photoUrl: pic(1082, 750, 500), durationSec: 3, caption: '下一站，各自闪闪发光', transition: '定格结尾', filter: '复古胶片' }
+    ],
+    bgm: {
+      mood: '青春怀旧',
+      bpm: '96-112',
+      styleTags: ['校园民谣', '木吉他', '温柔鼓点'],
+      tracks: ['凤凰花开的路口（吉他版）', '盛夏光年（轻快改编）', '再见十八岁 Lo-Fi']
+    },
+    script: {
+      open: '最后一次以学生的名义，一起出发',
+      ending: '毕业不是散场，下次换个城市碰杯'
+    },
+    createdAt: d(-168)
   }
+];
+
+const BILLS = [
+  { _id: 'b_club_1', tripId: 't_club_djy', payerOpenid: 'mock_me', payerNickname: '旅行家小鹿', payerAvatar: avatar(64), amount: 80, title: '犀浦-青城山城际动车4人', category: '交通', involvedOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'], createdAt: d(-1, 9) },
+  { _id: 'b_club_2', tripId: 't_club_djy', payerOpenid: 'mock_u3', payerNickname: '泡泡', payerAvatar: avatar(177), amount: 320, title: '青城山青旅4人间包房', category: '住宿', involvedOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'], createdAt: d(-1, 14) },
+  { _id: 'b_club_3', tripId: 't_club_djy', payerOpenid: 'mock_u4', payerNickname: '老白', payerAvatar: avatar(338), amount: 216, title: '农家老腊肉团建聚餐', category: '餐饮', involvedOpenids: ['mock_me', 'mock_u3', 'mock_u4', 'mock_u5'], createdAt: d(-1, 19) },
+  { _id: 'b_grad_1', tripId: 't_grad_cd', payerOpenid: 'mock_me', payerNickname: '旅行家小鹿', payerAvatar: avatar(64), amount: 160, title: '学士服与拍立得相纸', category: '其他', involvedOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'], createdAt: d(-174, 10) },
+  { _id: 'b_grad_2', tripId: 't_grad_cd', payerOpenid: 'mock_u2', payerNickname: '阿澈', payerAvatar: avatar(91), amount: 108, title: '熊猫基地学生票4张', category: '门票', involvedOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'], createdAt: d(-173, 9) },
+  { _id: 'b_grad_3', tripId: 't_grad_cd', payerOpenid: 'mock_u3', payerNickname: '泡泡', payerAvatar: avatar(177), amount: 296, title: '玉林路毕业夜小聚', category: '餐饮', involvedOpenids: ['mock_me', 'mock_u2', 'mock_u3', 'mock_u4'], createdAt: d(-174, 21) }
 ];
 
 // ---------- 写入工具 ----------
@@ -420,18 +503,18 @@ async function setDoc(col, doc) {
 }
 
 /** 分批并发写入（set 幂等，无顺序依赖） */
-async function setDocs(col, docs, batch = 8) {
+async function setDocs(col, docs, batch = 20) {
   for (let i = 0; i < docs.length; i += batch) {
     await Promise.all(docs.slice(i, i + batch).map((d) => setDoc(col, d)));
   }
 }
 
 async function clearIds(col, ids) {
-  for (const id of ids) {
+  for (let i = 0; i < ids.length; i += 50) {
     try {
-      await db.collection(col).doc(id).remove();
+      await db.collection(col).where({ _id: _.in(ids.slice(i, i + 50)) }).remove();
     } catch (e) {
-      /* 文档不存在则忽略 */
+      /* 文档不存在或忽略 */
     }
   }
 }
@@ -473,6 +556,7 @@ exports.main = async () => {
     clearIds('checkins', CHECKINS.map((c) => c._id)),
     clearIds('stories', STORIES.map((s) => s._id)),
     clearIds('videopacks', VIDEO_PACKS.map((v) => v._id)),
+    clearIds('bills', BILLS.map((b) => b._id)),
     clearIds('reviews', REVIEWS.map((r) => r._id))
   ]);
 
@@ -509,6 +593,7 @@ exports.main = async () => {
     setDocs('checkins', CHECKINS),
     setDocs('stories', STORIES),
     setDocs('videopacks', VIDEO_PACKS),
+    setDocs('bills', BILLS),
     setDocs('reviews', REVIEWS)
   ]);
   stats.inserted = {
@@ -520,6 +605,7 @@ exports.main = async () => {
     checkins: CHECKINS.length,
     stories: STORIES.length,
     videopacks: VIDEO_PACKS.length,
+    bills: BILLS.length,
     reviews: REVIEWS.length
   };
 

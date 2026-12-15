@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, Image } from '@tarojs/components';
+import { View, Text, Image, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import Icon, { type IconName } from '@/components/Icon';
 import Tag from '@/components/Tag';
@@ -33,26 +33,72 @@ interface Props {
   meOpenid?: string;
   /** 父级递增触发重新拉取（页面 onShow 刷新） */
   refreshKey?: number;
+  /** 校园场景模板键（兼容 TemplateKey），用于切换快捷分工胶囊 */
+  sceneKey?: string;
 }
 
-/** 模板任务（R5 §6.3）：一键创建、不指派 */
-const TASK_TEMPLATES: { title: string; icon: IconName }[] = [
-  { title: '订酒店', icon: 'hotel' },
-  { title: '租车', icon: 'car' },
-  { title: '买票', icon: 'ticket' },
+interface TaskTemplate {
+  title: string;
+  icon: IconName;
+}
+
+const DEFAULT_TASK_TEMPLATES: TaskTemplate[] = [
+  { title: '订住宿', icon: 'hotel' },
+  { title: '买车票', icon: 'train' },
   { title: '做攻略', icon: 'compass' },
-  { title: '收身份证', icon: 'id' }
+  { title: '收证件', icon: 'id' },
+  { title: '查天气', icon: 'cloud-sun' }
 ];
 
-/** 行程分工区（R5 §6.3）：模板任务 + 指派 + 完成；被指派给自己的任务高亮 */
-const TaskSection: React.FC<Props> = ({ tripId, members, meOpenid, refreshKey = 0 }) => {
+const SCENE_TASK_TEMPLATES: Record<string, TaskTemplate[]> = {
+  club: [
+    { title: '收团建预付款', icon: 'wallet' },
+    { title: '订青旅民宿', icon: 'hotel' },
+    { title: '带破冰桌游', icon: 'party' },
+    { title: '抢高铁学生票', icon: 'train' },
+    { title: '写活动流程', icon: 'clipboard' }
+  ],
+  graduation: [
+    { title: '租学士服道具', icon: 'shirt' },
+    { title: '约毕业跟拍', icon: 'camera' },
+    { title: '订结业聚餐', icon: 'food' },
+    { title: '收学生证购票', icon: 'id' },
+    { title: '做攻略', icon: 'compass' }
+  ],
+  weekend: [
+    { title: '抢高铁学生票', icon: 'train' },
+    { title: '订青旅民宿', icon: 'hotel' },
+    { title: '预约博物馆', icon: 'ticket' },
+    { title: '做攻略', icon: 'compass' },
+    { title: '核对学生证', icon: 'id' }
+  ],
+  holiday: [
+    { title: '抢高铁学生票', icon: 'train' },
+    { title: '订青旅民宿', icon: 'hotel' },
+    { title: '预约博物馆', icon: 'ticket' },
+    { title: '做攻略', icon: 'compass' },
+    { title: '核对学生证', icon: 'id' }
+  ]
+};
+
+/** 行程分工区（R5 §6.3）：自适应模板任务 + 自定义任务 + 指派 + 完成；被指派给自己的任务高亮 */
+const TaskSection: React.FC<Props> = ({
+  tripId,
+  members,
+  meOpenid,
+  refreshKey = 0,
+  sceneKey
+}) => {
   const [tasks, setTasks] = useState<TripTaskRow[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [adding, setAdding] = useState('');
+  const [customTitle, setCustomTitle] = useState('');
   const [togglingId, setTogglingId] = useState('');
   const [assigningId, setAssigningId] = useState('');
   /** 正在为哪条任务挑成员（null 时关闭指派面板） */
   const [pickerTaskId, setPickerTaskId] = useState('');
+
+  const templates = (sceneKey && SCENE_TASK_TEMPLATES[sceneKey]) || DEFAULT_TASK_TEMPLATES;
 
   const load = useCallback(async () => {
     try {
@@ -72,9 +118,14 @@ const TaskSection: React.FC<Props> = ({ tripId, members, meOpenid, refreshKey = 
     load();
   }, [load, refreshKey]);
 
-  /** 模板一键创建（未指派）；同名待办去重防连点 */
-  const addByTemplate = async (title: string) => {
+  /** 创建任务（未指派）；同名待办去重防连点 */
+  const createTask = async (rawTitle: string, clearCustom = false) => {
     if (adding) return;
+    const title = rawTitle.trim();
+    if (!title) {
+      Taro.showToast({ title: '请输入分工内容', icon: 'none' });
+      return;
+    }
     if (tasks.some((t) => !t.done && t.title === title)) {
       Taro.showToast({ title: '已有同名待办', icon: 'none' });
       return;
@@ -85,6 +136,7 @@ const TaskSection: React.FC<Props> = ({ tripId, members, meOpenid, refreshKey = 
         action: 'addTask',
         payload: { tripId, title }
       });
+      if (clearCustom) setCustomTitle('');
       Taro.showToast({ title: '已创建', icon: 'success' });
       await load();
     } catch (e: any) {
@@ -160,15 +212,35 @@ const TaskSection: React.FC<Props> = ({ tripId, members, meOpenid, refreshKey = 
 
       {/* 模板任务：一键创建（未指派） */}
       <View className={styles.chipRow}>
-        {TASK_TEMPLATES.map((tpl) => (
+        {templates.map((tpl) => (
           <View
             key={tpl.title}
             className={styles.chipWrap}
-            onClick={() => addByTemplate(tpl.title)}
+            onClick={() => createTask(tpl.title)}
           >
             <Tag label={tpl.title} icon={tpl.icon} />
           </View>
         ))}
+      </View>
+
+      {/* 轻量自定义分工输入 */}
+      <View className={styles.customRow}>
+        <Input
+          className={styles.customInput}
+          value={customTitle}
+          maxlength={24}
+          placeholder='输入其他分工（如：收车票截图、带充电排插）'
+          placeholderClass={styles.customPlaceholder}
+          onInput={(e) => setCustomTitle(e.detail.value)}
+          onConfirm={() => createTask(customTitle, true)}
+        />
+        <View
+          className={styles.customAddBtn}
+          onClick={() => createTask(customTitle, true)}
+        >
+          <Icon name='plus' size={24} color='#FFFFFF' />
+          <Text className={styles.customAddText}>添加</Text>
+        </View>
       </View>
 
       {/* 任务列表 */}

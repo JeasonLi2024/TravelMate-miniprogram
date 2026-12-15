@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { View, Text } from '@tarojs/components';
+import { View, Text, Input } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import Empty from '@/components/Empty';
@@ -33,6 +33,8 @@ const ChecklistPage: React.FC = () => {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [loading, setLoading] = useState(true);
   const [scenePicker, setScenePicker] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customCategory, setCustomCategory] = useState<ChecklistCategory>('其他');
 
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const checklistRef = useRef<Checklist | null>(null);
@@ -60,7 +62,12 @@ const ChecklistPage: React.FC = () => {
   /** 模板生成 + 天气加项（距出发 ≤3 天时按目的地天气补项，失败静默） */
   const buildFromTemplate = useCallback(
     async (t: Trip, sceneOverride?: ChecklistScene): Promise<Checklist> => {
-      const scene = sceneOverride || guessScene(user?.interestTags || []);
+      const scene =
+        sceneOverride ||
+        guessScene(
+          user?.interestTags || [],
+          t.sourceType === 'template' ? t.sourceRefId : undefined
+        );
       const days = tripDays(t.startDate, t.endDate);
       let items = generateChecklistItems(scene, days, user?.interestTags || []);
       const dToStart = dayjs(t.startDate)
@@ -132,6 +139,40 @@ const ChecklistPage: React.FC = () => {
     const items = checklistRef.current.items.map((it) =>
       it.id === id ? { ...it, checked: !it.checked } : it
     );
+    const next = { ...checklistRef.current, items };
+    setChecklist(next);
+    persist(next);
+  };
+
+  const addCustomItem = () => {
+    const name = customName.trim();
+    if (!name) {
+      Taro.showToast({ title: '请输入物品名称', icon: 'none' });
+      return;
+    }
+    if (!checklistRef.current) return;
+    if (checklistRef.current.items.some((it) => it.name === name)) {
+      Taro.showToast({ title: '清单里已有该物品', icon: 'none' });
+      return;
+    }
+    const newItem: ChecklistItem = {
+      id: `it_custom_${Date.now()}`,
+      name,
+      category: customCategory,
+      checked: false
+    };
+    const next = {
+      ...checklistRef.current,
+      items: [...checklistRef.current.items, newItem]
+    };
+    setChecklist(next);
+    setCustomName('');
+    persist(next);
+  };
+
+  const removeCustomItem = (id: string) => {
+    if (!checklistRef.current) return;
+    const items = checklistRef.current.items.filter((it) => it.id !== id);
     const next = { ...checklistRef.current, items };
     setChecklist(next);
     persist(next);
@@ -238,7 +279,7 @@ const ChecklistPage: React.FC = () => {
               <Icon name='suitcase' size={28} color='#B98E5F' />
               <Text>
                 {isFinished
-                  ? '返程检查 · 别把东西落在酒店'
+                  ? '返程检查 · 别把证件和物品落在青旅/民宿'
                   : doneCount === total && total > 0
                     ? '行李已备齐，出发！'
                     : '行李箱准备中'}
@@ -250,6 +291,48 @@ const ChecklistPage: React.FC = () => {
           </View>
         </View>
       </View>
+
+      {/* 添加自定义物品 */}
+      {checklist && (
+        <View className={styles.customCard}>
+          <View className={styles.customHead}>
+            <Icon name='plus' size={24} color='#2E4B3F' />
+            <Text className={styles.customTitle}>添加自定义物品</Text>
+          </View>
+          <View className={styles.customInputRow}>
+            <Input
+              className={styles.customInput}
+              value={customName}
+              maxlength={16}
+              placeholder='例如：学位服披肩、宿舍备用钥匙（≤16字）'
+              placeholderClass={styles.customPlaceholder}
+              onInput={(e) => setCustomName(e.detail.value)}
+              onConfirm={addCustomItem}
+            />
+            <View className={styles.customAddBtn} onClick={addCustomItem}>
+              <Text className={styles.customAddText}>添加</Text>
+            </View>
+          </View>
+          <View className={styles.catChips}>
+            {CATEGORY_ORDER.map((cat) => {
+              const active = customCategory === cat;
+              return (
+                <View
+                  key={cat}
+                  className={`${styles.catChip} ${active ? styles.catChipOn : ''}`}
+                  onClick={() => setCustomCategory(cat)}
+                >
+                  <Text
+                    className={`${styles.catChipText} ${active ? styles.catChipTextOn : ''}`}
+                  >
+                    {cat}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      )}
 
       {/* 分类分组清单 */}
       {checklist &&
@@ -291,6 +374,17 @@ const ChecklistPage: React.FC = () => {
                   >
                     {it.name}
                   </Text>
+                  {it.id.startsWith('it_custom_') && (
+                    <View
+                      className={styles.deleteBtn}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeCustomItem(it.id);
+                      }}
+                    >
+                      <Icon name='trash' size={26} color='#B0A89A' />
+                    </View>
+                  )}
                 </View>
               ))}
             </View>

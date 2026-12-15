@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, Text, Input, Picker } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
 import Icon from '@/components/Icon';
 import dayjs from 'dayjs';
 import { voteApi } from '@/services/api';
+import { HOLIDAY_PRESETS } from '@/utils/constants';
 import { requestSubscribes } from '@/utils/subscribe';
 import type { Vote } from '@/types';
 import styles from './create.module.scss';
@@ -22,8 +23,58 @@ interface DateRowDraft {
 }
 
 type VoteKindDraft = 'option' | 'date';
+type DatePresetKey = 'weekends' | 'holiday' | 'breaks';
+type OptionTemplateKey = 'city' | 'stay' | 'icebreak' | 'budget';
+
+const DATE_PRESET_PILLS: { key: DatePresetKey; label: string }[] = [
+  { key: 'weekends', label: '未来 3 个周末' },
+  { key: 'holiday', label: '下个法定假期' },
+  { key: 'breaks', label: '寒暑假窗口' }
+];
+
+const OPTION_TEMPLATES: {
+  key: OptionTemplateKey;
+  label: string;
+  title: string;
+  options: string[];
+}[] = [
+  {
+    key: 'city',
+    label: '去哪座城',
+    title: '这趟去哪座城？',
+    options: ['南京 · 逛吃书店', '成都 · 熊猫茶馆', '青岛 · 海风日落', '长沙 · 夜市特种兵']
+  },
+  {
+    key: 'stay',
+    label: '住青旅还是民宿',
+    title: '住宿类型怎么选',
+    options: ['青旅多人间（人均省钱）', '整租民宿（适合桌游聚会）', '地铁口快捷酒店']
+  },
+  {
+    key: 'icebreak',
+    label: '社团破冰项目',
+    title: '团建破冰玩什么',
+    options: ['草坪飞盘/户外拓展', '桌游狼人杀/剧本杀', '周边农家乐聚餐']
+  },
+  {
+    key: 'budget',
+    label: '人均预算上限',
+    title: '本次人均预算上限',
+    options: ['300 以内（特种兵）', '300-600（学生穷游）', '600-1000（舒适一点）']
+  }
+];
 
 const emptyDateRow = (): DateRowDraft => ({ label: '', dateStart: '', dateEnd: '' });
+
+/** 格式化周六日区间（如 12月19日–12月20日（周六日）） */
+const formatWeekendRow = (sat: dayjs.Dayjs): DateRowDraft => {
+  const sun = sat.add(1, 'day');
+  return {
+    label: `${sat.format('M月D日')}–${sun.format('M月D日')}（周六日）`.slice(0, 20),
+    dateStart: sat.format('YYYY-MM-DD'),
+    dateEnd: sun.format('YYYY-MM-DD')
+  };
+};
 
 /** 日期区间自动标签（同年省略年份；随选择自动生成，仍可手动改） */
 const rangeLabel = (start: string, end: string) => {
@@ -67,6 +118,90 @@ const VoteCreatePage: React.FC = () => {
   );
   const [deadlineTime, setDeadlineTime] = useState('20:00');
   const [submitting, setSubmitting] = useState(false);
+  const [activeDatePreset, setActiveDatePreset] = useState<DatePresetKey | null>(null);
+  const [activeOptionTpl, setActiveOptionTpl] = useState<OptionTemplateKey | null>(null);
+  /** 自动预填的标题，切换快捷模板时可安全覆盖，保留用户手动修改 */
+  const autoTitleRef = useRef('');
+
+  const applyTitleIfAuto = (nextTitle: string) => {
+    if (!title.trim() || title === autoTitleRef.current) {
+      setTitle(nextTitle);
+      autoTitleRef.current = nextTitle;
+    }
+  };
+
+  const applyDatePreset = (key: DatePresetKey) => {
+    const today = dayjs().startOf('day');
+    if (key === 'weekends') {
+      // 今日为周六(6)时从本周末起算(0)，否则推算到下个周六
+      const daysToSat = (6 - today.day() + 7) % 7;
+      const firstSat = today.add(daysToSat, 'day');
+      setDateRows([0, 1, 2].map((w) => formatWeekendRow(firstSat.add(w * 7, 'day'))));
+      applyTitleIfAuto('凑个都有空的周末');
+      setActiveDatePreset(key);
+      return;
+    }
+    if (key === 'holiday') {
+      const upcoming = HOLIDAY_PRESETS.filter(
+        (p) => !dayjs(p.startDate).isBefore(today, 'day')
+      ).slice(0, 3);
+      if (upcoming.length === 0) {
+        Taro.showToast({ title: '暂无近期法定假期，请手动选择日期', icon: 'none' });
+        return;
+      }
+      const rows: DateRowDraft[] = upcoming.map((p) => ({
+        label: `${p.label}（${rangeLabel(p.startDate, p.endDate)}）`.slice(0, 20),
+        dateStart: p.startDate,
+        dateEnd: p.endDate
+      }));
+      if (rows.length < 2) {
+        rows.push(emptyDateRow());
+        Taro.showToast({ title: '近期仅剩 1 档法定假期，请再补 1 个日期段', icon: 'none' });
+      }
+      setDateRows(rows);
+      applyTitleIfAuto('假期去哪玩 · 凑时间');
+      setActiveDatePreset(key);
+      return;
+    }
+    // 寒暑假窗口：从 HOLIDAY_PRESETS 匹配寒假/暑假，不足 2 条时附带前后相邻周末
+    const breaks = HOLIDAY_PRESETS.filter(
+      (p) =>
+        (p.label === '寒假' || p.label === '暑假') &&
+        !dayjs(p.endDate).isBefore(today, 'day')
+    );
+    const rows: DateRowDraft[] = breaks.map((p) => ({
+      label: `${p.label}（${rangeLabel(p.startDate, p.endDate)}）`.slice(0, 20),
+      dateStart: p.startDate,
+      dateEnd: p.endDate
+    }));
+    if (rows.length < 2) {
+      const anchor = breaks[0] ? dayjs(breaks[0].startDate) : today;
+      const prevSatOffset = (anchor.day() + 1) % 7 || 7;
+      const prevSat = anchor.subtract(prevSatOffset, 'day');
+      const endAnchor = breaks[0] ? dayjs(breaks[0].endDate) : today;
+      const nextSatOffset = (6 - endAnchor.day() + 7) % 7 || 7;
+      const nextSat = endAnchor.add(nextSatOffset, 'day');
+      const candidates = [prevSat, nextSat, nextSat.add(7, 'day')];
+      for (const sat of candidates) {
+        if (rows.length >= 2) break;
+        if (sat.isBefore(today, 'day')) continue;
+        const row = formatWeekendRow(sat);
+        if (!rows.some((r) => r.dateStart === row.dateStart)) {
+          rows.push(row);
+        }
+      }
+    }
+    setDateRows(rows);
+    setActiveDatePreset(key);
+  };
+
+  const applyOptionTemplate = (key: OptionTemplateKey) => {
+    const tpl = OPTION_TEMPLATES.find((t) => t.key === key);
+    if (!tpl) return;
+    setOptions([...tpl.options]);
+    applyTitleIfAuto(tpl.title);
+    setActiveOptionTpl(key);
+  };
 
   const setOption = (i: number, v: string) => {
     setOptions((prev) => prev.map((o, idx) => (idx === i ? v : o)));
@@ -183,7 +318,7 @@ const VoteCreatePage: React.FC = () => {
               lat?: number;
               lng?: number;
             } = { label: label.trim() };
-            if (i === 0 && prefillOpt) {
+            if (i === 0 && prefillOpt && label.trim() === prefillOpt.label.trim()) {
               if (prefillOpt.poiName) opt.poiName = prefillOpt.poiName;
               if (typeof prefillOpt.lat === 'number') opt.lat = prefillOpt.lat;
               if (typeof prefillOpt.lng === 'number') opt.lng = prefillOpt.lng;
@@ -256,6 +391,25 @@ const VoteCreatePage: React.FC = () => {
 
       {kind === 'option' && (
         <View className={styles.section}>
+          <View className={styles.quickBar}>
+            <Text className={styles.quickTitle}>校园投票模板</Text>
+            <View className={styles.quickPills}>
+              {OPTION_TEMPLATES.map((tpl) => {
+                const isActive = activeOptionTpl === tpl.key;
+                return (
+                  <View
+                    key={tpl.key}
+                    className={`${styles.quickPill} ${isActive ? styles.quickPillActive : ''}`}
+                    onClick={() => applyOptionTemplate(tpl.key)}
+                  >
+                    <Text className={isActive ? styles.quickPillTextActive : styles.quickPillText}>
+                      {tpl.label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
           <View className={styles.labelRow}>
             <Text className={styles.label}>投票选项</Text>
             <View className={styles.labelAction} onClick={addOption}>
@@ -286,6 +440,25 @@ const VoteCreatePage: React.FC = () => {
 
       {kind === 'date' && (
         <View className={styles.section}>
+          <View className={styles.quickBar}>
+            <Text className={styles.quickTitle}>一键填入校园档期</Text>
+            <View className={styles.quickPills}>
+              {DATE_PRESET_PILLS.map((pill) => {
+                const isActive = activeDatePreset === pill.key;
+                return (
+                  <View
+                    key={pill.key}
+                    className={`${styles.quickPill} ${isActive ? styles.quickPillActive : ''}`}
+                    onClick={() => applyDatePreset(pill.key)}
+                  >
+                    <Text className={isActive ? styles.quickPillTextActive : styles.quickPillText}>
+                      {pill.label}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
           <View className={styles.labelRow}>
             <Text className={styles.label}>候选日期段（2–6 个）</Text>
             <View className={styles.labelAction} onClick={addDateRow}>
@@ -356,9 +529,7 @@ const VoteCreatePage: React.FC = () => {
             </View>
           ))}
         </View>
-        {kind === 'date' && (
-          <Text className={styles.kindHint}>想去 / 超级想去占票额，不想 / 不参与不占</Text>
-        )}
+        <Text className={styles.kindHint}>想去 / 超级想去占票额，不想 / 不参与不占</Text>
       </View>
 
       <View className={styles.section}>

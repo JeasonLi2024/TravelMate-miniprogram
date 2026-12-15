@@ -72,6 +72,27 @@
   @include text-ellipsis;
 }
 
+.heroSceneRow {
+  display: flex;
+  align-items: center;
+  margin-top: $spacing-xs;
+}
+
+.heroSceneBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 4rpx 16rpx;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+}
+
+.heroSceneText {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
 .heroMeta {
   display: flex;
   align-items: center;
@@ -704,6 +725,11 @@
   border-radius: 24rpx;
   padding: $spacing-lg;
   margin-bottom: $spacing-md;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.98);
+  }
 }
 
 .entryIcon {
@@ -933,4 +959,27 @@
 
 .manageRow {
   margin-top: $spacing-sm;
+}
+
+.shareInviteBtn {
+  @include button-reset;
+  width: 100%;
+  height: $button-height-md;
+  gap: 8rpx;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-button;
+  transition: opacity $transition-fast, transform $transition-fast;
+
+  &:active {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+}
+
+.shareInviteText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+  letter-spacing: 0.02em;
 }

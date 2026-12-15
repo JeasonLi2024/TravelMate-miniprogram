@@ -3,7 +3,7 @@ import { View, Text, Input } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
-import { BUDGET_LEVELS, BLINDBOX_EXCLUDES } from '@/utils/constants';
+import { BUDGET_LEVELS, BLINDBOX_EXCLUDES, CAMPUS_HOT_CITIES } from '@/utils/constants';
 import { callFunction } from '@/services/cloud';
 import { useUserStore } from '@/stores/user';
 import type { TravelCompanion, TravelPace, TravelStyle, User } from '@/types';
@@ -12,6 +12,8 @@ import styles from './travel-profile.module.scss';
 /** 饮食偏好约束：字数与数量上限（与云函数 login/updateTravelProfile 的清洗规则一致） */
 const DIETARY_MAX_LEN = 12;
 const DIETARY_MAX_COUNT = 10;
+const CAMPUS_CITY_MAX_LEN = 12;
+const DEFAULT_DORM_CURFEW = '23:00';
 
 const PACE_OPTIONS: { value: TravelPace; label: string }[] = [
   { value: 'relaxed', label: '轻松' },
@@ -29,7 +31,16 @@ const COMPANION_OPTIONS: { value: TravelCompanion; label: string }[] = [
   { value: 'couple', label: '情侣' },
   { value: 'family_kids', label: '亲子' },
   { value: 'family_elder', label: '携长辈' },
-  { value: 'friends', label: '朋友' }
+  { value: 'friends', label: '朋友' },
+  { value: 'roommates', label: '室友/宿舍' },
+  { value: 'club', label: '社团/班级' }
+];
+
+const DORM_CURFEW_OPTIONS: { value: string; label: string }[] = [
+  { value: 'none', label: '无门禁' },
+  { value: '22:30', label: '22:30' },
+  { value: '23:00', label: '23:00' },
+  { value: '23:30', label: '23:30' }
 ];
 
 /** 无已保存偏好时的表单默认值（与攻略生成 / 盲盒抽取页的默认档位一致） */
@@ -43,6 +54,9 @@ const TravelProfilePage: React.FC = () => {
   const [budgetLevel, setBudgetLevel] = useState(DEFAULT_BUDGET);
   const [travelStyle, setTravelStyle] = useState<TravelStyle>(DEFAULT_STYLE);
   const [companion, setCompanion] = useState<TravelCompanion | undefined>(undefined);
+  const [campusCity, setCampusCity] = useState('');
+  const [hasStudentId, setHasStudentId] = useState<boolean>(true);
+  const [dormCurfew, setDormCurfew] = useState<string>(DEFAULT_DORM_CURFEW);
   const [dietary, setDietary] = useState<string[]>([]);
   const [avoid, setAvoid] = useState<string[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -57,6 +71,9 @@ const TravelProfilePage: React.FC = () => {
         setBudgetLevel(p.budgetLevel);
         setTravelStyle(p.travelStyle);
         setCompanion(p.companion);
+        setCampusCity(p.campusCity || '');
+        setHasStudentId(p.hasStudentId !== false);
+        setDormCurfew(p.dormCurfew || DEFAULT_DORM_CURFEW);
         setDietary([...(p.dietary || [])]);
         setAvoid([...(p.avoid || [])]);
       })
@@ -91,11 +108,15 @@ const TravelProfilePage: React.FC = () => {
     if (!user) return;
     setSaving(true);
     try {
+      const cleanCampusCity = campusCity.trim().slice(0, CAMPUS_CITY_MAX_LEN);
       const payload = {
         pace,
         budgetLevel,
         travelStyle,
         ...(companion ? { companion } : {}),
+        ...(cleanCampusCity ? { campusCity: cleanCampusCity } : {}),
+        hasStudentId,
+        dormCurfew,
         dietary,
         avoid
       };
@@ -204,6 +225,85 @@ const TravelProfilePage: React.FC = () => {
               </Text>
             </View>
           ))}
+        </View>
+      </View>
+
+      {/* 校园出行设置：高校出发城市、学生证优惠、宿舍门禁 */}
+      <View className={styles.card}>
+        <View className={styles.secHead}>
+          <Text className={styles.secTitle}>校园出行设置</Text>
+          <Text className={styles.secSub}>默认带入盲盒与体检</Text>
+        </View>
+
+        <View className={styles.subBlock}>
+          <Text className={styles.subLabel}>高校出发城市</Text>
+          <Input
+            className={styles.cityInput}
+            value={campusCity}
+            placeholder='如：南京 / 成都'
+            placeholderClass={styles.addPlaceholder}
+            maxlength={CAMPUS_CITY_MAX_LEN}
+            confirmType='done'
+            onInput={(e) => setCampusCity(e.detail.value)}
+          />
+          <View className={styles.chipWrap}>
+            {CAMPUS_HOT_CITIES.map((city) => {
+              const active = campusCity.trim() === city;
+              return (
+                <View
+                  key={city}
+                  className={`${styles.pillChip} ${active ? styles.chipActive : ''}`}
+                  onClick={() => setCampusCity(city)}
+                >
+                  <Text className={active ? styles.chipTextActive : styles.chipText}>
+                    {city}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+
+        <View className={styles.subBlock}>
+          <Text className={styles.subLabel}>持学生证优惠提醒</Text>
+          <View className={styles.chipWrap}>
+            <View
+              className={`${styles.pillChipWide} ${hasStudentId ? styles.chipActive : ''}`}
+              onClick={() => setHasStudentId(true)}
+            >
+              <Text className={hasStudentId ? styles.chipTextActive : styles.chipText}>
+                已持学生证（默认享景区/高铁优惠）
+              </Text>
+            </View>
+            <View
+              className={`${styles.pillChipWide} ${!hasStudentId ? styles.chipActive : ''}`}
+              onClick={() => setHasStudentId(false)}
+            >
+              <Text className={!hasStudentId ? styles.chipTextActive : styles.chipText}>
+                暂不使用
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View className={styles.subBlock}>
+          <Text className={styles.subLabel}>宿舍门禁提醒</Text>
+          <View className={styles.curfewGrid}>
+            {DORM_CURFEW_OPTIONS.map((o) => {
+              const active = dormCurfew === o.value;
+              return (
+                <View
+                  key={o.value}
+                  className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                  onClick={() => setDormCurfew(o.value)}
+                >
+                  <Text className={active ? styles.chipTextActive : styles.chipText}>
+                    {o.label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
         </View>
       </View>
 

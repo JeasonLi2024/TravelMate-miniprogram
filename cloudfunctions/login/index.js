@@ -124,16 +124,28 @@ exports.main = async (event) => {
       return { code: 0, message: 'ok', data: after.data[0] || null };
     }
 
-    // ---- 保存旅行偏好档案（pace/budgetLevel/travelStyle 必填，companion 可选，dietary/avoid 短文本数组）----
+    // ---- 保存旅行偏好档案（pace/budgetLevel/travelStyle 必填，companion/校园设置可选，dietary/avoid 短文本数组）----
     if (action === 'updateTravelProfile') {
       const PACES = ['relaxed', 'moderate', 'intense'];
       const STYLES = ['self_drive', 'car_free'];
-      const COMPANIONS = ['solo', 'couple', 'family_kids', 'family_elder', 'friends'];
+      const COMPANIONS = ['solo', 'couple', 'family_kids', 'family_elder', 'friends', 'roommates', 'club'];
+      const DORM_CURFEWS = ['none', '22:30', '23:00', '23:30'];
       // ---- 枚举校验（预定义枚举 + 短文本，无自由长文本；R5 §5.5 未要求内容安全送审）----
       if (!PACES.includes(payload.pace) || !STYLES.includes(payload.travelStyle)) {
         return { code: 1, message: '偏好参数不完整', data: null };
       }
       if (payload.companion !== undefined && !COMPANIONS.includes(payload.companion)) {
+        return { code: 1, message: '偏好参数不合法', data: null };
+      }
+      if (payload.campusCity !== undefined && typeof payload.campusCity !== 'string') {
+        return { code: 1, message: '偏好参数不合法', data: null };
+      }
+      const campusCity = typeof payload.campusCity === 'string' ? payload.campusCity.trim().slice(0, 12) : '';
+      if (payload.hasStudentId !== undefined && typeof payload.hasStudentId !== 'boolean') {
+        return { code: 1, message: '偏好参数不合法', data: null };
+      }
+      const hasStudentId = payload.hasStudentId === undefined ? true : payload.hasStudentId;
+      if (payload.dormCurfew !== undefined && !DORM_CURFEWS.includes(payload.dormCurfew)) {
         return { code: 1, message: '偏好参数不合法', data: null };
       }
       const budgetLevel = typeof payload.budgetLevel === 'string' ? payload.budgetLevel.trim() : '';
@@ -168,6 +180,9 @@ exports.main = async (event) => {
         budgetLevel,
         travelStyle: payload.travelStyle,
         ...(payload.companion ? { companion: payload.companion } : {}),
+        ...(campusCity ? { campusCity } : {}),
+        hasStudentId,
+        ...(payload.dormCurfew ? { dormCurfew: payload.dormCurfew } : {}),
         dietary,
         avoid,
         updatedAt: new Date().toISOString()

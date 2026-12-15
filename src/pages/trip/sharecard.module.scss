@@ -53,6 +53,24 @@
   padding: 8rpx 24rpx;
 }
 
+.coverBadges {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.coverSceneBadge {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 20rpx;
+  color: #f3e9d2;
+  background: rgba(185, 142, 95, 0.28);
+  border: 1rpx solid rgba(243, 233, 210, 0.35);
+  border-radius: 999rpx;
+  padding: 6rpx 18rpx;
+}
+
 .coverName {
   display: block;
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
@@ -67,6 +85,13 @@
   display: block;
   font-size: 22rpx;
   color: rgba(255, 255, 255, 0.82);
+}
+
+.coverReturn {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 // ---- 2. 信誉墙（视觉焦点） ----
@@ -233,8 +258,38 @@
 }
 
 // ---- 操作行 ----
-.actionRow {
+.actionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
   margin-top: 28rpx;
+}
+
+.shareBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  width: 100%;
+  min-height: 80rpx;
+  line-height: 1.4;
+  background: #2e4b3f;
+  color: #ffffff;
+  font-size: 26rpx;
+  border-radius: 999rpx;
+  border: none;
+  padding: 20rpx 0;
+
+  &::after {
+    border: none;
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.actionRow {
   background: #ffffff;
   border: 1rpx solid #EBE3D5;
   border-radius: 999rpx;

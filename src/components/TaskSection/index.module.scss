@@ -79,6 +79,54 @@
   }
 }
 
+// ---------- 自定义分工输入 ----------
+.customRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-md;
+}
+
+.customInput {
+  flex: 1;
+  min-width: 0;
+  height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-page;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.customPlaceholder {
+  color: $color-text-tertiary;
+  font-size: $font-size-xs;
+}
+
+.customAddBtn {
+  @include flex-center;
+  flex-shrink: 0;
+  gap: 6rpx;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-primary;
+  border-radius: $radius-round;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    opacity: 0.88;
+    transform: scale(0.95);
+  }
+}
+
+.customAddText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
 // ---------- 任务行 ----------
 .taskRow {
   display: flex;

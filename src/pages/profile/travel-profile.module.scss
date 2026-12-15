@@ -92,7 +92,77 @@
 }
 
 .chipTextActive {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
   color: $color-text-white;
+}
+
+/* 校园出行设置卡片内部子块 */
+.subBlock {
+  margin-top: $spacing-md;
+
+  &:first-of-type {
+    margin-top: 0;
+  }
+}
+
+.subLabel {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-xs;
+}
+
+.cityInput {
+  width: 100%;
+  height: 72rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.chipWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-top: $spacing-sm;
+}
+
+.pillChip {
+  @include flex-center;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+  transition: all $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.pillChipWide {
+  @include flex-center;
+  min-height: 72rpx;
+  padding: 0 $spacing-md;
+  background: $color-accent-bg;
+  border-radius: $radius-round;
+  transition: all $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.curfewGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-sm;
 }
 
 /* 饮食偏好：可删除 chip（删除按钮不冒泡，与 Tag 组件同构） */

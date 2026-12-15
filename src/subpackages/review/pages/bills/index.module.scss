@@ -29,74 +29,227 @@
   align-items: center;
 }
 
+.heroCols {
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.heroCol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroDivider {
+  width: 2rpx;
+  height: 72rpx;
+  background: rgba(255, 255, 255, 0.18);
+  flex-shrink: 0;
+}
+
 .heroLabel {
-  font-size: $font-size-sm;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .heroAmount {
-  margin-top: $spacing-sm;
+  margin-top: $spacing-xs;
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
-  font-size: 64rpx;
+  font-size: 52rpx;
   font-weight: $font-weight-bold;
-  color: #FFF;
+  color: $color-text-white;
 }
 
 .heroSub {
-  margin-top: $spacing-xs;
+  margin-top: $spacing-sm;
   font-size: $font-size-xs;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.catSummary {
+  width: 100%;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.14);
+}
+
+.catBar {
+  width: 100%;
+  height: 14rpx;
+  border-radius: $radius-round;
+  overflow: hidden;
+  display: flex;
+  gap: 4rpx;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.catBarSeg {
+  flex-basis: 0;
+  min-width: 8rpx;
+  height: 100%;
+}
+
+.catLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $spacing-xs $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.catLegendItem {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.catLegendDot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+}
+
+.catLegendText {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.86);
 }
 
 // ---------- 结清建议 ----------
 .settleCard {
-  background: #F3E9D2;
+  background: $color-bg-parchment;
   border-radius: $radius-xl;
   border: 2rpx solid #E8D9BC;
   padding: $spacing-lg;
   margin-bottom: $spacing-md;
 }
 
+.settleHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+}
+
 .settleTitle {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: $spacing-xs;
   font-size: $font-size-md;
   font-weight: $font-weight-semibold;
   color: #8A6B3F;
-  margin-bottom: $spacing-sm;
+}
+
+.copySettleBtn {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 2rpx solid $color-border;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.copySettleText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
 }
 
 .settleRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: $spacing-sm 0;
+  gap: $spacing-sm;
+  min-height: 80rpx;
+  padding: $spacing-xs 0;
   border-bottom: 2rpx dashed #E0D0B0;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.settleRowDone {
+  opacity: 0.62;
 }
 
 .settleText {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: $spacing-xs;
   min-width: 0;
+  flex: 1;
   font-size: $font-size-md;
   color: #5A4A2F;
+}
+
+.settleStrike {
+  text-decoration: line-through;
+  color: $color-text-secondary;
+}
+
+.settleRight {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex-shrink: 0;
 }
 
 .settleAmount {
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
   font-size: $font-size-lg;
   font-weight: $font-weight-bold;
-  color: #B98E5F;
+  color: $color-accent;
+}
+
+.settleAmountDone {
+  text-decoration: line-through;
+  color: $color-text-secondary;
+}
+
+.settleCheck {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid $color-accent;
+  background: $color-bg-card;
+  @include flex-center;
+  flex-shrink: 0;
+}
+
+.settleCheckDone {
+  border-color: $color-success;
+  background: $color-success;
+}
+
+.settleTag {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.settleTagDone {
+  color: $color-success;
+  font-weight: $font-weight-medium;
 }
 
 .settleEmpty {
   display: flex;
   align-items: center;
-  gap: 8rpx;
+  gap: $spacing-xs;
   font-size: $font-size-md;
-  color: #5A7D5C;
+  color: $color-success;
   padding: $spacing-xs 0;
 }
 
@@ -104,7 +257,8 @@
   display: block;
   margin-top: $spacing-sm;
   font-size: $font-size-xs;
-  color: #B0A285;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
 }
 
 // ---------- 成员净额 ----------

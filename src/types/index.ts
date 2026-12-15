@@ -38,8 +38,15 @@ export interface User {
 /** 旅行节奏 */
 export type TravelPace = 'relaxed' | 'moderate' | 'intense';
 
-/** 同行构成（出发前体检阈值用） */
-export type TravelCompanion = 'solo' | 'couple' | 'family_kids' | 'family_elder' | 'friends';
+/** 同行构成（出发前体检阈值用；含校园室友/社团模式） */
+export type TravelCompanion =
+  | 'solo'
+  | 'couple'
+  | 'family_kids'
+  | 'family_elder'
+  | 'friends'
+  | 'roommates'
+  | 'club';
 
 /** 旅行偏好档案（users.travelProfile，R5 §5.5；攻略/盲盒/推荐默认带入） */
 export interface TravelProfile {
@@ -51,6 +58,12 @@ export interface TravelProfile {
   travelStyle: TravelStyle;
   /** 同行构成（可不选；可能缺省） */
   companion?: TravelCompanion;
+  /** 高校/常驻出发城市（可选，盲盒与攻略默认带入） */
+  campusCity?: string;
+  /** 是否持学生证（可选，缺省 true，景区/车票优惠提示用） */
+  hasStudentId?: boolean;
+  /** 宿舍门禁时间（可选：'none' | '22:30' | '23:00' | '23:30'） */
+  dormCurfew?: string;
   /** 饮食偏好/禁忌（短文本，最多 10 项、每项 12 字） */
   dietary: string[];
   /** 排除项（复用 BLINDBOX_EXCLUDES） */
@@ -137,6 +150,8 @@ export interface TripPublicCard {
   endDate: string;
   destination: { city?: string; name?: string };
   status: TripStatus;
+  sourceType?: Trip['sourceType'];
+  sourceRefId?: string;
   dayProgress: { day: number; total: number };
   checkinCount: number;
   photoCount: number;
@@ -502,7 +517,15 @@ export interface GuideData {
 }
 
 /** 打包清单场景 */
-export type ChecklistScene = '亲子' | '徒步' | '城市' | '海岛' | '冬雪';
+export type ChecklistScene =
+  | '亲子'
+  | '徒步'
+  | '城市'
+  | '海岛'
+  | '冬雪'
+  | '毕业旅行'
+  | '社团团建'
+  | '周末轻装';
 
 /** 打包清单分类 */
 export type ChecklistCategory = '证件' | '衣物' | '数码' | '洗护' | '药品' | '其他';

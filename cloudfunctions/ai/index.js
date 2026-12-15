@@ -398,13 +398,24 @@ exports.main = async (event) => {
             couple: '情侣两人',
             family_kids: '亲子家庭',
             family_elder: '携老人家庭',
-            friends: '朋友结伴'
+            friends: '朋友结伴',
+            roommates: '室友/宿舍结伴',
+            club: '社团/班级团建'
           };
           const parts = [];
           if (tp.pace && PACE_LABELS[tp.pace]) parts.push(`节奏${PACE_LABELS[tp.pace]}`);
           if (tp.budgetLevel) parts.push(`预算档${String(tp.budgetLevel)}`);
           if (tp.companion && COMPANION_LABELS[tp.companion]) {
             parts.push(`同行构成${COMPANION_LABELS[tp.companion]}`);
+          }
+          if (tp.campusCity && String(tp.campusCity).trim()) {
+            parts.push(`出发高校所在城市${String(tp.campusCity).trim()}`);
+          }
+          if (tp.hasStudentId === true) {
+            parts.push('持有学生证，优先推荐对学生免票或半价的高性价比目的地');
+          }
+          if (tp.dormCurfew && tp.dormCurfew !== 'none') {
+            parts.push(`宿舍门禁${String(tp.dormCurfew)}`);
           }
           if (Array.isArray(tp.dietary) && tp.dietary.length) {
             parts.push(`饮食偏好${tp.dietary.join('、')}`);
@@ -490,11 +501,42 @@ exports.main = async (event) => {
       // R5-M1 限频预检：每日 3 次，只对真实新抽取计数（超限文案固定「今天的 3 次手气用完了」）
       const denied = await precheckQuota(OPENID, 'blindbox');
       if (denied) return { code: 1, message: denied, data: null };
+      // 校园偏好安全注入（独立 try/catch，读取失败不阻断抽取）
+      let campusBlindboxNote = '';
+      const campusNotes = [];
+      if (budget === '极限特种兵' || budget === '学生穷游') {
+        campusNotes.push('学生穷游偏好：优先推荐高校高铁可达、学生证半价/免票景区多、青旅与平价小吃密集的城市');
+      }
+      try {
+        const found = await usersCol.where({ _openid: OPENID }).limit(1).get();
+        const tp = found.data && found.data[0] && found.data[0].travelProfile;
+        if (tp && typeof tp === 'object') {
+          if (tp.hasStudentId === true && campusNotes.length === 0) {
+            campusNotes.push('学生友好偏好：优先推荐对学生证半价或免票友好的高性价比城市');
+          }
+          if (tp.campusCity && String(tp.campusCity).trim()) {
+            campusNotes.push(`出发高校所在城市「${String(tp.campusCity).trim()}」`);
+          }
+          if (tp.dormCurfew && tp.dormCurfew !== 'none') {
+            campusNotes.push(`宿舍门禁「${String(tp.dormCurfew)}」，兼顾日间便利往返节奏`);
+          }
+          if (tp.companion === 'roommates') {
+            campusNotes.push('同行为室友/宿舍结伴（适合 AA 平摊与夜宵聚餐）');
+          } else if (tp.companion === 'club') {
+            campusNotes.push('同行为社团/班级团建（适合集体破冰与交通集中）');
+          }
+        }
+      } catch (prefErr) {
+        console.warn('[blindbox] 校园偏好读取失败，忽略注入:', prefErr.message);
+      }
+      if (campusNotes.length > 0) {
+        campusBlindboxNote = `校园出行补充约束：${campusNotes.join('；')}。`;
+      }
       const json = await callLLM({
         action: 'blindbox',
         system: SYSTEM_BASE,
         temperature: 1.0,
-        user: `请给出 3 个真实存在的候选目的地（彼此风格差异大）。约束：预算档位「${budget}」，时长 ${days} 天，偏好季节「${season}」，出发城市「${departure || '不限'}」，排除项：${(excludes || []).join('、') || '无'}。输出 JSON：{"candidates":[{"city":"城市名","teaser":"60字以内悬念文案，不直接点名地标","highlights":["玩法1","玩法2","玩法3"]}]}`,
+        user: `请给出 3 个真实存在的候选目的地（彼此风格差异大）。约束：预算档位「${budget}」，时长 ${days} 天，偏好季节「${season}」，出发城市「${departure || '不限'}」，排除项：${(excludes || []).join('、') || '无'}。${campusBlindboxNote}输出 JSON：{"candidates":[{"city":"城市名","teaser":"60字以内悬念文案，不直接点名地标","highlights":["玩法1","玩法2","玩法3"]}]}`,
         validate: validateBlindbox
       });
       const candidates = json.candidates || json.cities || [];

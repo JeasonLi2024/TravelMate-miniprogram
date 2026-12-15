@@ -2,15 +2,65 @@
 <html>
   <head>
     <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
-    <meta name="viewport" content="width=375,user-scalable=no" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-touch-fullscreen" content="yes" />
     <meta name="format-detection" content="telephone=no,address=no" />
     <meta name="apple-mobile-web-app-status-bar-style" content="white" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
-    <title>taro_template</title>
-    <!-- 透明卡 H5 数据通道：@cloudbase/js-sdk 匿名登录调用云函数（不改 package.json） -->
-    <script src="https://imgcache.qq.com/qcloud/cloudbase-js-sdk/1.3.0/cloudbase.full.js"></script>
+    <title>出行搭子</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #faf6ef;
+      }
+      @media (min-width: 520px) {
+        html,
+        body {
+          background-color: #f2ece1;
+        }
+        #app {
+          max-width: 430px;
+          min-height: 100vh;
+          margin: 0 auto;
+          background-color: #faf6ef;
+          box-shadow: 0 12px 48px rgba(46, 75, 63, 0.12);
+          overflow-x: hidden;
+        }
+        .taro_page {
+          background-color: #faf6ef;
+        }
+        .taro-tabbar__tabbar {
+          max-width: 430px !important;
+          left: 50% !important;
+          right: auto !important;
+          width: 100% !important;
+          transform: translateX(-50%) !important;
+        }
+        [class*="index-module__fab___"] {
+          right: calc(50% - 215px + 15px) !important;
+        }
+        [class*="create-module__footer___"],
+        [class*="generate-module__footer___"],
+        [class*="travel-profile-module__footer___"],
+        [class*="draw-module__footer___"],
+        [class*="detail-module__joinBar___"],
+        [class*="detail-module__mask___"],
+        [class*="view-module__posterMask___"],
+        [class*="index-module__posterMask___"],
+        [class*="index-module__overlay___"],
+        [class*="index-module__mask___"],
+        [class*="index-module__reminderMask___"] {
+          max-width: 430px !important;
+          left: 50% !important;
+          right: auto !important;
+          width: 100% !important;
+          transform: translateX(-50%) !important;
+        }
+      }
+    </style>
     <script>
       // 固定 html fontSize，防止 flexible 脚本动态修改
       (function() {

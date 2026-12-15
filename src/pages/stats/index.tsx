@@ -136,9 +136,11 @@ const StatsPage: React.FC = () => {
       <View className={styles.shareWrap}>
         <View
           className={styles.shareBtn}
-          onClick={() => Taro.showToast({ title: '总结卡片即将上线', icon: 'none' })}
+          onClick={() =>
+            Taro.navigateTo({ url: `/subpackages/review/pages/poster/index?tripId=${tripId}` })
+          }
         >
-          <Text className={styles.shareText}>生成总结卡片（P2）</Text>
+          <Text className={styles.shareText}>生成回顾海报</Text>
         </View>
       </View>
     </View>

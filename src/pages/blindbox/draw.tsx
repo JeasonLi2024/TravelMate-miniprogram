@@ -8,14 +8,26 @@ import {
   SEASON_OPTIONS,
   BUDGET_LEVELS,
   BLINDBOX_EXCLUDES,
+  CAMPUS_HOT_CITIES,
   MAX_TRIP_DAYS
 } from '@/utils/constants';
 import { aiApi } from '@/services/api';
 import { useUserStore } from '@/stores/user';
 import styles from './draw.module.scss';
 
+/** 按当前月份推算默认季节（3-5 春、6-8 夏、9-11 秋、12-2 冬） */
+function getDefaultSeason(): string {
+  const month = new Date().getMonth() + 1;
+  if (month >= 3 && month <= 5) return SEASON_OPTIONS[0].label;
+  if (month >= 6 && month <= 8) return SEASON_OPTIONS[1].label;
+  if (month >= 9 && month <= 11) return SEASON_OPTIONS[2].label;
+  return SEASON_OPTIONS[3].label;
+}
+
+const DAY_QUICK_MARKS = [1, 2, 3, 5, 7];
+
 const BlindboxDrawPage: React.FC = () => {
-  // 预算/排除项默认带入偏好档案（挂载即预填，先于任何交互；无档案时用原默认）
+  // 预算/排除项/出发城市默认带入偏好档案（挂载即预填，先于任何交互；无档案时用原默认）
   const [budget, setBudget] = useState(() => {
     const p = useUserStore.getState().user?.travelProfile;
     // budgetLevel 与本页同源 BUDGET_LEVELS.label，精确命中；未命中保持默认档
@@ -23,9 +35,11 @@ const BlindboxDrawPage: React.FC = () => {
       ? p.budgetLevel
       : BUDGET_LEVELS[1].label;
   });
-  const [days, setDays] = useState(3);
-  const [season, setSeason] = useState(SEASON_OPTIONS[1].label);
-  const [departure, setDeparture] = useState('');
+  const [days, setDays] = useState(2);
+  const [season, setSeason] = useState(() => getDefaultSeason());
+  const [departure, setDeparture] = useState(() => {
+    return useUserStore.getState().user?.travelProfile?.campusCity || '';
+  });
   const [excludes, setExcludes] = useState<string[]>(() => {
     const p = useUserStore.getState().user?.travelProfile;
     return p ? Array.from(new Set((p.avoid || []).filter((x) => BLINDBOX_EXCLUDES.includes(x)))) : [];
@@ -84,6 +98,22 @@ const BlindboxDrawPage: React.FC = () => {
             onInput={(e) => setDeparture(e.detail.value)}
           />
         </View>
+        <View className={styles.hotCities}>
+          {CAMPUS_HOT_CITIES.map((city) => {
+            const active = departure.trim() === city;
+            return (
+              <View
+                key={city}
+                className={`${styles.cityChip} ${active ? styles.cityChipActive : ''}`}
+                onClick={() => setDeparture(city)}
+              >
+                <Text className={active ? styles.cityChipTextActive : styles.cityChipText}>
+                  {city}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
       </View>
 
       {/* 预算 */}
@@ -116,12 +146,17 @@ const BlindboxDrawPage: React.FC = () => {
             <Icon name='minus' size={28} color='#2E4B3F' />
           </View>
           <View className={styles.stepBar}>
-            {[1, 3, 5, 7, MAX_TRIP_DAYS].map((n) => (
+            {DAY_QUICK_MARKS.map((n) => (
               <View
                 key={n}
-                className={days === n ? styles.stepMarkActive : styles.stepMark}
+                className={styles.stepMarkWrap}
                 onClick={() => setDays(n)}
-              />
+              >
+                <View className={days === n ? styles.stepMarkActive : styles.stepMark} />
+                <Text className={days === n ? styles.stepMarkLabelActive : styles.stepMarkLabel}>
+                  {n}天
+                </Text>
+              </View>
             ))}
           </View>
           <View className={styles.stepBtn} onClick={() => setDays(Math.min(MAX_TRIP_DAYS, days + 1))}>

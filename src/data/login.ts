@@ -28,6 +28,22 @@ export default function loginHandler(data: Payload) {
     return delay({ ...ME });
   }
 
+  if (action === 'updateTravelProfile') {
+    ME.travelProfile = {
+      ...(ME.travelProfile || {
+        pace: 'moderate',
+        budgetLevel: '舒适出行',
+        travelStyle: 'car_free',
+        dietary: [],
+        avoid: [],
+        updatedAt: new Date().toISOString()
+      }),
+      ...payload,
+      updatedAt: new Date().toISOString()
+    };
+    return delay({ ...ME });
+  }
+
   // 拉黑 / 取消拉黑（内存维护 blockedOpenids，上限 100，不能拉黑自己）
   if (action === 'blockUser' || action === 'unblockUser') {
     const target = typeof payload.targetOpenid === 'string' ? payload.targetOpenid.trim() : '';

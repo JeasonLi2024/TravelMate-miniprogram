@@ -74,10 +74,16 @@ const GuideGeneratePage: React.FC = () => {
   /** B1-4：候选池预热防抖定时器 */
   const prewarmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** T12 偏好档案：饮食/排除项注入攻略偏好（无表单字段可显式选择，挂载时取一次） */
-  const profile = useUserStore.getState().user?.travelProfile;
+  const profile = useUserStore((s) => s.user?.travelProfile);
   const profilePrefs = profile
     ? Array.from(new Set([...(profile.dietary || []), ...(profile.avoid || [])]))
     : [];
+  const campusHintParts: string[] = [];
+  if (profile?.hasStudentId) campusHintParts.push('学生证半价');
+  if (profile?.dormCurfew && profile.dormCurfew !== 'none') {
+    campusHintParts.push(`门禁 ${profile.dormCurfew}`);
+  }
+  const hasCampusHint = campusHintParts.length > 0;
 
   useEffect(() => {
     if (!tripId) return;
@@ -176,6 +182,14 @@ const GuideGeneratePage: React.FC = () => {
         travelStyle,
         memberTags: memberTags.length ? memberTags : undefined,
         weatherBrief: weatherFullRef.current || undefined,
+        campusProfile: profile
+          ? {
+              hasStudentId: profile.hasStudentId,
+              dormCurfew: profile.dormCurfew,
+              companion: profile.companion,
+              campusCity: profile.campusCity
+            }
+          : undefined,
         onStage: (s: string) => setStageText(s)
       });
       // 兜底：个别点位缺坐标时补搜（端侧工具已覆盖大部分；H5 跳过）
@@ -456,7 +470,7 @@ const GuideGeneratePage: React.FC = () => {
             />
           ))}
         </View>
-        {(sceneTemplate || memberTags.length > 0 || weatherBrief || profilePrefs.length > 0) && (
+        {(sceneTemplate || memberTags.length > 0 || weatherBrief || profilePrefs.length > 0 || hasCampusHint) && (
           <View className={styles.injectCard}>
             {sceneTemplate && (
               <View className={styles.injectText}>
@@ -480,6 +494,14 @@ const GuideGeneratePage: React.FC = () => {
               <View className={styles.injectText}>
                 <Icon name='cloud-sun' size={28} color='#8A6B3F' />
                 <Text>出发天气：{weatherBrief}（AI 将自动安排雨天备选）</Text>
+              </View>
+            )}
+            {hasCampusHint && (
+              <View className={styles.campusInjectRow}>
+                <Icon name='sparkles' size={28} color='#2E4B3F' />
+                <Text className={styles.campusInjectText}>
+                  已带入校园偏好：{campusHintParts.join(' · ')}
+                </Text>
               </View>
             )}
           </View>

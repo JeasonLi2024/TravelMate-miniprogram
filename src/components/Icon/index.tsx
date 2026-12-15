@@ -38,6 +38,10 @@ const buildSrc = (name: IconName, color: string): string => {
   return src;
 };
 
+const isH5 = process.env.TARO_ENV === 'h5';
+const toUnit = (rpx: number): string =>
+  isH5 ? `${(rpx / 37.5).toFixed(5)}rem` : `${rpx}rpx`;
+
 const Icon: React.FC<IconProps> = ({
   name,
   size = 32,
@@ -46,14 +50,15 @@ const Icon: React.FC<IconProps> = ({
   active = false,
   style
 }) => {
+  const dim = toUnit(size);
   return (
     <Image
       className={classnames(styles.icon, active && styles.active, className)}
       src={buildSrc(name, color)}
       mode='aspectFit'
       style={{
-        width: `${size}rpx`,
-        height: `${size}rpx`,
+        width: dim,
+        height: dim,
         verticalAlign: 'middle',
         ...style
       }}

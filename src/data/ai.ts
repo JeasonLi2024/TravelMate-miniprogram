@@ -27,23 +27,41 @@ const now = () => dayjs().toISOString();
 
 // ---------- recommend ----------
 const RECOMMEND_POOL: DestinationCandidate[] = [
-  { name: '婺源', city: '上饶', region: '江西', matchScore: 95, reason: '徽派古村与晒秋人家， 春天油菜花海出片率极高', bestSeason: '3-4月', tags: ['人文古迹', '摄影出片', '小众秘境'] },
-  { name: '泉州', city: '泉州', region: '福建', matchScore: 92, reason: '半城烟火半城仙，适合逛吃逛吃的城市漫游', bestSeason: '10-12月', tags: ['美食寻味', '人文古迹', '夜市烟火气'] },
+  { name: '夫子庙与先锋书店', city: '南京', region: '江苏', matchScore: 96, reason: '高铁直达高性价比，人文书店、博物院与平价小吃一站齐', bestSeason: '全年', tags: ['人文古迹', '美食寻味', '城市漫游'] },
+  { name: '宽窄巷子与玉林路', city: '成都', region: '四川', matchScore: 95, reason: '校园口碑天花板，茶馆、熊猫与夜市均对学生党友好', bestSeason: '3-6月、9-11月', tags: ['美食寻味', '夜市烟火气', '摄影出片'] },
+  { name: '婺源', city: '上饶', region: '江西', matchScore: 95, reason: '徽派古村与晒秋人家，春天油菜花海出片率极高', bestSeason: '3-4月', tags: ['人文古迹', '摄影出片', '小众秘境'] },
+  { name: '泉州', city: '泉州', region: '福建', matchScore: 94, reason: '半城烟火半城仙，适合逛吃逛吃的城市漫游', bestSeason: '10-12月', tags: ['美食寻味', '人文古迹', '夜市烟火气'] },
+  { name: '八大关与小麦岛', city: '青岛', region: '山东', matchScore: 92, reason: '海风草坪听民谣看日落，公共交通便捷且消费克制', bestSeason: '5-10月', tags: ['海岛度假', '城市漫游', '音乐节'] },
+  { name: '解放碑与山城步道', city: '重庆', region: '重庆', matchScore: 91, reason: '8D 魔幻城市暴走，梯坎夜市与平价火锅天然适合搭子同行', bestSeason: '3-5月、9-11月', tags: ['美食寻味', '夜市烟火气', '摄影出片'] },
   { name: '喀纳斯', city: '阿勒泰', region: '新疆', matchScore: 90, reason: '秋日童话森林与图瓦村落，湖水随季节变色', bestSeason: '9-10月', tags: ['自然风光', '徒步登山', '小众秘境'] },
+  { name: '橘子洲与太平老街', city: '长沙', region: '湖南', matchScore: 89, reason: '夜宵氛围感拉满，周末说走就走的高铁热门选择', bestSeason: '全年', tags: ['美食寻味', '夜市烟火气', '城市漫游'] },
   { name: '涠洲岛', city: '北海', region: '广西', matchScore: 88, reason: '火山岛慢生活，赶海看日落性价比很高', bestSeason: '5-10月', tags: ['海岛度假', '自然风光', '露营星空'] },
-  { name: '阿尔山', city: '兴安盟', region: '内蒙古', matchScore: 87, reason: '温泉与不冻河，冬天雾凇如同秘境', bestSeason: '12-2月', tags: ['温泉疗愈', '自然风光', '滑雪冰雪'] },
-  { name: '景德镇', city: '景德镇', region: '江西', matchScore: 85, reason: '陶阳里夜游与手工陶艺体验，文艺气息拉满', bestSeason: '全年', tags: ['人文古迹', '城市漫游', '亲子同游'] }
+  { name: '景德镇', city: '景德镇', region: '江西', matchScore: 87, reason: '陶阳里夜游与手工陶艺体验，文艺气息拉满', bestSeason: '全年', tags: ['人文古迹', '城市漫游', '小众秘境'] },
+  { name: '阿尔山', city: '兴安盟', region: '内蒙古', matchScore: 86, reason: '温泉与不冻河，冬天雾凇如同秘境', bestSeason: '12-2月', tags: ['温泉疗愈', '自然风光', '滑雪冰雪'] }
 ];
 
 // ---------- blindbox ----------
 const BLINDBOX_OUTCOMES: BlindBoxReveal[] = [
-  { _id: '', city: '喀什', teaser: '那里有一座活着的千年老城，土黄色的巷子会唱歌，鸽群掠过百年茶馆的窗棂', highlights: ['逛买买提老街与百年老茶馆', '香妃园与高台民居日落', '塔县石头城看雪山河谷'] },
+  { _id: '', city: '南京', teaser: '梧桐树影落在两块钱的轮渡上，先锋书店的斜坡和科巷的烤鸭香，刚好够撑起一个不赶路的周末', highlights: ['五台山先锋书店与颐和路漫步', '南京博物院看民国馆（免费预约）', '科巷与老门东夜市碳水巡礼'] },
+  { _id: '', city: '成都', teaser: '那里有十块钱一碗的钟水饺和鹤鸣茶社的竹椅子，风吹过锦江时，整座城市都像刚放完假', highlights: ['青城山前山徒步吸氧', '人民公园鹤鸣茶社发呆', '建设路与奎星楼街夜宵收尾'] },
+  { _id: '', city: '青岛', teaser: '海风把小麦岛的草坪吹出波浪，二十来块的轮渡和海鲜大排档，让夏天提前两个月到来', highlights: ['八大关老洋房与第二海水浴场', '小麦岛公园日落草坪听歌', '台东夜市海鲜与精酿小聚'] },
   { _id: '', city: '泉州', teaser: '那里有一条被香火与海风同时眷顾的老街，每三步就有一座庙，每五步就有一碗热汤', highlights: ['西街与开元寺双塔', '蟳埔村簪花围体验', '中山路夜市面线糊'] },
+  { _id: '', city: '重庆', teaser: '十八梯的灯火亮起时，轻轨从楼肚子里穿过去，九宫格红油锅里煮着所有人的毕业季', highlights: ['山城步道与白象居机位', '长江索道与南滨路夜景', '观音桥九街平价串串'] },
+  { _id: '', city: '喀什', teaser: '那里有一座活着的千年老城，土黄色的巷子会唱歌，鸽群掠过百年茶馆的窗棂', highlights: ['逛买买提老街与百年老茶馆', '香妃园与高台民居日落', '塔县石头城看雪山河谷'] },
   { _id: '', city: '伊犁', teaser: '那里的六月有一种蓝色，开在果子沟的山谷里，牧民的马蹄声比闹钟更早醒来', highlights: ['赛里木湖环湖公路', '喀拉峻空中草原', '那拉提骑马牧歌'] }
 ];
 
-function pickOutcome(id: string): BlindBoxReveal {
-  const seed = (id.charCodeAt(2) || 0) % BLINDBOX_OUTCOMES.length;
+function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function pickOutcome(id: string, seqHint = 0): BlindBoxReveal {
+  const seed = (hashString(id) + seqHint) % BLINDBOX_OUTCOMES.length;
   const base = BLINDBOX_OUTCOMES[seed];
   return { ...base, _id: id };
 }
@@ -58,9 +76,41 @@ export function hashCoord(seedStr: string): { lat: number; lng: number } {
   return { lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)) };
 }
 
-export function buildGuide(destination: string, days: number): GuideData {
+let guideVariantSeq = 0;
+
+export function buildGuide(
+  destination: string,
+  days: number,
+  variant = 0,
+  campusProfile?: {
+    hasStudentId?: boolean;
+    dormCurfew?: string;
+    companion?: string;
+    campusCity?: string;
+  }
+): GuideData {
   const n = Math.max(1, Math.min(days || 3, 15));
+  const hasStudentId = campusProfile?.hasStudentId === true;
+  const curfew =
+    campusProfile?.dormCurfew && campusProfile.dormCurfew !== 'none'
+      ? campusProfile.dormCurfew
+      : '';
+  const isCampusGroup =
+    campusProfile?.companion === 'roommates' || campusProfile?.companion === 'club';
+
   const dayNames = ['老城深度漫游', '经典地标一日', '近郊自然探秘', '人文与市集', '慢节奏收尾'];
+  const morningSpots = [
+    ['古城老街', '博物馆', '百年书店', '城市美术馆'],
+    ['历史街区', '大学旧址', '民俗纪念馆', '文化艺术区']
+  ][variant % 2];
+  const afternoonSpots = [
+    ['湖滨公园', '植物园', '江畔骑行道', '山顶观景台'],
+    ['文创园区', '湿地公园', '老码头广场', '古寺茶院']
+  ][variant % 2];
+  const eveningFoods = [
+    ['大学城夜市', '老字号排档', '巷口夜宵摊'],
+    ['步行街美食市集', '口碑火锅店', '烟火小吃街']
+  ][variant % 2];
   const mkItem = (
     poiName: string,
     type: 'sight' | 'food' | 'transport' | 'hotel',
@@ -68,7 +118,7 @@ export function buildGuide(destination: string, days: number): GuideData {
     costEstimate: string,
     note?: string
   ) => {
-    const c = hashCoord(`${destination}-${poiName}`);
+    const c = hashCoord(`${destination}-${poiName}-${variant}`);
     return {
       poiName,
       type,
@@ -81,7 +131,22 @@ export function buildGuide(destination: string, days: number): GuideData {
     };
   };
   const mkDay = (i: number) => {
-    const dayName = dayNames[(i - 1) % dayNames.length];
+    const dayName = dayNames[(i - 1 + variant) % dayNames.length];
+    const mSpot = morningSpots[(i - 1) % morningSpots.length];
+    const aSpot = afternoonSpots[(i - 1) % afternoonSpots.length];
+    const eFood = eveningFoods[(i - 1) % eveningFoods.length];
+    const morningSightCost =
+      i % 2 === 1
+        ? hasStudentId
+          ? '免费（学生证免票/免预约）'
+          : '免费（凭学生证部分免票）'
+        : hasStudentId
+          ? '约 20 元（学生证半价）'
+          : '约 40 元';
+    const morningSightNote = hasStudentId
+      ? '上午光线好，入园记得出示学生证享半价/免票'
+      : '上午光线好，人相对少';
+    const curfewTip = curfew ? `晚间行程已按 ${curfew} 宿舍门禁预留返校时间` : '';
     return {
       dayIndex: i,
       weatherNote: `${dayName}：建议早出发避开人流，午后注意防晒补水。`,
@@ -89,73 +154,138 @@ export function buildGuide(destination: string, days: number): GuideData {
         {
           timeSlot: 'morning' as const,
           items: [
-            mkItem(`${destination}${i % 2 === 1 ? '古城' : '博物馆'}`, 'sight', 150, i % 2 === 1 ? '免费' : '约 60 元', '上午光线好，人相对少'),
-            mkItem(`${destination}老字号早餐街`, 'food', 60, '约 30 元')
+            mkItem(`${destination}${mSpot}`, 'sight', 150, morningSightCost, morningSightNote),
+            mkItem(`${destination}老字号早餐街`, 'food', 60, '约 25 元')
           ]
         },
         {
           timeSlot: 'afternoon' as const,
           items: [
-            mkItem(`${destination}湖滨公园`, 'sight', 120, '免费', `${dayName} · 适合散步拍照`),
-            mkItem(`${destination}网红茶馆`, 'food', 60, '约 50 元')
+            mkItem(`${destination}${aSpot}`, 'sight', 120, '免费', `${dayName} · 适合散步拍照`),
+            mkItem(`${destination}${variant % 2 === 1 ? '独立咖啡馆' : '茶馆'}`, 'food', 60, '约 35 元')
           ]
         },
         {
           timeSlot: 'evening' as const,
           items: [
-            mkItem(`${destination}夜市`, 'food', 120, '约 80 元', '傍晚 6 点后最热闹'),
-            mkItem(`${destination}江景步道`, 'sight', 60, '免费')
+            mkItem(
+              `${destination}${eFood}`,
+              'food',
+              120,
+              '约 60 元',
+              curfewTip ? `傍晚 6 点后最热闹 · ${curfewTip}` : '傍晚 6 点后最热闹'
+            ),
+            mkItem(`${destination}江景步道`, 'sight', 60, '免费', curfewTip || undefined)
           ]
         }
       ]
     };
   };
+
+  const perDayStay = hasStudentId || isCampusGroup ? 120 : 200;
+  const perDayFood = hasStudentId ? 110 : 160;
+  const perDayTicket = hasStudentId ? 70 : 120;
+  const totalEst = n * (perDayStay + perDayFood + perDayTicket);
+  const budgetSummary = isCampusGroup
+    ? `按 ${n} 天青旅/平价民宿 AA 估算：住宿约 ${n * perDayStay} 元，餐饮约 ${n * perDayFood} 元，门票交通约 ${n * perDayTicket} 元，人均合计约 ${totalEst} 元（${campusProfile?.companion === 'club' ? '社团/班级团建拼房更划算' : '室友 AA 分摊更划算'}）`
+    : `按 ${n} 天估算：住宿约 ${n * perDayStay} 元，餐饮约 ${n * perDayFood} 元，门票交通约 ${n * perDayTicket} 元，人均合计约 ${totalEst} 元（${hasStudentId ? '已按学生证半价与青旅/平价民宿估算' : '估算值'}）`;
+
+  const tips: string[] = [
+    hasStudentId
+      ? '携带学生证可享景区门票半价/免票；住宿优先青旅床位或高校周边平价民宿'
+      : '热门景区建议提前在官方渠道预约（携带学生证可享优惠）',
+    '餐饮点位仅推荐街区，具体店铺以现场为准',
+    '高峰期出行请预留 1.5 倍交通时间'
+  ];
+  if (curfew) {
+    tips.push(`晚间行程已按 ${curfew} 宿舍门禁预留返校时间，请提前留意末班交通`);
+  }
+
   return {
     days: Array.from({ length: n }, (_, i) => mkDay(i + 1)),
-    budgetSummary: `按 ${n} 天估算：住宿约 ${n * 350} 元，餐饮约 ${n * 200} 元，门票交通约 ${n * 150} 元，人均合计约 ${n * 700} 元（估算值）`,
-    tips: [
-      '热门景区建议提前在官方渠道购票',
-      '餐饮点位仅推荐街区，具体店铺以现场为准',
-      '高峰期出行请预留 1.5 倍交通时间'
-    ]
+    budgetSummary,
+    tips
   };
 }
 
-// ---------- guide 追问再生成（演示变换：换一批=重新生成；省钱/节奏/美食=轻量变换） ----------
+// ---------- guide 追问再生成（演示变换：换一批=新变体；省钱/节奏/美食=真实可见改造） ----------
 export function refineGuideMock(
   prev: GuideData,
   directive: string,
   destination?: string
 ): GuideData {
-  if (directive.includes('换一批')) {
-    return buildGuide(destination || '目的地', prev.days.length);
+  if (/换一批|差异化/.test(directive)) {
+    guideVariantSeq += 1;
+    return buildGuide(destination || '目的地', prev.days.length, guideVariantSeq);
   }
-  const cheap = directive.includes('省钱');
-  const relax = directive.includes('节奏');
-  const foodie = directive.includes('美食');
+  const cheap = /省钱|调低|预算|低价|平价|学生/.test(directive);
+  const relax = /节奏|更松|减少|慢|自由活动/.test(directive);
+  const foodie = /美食|小吃|老字号|本地菜/.test(directive);
   const days = prev.days.map((d) => {
     const slots = d.slots.map((s) => {
-      const items = s.items.map((it) => {
+      let list = s.items;
+      if (relax && list.length > 1 && s.timeSlot === 'afternoon') {
+        list = list.slice(0, 1);
+      }
+      const items = list.map((it) => {
         let cost = it.costEstimate;
         if (cheap && cost) {
-          cost = cost.replace(/约 (\d+) 元/, (_m: string, n: string) =>
-            `约 ${Math.max(0, Math.round(Number(n) * 0.7))} 元`
-          );
+          if (/\d+/.test(cost)) {
+            cost = cost.replace(/(\d+)/g, (num) => {
+              const v = Math.max(10, Math.round(Number(num) * 0.65));
+              return String(v);
+            });
+          } else if (cost.includes('免费')) {
+            cost = '免费（推荐步行/公交前往）';
+          }
         }
-        let note = it.note;
-        if (relax && note) note = `${note} 预留自由活动时间`;
-        if (foodie && note) note = `${note} 附近顺路小吃推荐`;
-        return { ...it, costEstimate: cost, note };
+        let note = it.note || '';
+        if (relax) {
+          note = note.includes('自由活动') ? note : `${note ? note + ' · ' : ''}放慢节奏，预留自由活动`;
+        }
+        if (foodie) {
+          note = note.includes('小吃') ? note : `${note ? note + ' · ' : ''}顺路打卡当地平价小吃`;
+        }
+        return {
+          ...it,
+          estMinutes: relax ? Math.min(240, Math.round((it.estMinutes || 60) * 1.2)) : it.estMinutes,
+          costEstimate: cost,
+          note: note || undefined
+        };
       });
+      if (foodie && s.timeSlot === 'evening' && items.length < 3) {
+        const snack = `${destination || ''}夜市老字号摊位`;
+        if (!items.some((x) => x.poiName.includes('老字号摊位'))) {
+          const c = hashCoord(`${destination}-snack-${d.dayIndex}`);
+          items.push({
+            poiName: snack,
+            type: 'food',
+            estMinutes: 60,
+            costEstimate: '约 30 元',
+            note: '按追问补充的本地夜宵打卡点',
+            poiQuery: `${snack} ${destination || ''}`,
+            lat: c.lat,
+            lng: c.lng
+          });
+        }
+      }
       return { ...s, items };
     });
     return { ...d, slots, weatherNote: d.weatherNote };
   });
+  let nextSummary = prev.budgetSummary;
+  if (cheap) {
+    nextSummary = prev.budgetSummary.includes('下调')
+      ? prev.budgetSummary
+      : `${prev.budgetSummary.replace(/(\d+)/g, (m) => String(Math.round(Number(m) * 0.7)))}（已按学生省钱模式整体下调约 30%）`;
+  } else if (relax) {
+    nextSummary = prev.budgetSummary.includes('宽松')
+      ? prev.budgetSummary
+      : `${prev.budgetSummary}（已按宽松节奏精简午后行程）`;
+  }
   return {
     days,
-    budgetSummary: cheap
-      ? `${prev.budgetSummary}（已按省钱模式下调约 30%）`
-      : prev.budgetSummary,
+    budgetSummary: nextSummary,
     tips: prev.tips
   };
 }
@@ -214,11 +344,12 @@ function buildVideoPack(tripId: string, template: string): VideoPack | undefined
   const checkins = CHECKINS.filter((c) => c.tripId === tripId);
   if (checkins.length < 5) return undefined;
   const maxShots = template === '15s' ? 10 : 16;
+  let shotSeq = 0;
   const shots = checkins
     .slice()
     .sort((a, b) => (a.checkedAt < b.checkedAt ? -1 : 1))
     .flatMap((c) => (c.photoUrls || []).map((url, i) => ({
-      shotId: `s${shots.length + i + 1}`,
+      shotId: `s${++shotSeq}`,
       photoRef: c.photos[i],
       photoUrl: url,
       durationSec: i % 3 === 0 ? 2 : 1.5,
@@ -293,6 +424,7 @@ interface BlindboxCacheEntry {
 }
 const blindboxCache = new Map<string, BlindboxCacheEntry>();
 let blindboxSeq = 0;
+let recommendBatch = 0;
 
 export default function aiHandler(data: Payload) {
   const action = data?.action;
@@ -301,22 +433,26 @@ export default function aiHandler(data: Payload) {
   switch (action) {
     case 'recommend': {
       const tags: string[] = p.tags || [];
-      // 按标签重排匹配度
-      const results = RECOMMEND_POOL.map((c) => ({
+      if (p.refresh) recommendBatch += 1;
+      const scored = RECOMMEND_POOL.map((c, idx) => ({
         ...c,
         matchScore: Math.min(
           99,
           c.matchScore + tags.filter((t) => c.tags.includes(t)).length * 3
-        )
-      })).sort((a, b) => b.matchScore - a.matchScore).slice(0, 5);
+        ),
+        _idx: idx
+      })).sort((a, b) => b.matchScore - a.matchScore);
+      const offset = recommendBatch === 0 ? 0 : (recommendBatch * 3) % scored.length;
+      const rotated = [...scored.slice(offset), ...scored.slice(0, offset)];
+      const results = rotated.slice(0, 5).map(({ _idx: _unused, ...rest }) => rest);
       const rec: Recommendation = {
-        _id: `rec_${Date.now()}`,
+        _id: `rec_${Date.now()}_${recommendBatch}`,
         inputTags: tags,
         results,
         cached: false,
         createdAt: now()
       };
-      return delay(rec, 1500);
+      return delay(rec, 900);
     }
 
     case 'blindbox': {
@@ -329,8 +465,12 @@ export default function aiHandler(data: Payload) {
         departure: p.departure ? String(p.departure) : undefined,
         excludes: Array.isArray(p.excludes) ? p.excludes.map(String) : []
       };
-      blindboxCache.set(id, { reveal: pickOutcome(id), revealed: false, constraints });
-      return delay({ blindboxId: id, candidateCount: 3 }, 1200);
+      blindboxCache.set(id, {
+        reveal: pickOutcome(id, blindboxSeq),
+        revealed: false,
+        constraints
+      });
+      return delay({ blindboxId: id, candidateCount: 3 }, 900);
     }
 
     case 'reveal': {

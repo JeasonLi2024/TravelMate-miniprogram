@@ -7,7 +7,7 @@ import Empty from '@/components/Empty';
 import Icon, { type IconName } from '@/components/Icon';
 import { useTripStore } from '@/stores/trip';
 import { useUserStore } from '@/stores/user';
-import { TRIP_STATUS_META } from '@/utils/constants';
+import { TRIP_STATUS_META, CAMPUS_TRIP_TEMPLATES, type TemplateKey } from '@/utils/constants';
 import { checklistApi, reminderApi } from '@/services/api';
 import {
   guessScene,
@@ -145,7 +145,10 @@ const IndexPage: React.FC = () => {
             pending = cl.items.filter((i) => !i.checked).length;
           } else {
             pending = generateChecklistItems(
-              guessScene(user?.interestTags || []),
+              guessScene(
+                user?.interestTags || [],
+                t.sourceType === 'template' ? t.sourceRefId : undefined
+              ),
               tripDays(t.startDate, t.endDate),
               user?.interestTags || []
             ).length;
@@ -196,6 +199,8 @@ const IndexPage: React.FC = () => {
   };
 
   const goCreate = () => Taro.navigateTo({ url: '/pages/trip/create' });
+  const goCreateTemplate = (key: TemplateKey) =>
+    Taro.navigateTo({ url: `/pages/trip/create?template=${key}` });
   const goDiscover = () => Taro.switchTab({ url: '/pages/discover/discover' });
 
   // —— FAB 拖拽:长按进入拖动 → 跟手(垂直自由、水平夹取) → 松手左右吸附并持久化 ——
@@ -361,6 +366,24 @@ const IndexPage: React.FC = () => {
         <Text className={styles.heroTitle}>{greeting}，旅行家</Text>
         <Text className={styles.heroSub}>和搭子们，把日子过成旅途</Text>
       </View>
+
+      <ScrollView className={styles.campusBar} scrollX enhanced showScrollbar={false}>
+        <View className={styles.campusBarInner}>
+          {CAMPUS_TRIP_TEMPLATES.map((tpl) => (
+            <View
+              key={tpl.key}
+              className={styles.campusChip}
+              onClick={() => goCreateTemplate(tpl.key)}
+            >
+              <View className={styles.campusChipIcon}>
+                <Icon name={tpl.icon} size={24} color='#2E4B3F' />
+              </View>
+              <Text className={styles.campusChipLabel}>{tpl.label}</Text>
+              <Text className={styles.campusChipMeta}>{tpl.days}日</Text>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
 
       <ScrollView className={styles.filterBar} scrollX enhanced showScrollbar={false}>
         <View className={styles.filterBarInner}>

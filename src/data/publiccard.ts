@@ -4,13 +4,14 @@
 // 与其他 mock 一致：resolve 为 data 本体，由 callFunction 的 H5 分支直接返回
 // ============================================
 import dayjs from 'dayjs';
-import { TRIPS, USERS } from './_db';
+import { CHECKINS, TRIPS, USERS } from './_db';
+import weatherHandler from './weather';
 import type { TripPublicCard } from '@/types';
 
 const delay = <T>(result: T, ms = 350): Promise<T> =>
   new Promise((resolve) => setTimeout(() => resolve(result), ms));
 
-export function publiccardMock(
+export async function publiccardMock(
   data?: { action?: string; payload?: { tripId?: string }; tripId?: string }
 ): Promise<TripPublicCard> {
   const tripId = data?.tripId || data?.payload?.tripId;
@@ -41,17 +42,39 @@ export function publiccardMock(
       day = Math.min(Math.max(Math.floor((Date.now() - startMs) / 86400000) + 1, 1), total);
     }
   }
+  const visibleCheckins = CHECKINS.filter(
+    (c) => c.tripId === trip._id && (c as { hidden?: boolean }).hidden !== true
+  );
+  const checkinCount = visibleCheckins.length;
+  const photoCount = visibleCheckins.reduce(
+    (s, c) => s + ((c.photoUrls && c.photoUrls.length) || (c.photos && c.photos.length) || 0),
+    0
+  );
+  let weather: TripPublicCard['weather'] = null;
+  try {
+    const fc = await weatherHandler({
+      action: 'getForecast',
+      payload: { city: { name: trip.destination.city, lat: trip.destination.lat, lng: trip.destination.lng } }
+    });
+    if (fc && 'days' in fc && fc.days.length > 0) {
+      weather = { text: fc.days[0].text, tempMin: fc.days[0].tempMin, tempMax: fc.days[0].tempMax };
+    }
+  } catch (e) {
+    weather = null;
+  }
   const card: TripPublicCard = {
     title: trip.title,
     startDate: trip.startDate,
     endDate: trip.endDate,
     destination: { city: trip.destination.city, name: trip.destination.name },
     status: trip.status,
+    sourceType: trip.sourceType,
+    sourceRefId: trip.sourceRefId,
     dayProgress: { day, total },
-    checkinCount: 0,
-    photoCount: 0,
+    checkinCount,
+    photoCount,
     members,
-    weather: null,
+    weather,
     emergency: { consular: '12308', police: '110', medical: '120', fire: '119' }
   };
   return delay(card);

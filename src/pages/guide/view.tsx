@@ -242,6 +242,8 @@ const GuideViewPage: React.FC = () => {
               note: it.note,
               costEstimate: it.costEstimate,
               poiId: it.poiId,
+              lat: it.lat,
+              lng: it.lng,
               category: it.category,
               adcode: it.adcode,
               grounded: it.grounded,
@@ -774,7 +776,7 @@ const GuideViewPage: React.FC = () => {
       // 返回上一页；页面栈仅一层（如验证脚本 reLaunch 直入）时回首页，避免 navigateBack:fail
       setTimeout(() => {
         if (Taro.getCurrentPages().length > 1) Taro.navigateBack();
-        else Taro.reLaunch('/pages/index/index').catch(() => {});
+        else Taro.reLaunch({ url: '/pages/index/index' }).catch(() => {});
       }, 700);
     } catch (e: any) {
       Taro.showToast({ title: e?.message || '写入失败', icon: 'none' });

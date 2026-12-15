@@ -3,7 +3,7 @@ import { View, Text, Image } from '@tarojs/components';
 import StatusBadge from '@/components/StatusBadge';
 import Icon, { type IconName } from '@/components/Icon';
 import { formatDateRange, diffDays } from '@/utils/format';
-import { tripCover } from '@/utils/constants';
+import { tripCover, findCampusTemplate } from '@/utils/constants';
 import type { Trip } from '@/types';
 import styles from './index.module.scss';
 
@@ -17,12 +17,19 @@ interface Props {
 const TripCard: React.FC<Props> = ({ trip, onClick, badge }) => {
   const cover = tripCover(trip.destination.city, trip.title.length);
   const days = diffDays(trip.startDate, trip.endDate);
+  const sceneTpl = findCampusTemplate(trip.sourceType, trip.sourceRefId);
 
   return (
     <View className={styles.card} onClick={() => onClick?.(trip)}>
       <View className={styles.coverWrap}>
         <Image className={styles.cover} src={cover} mode='aspectFill' />
         <View className={styles.coverMask} />
+        {sceneTpl && (
+          <View className={styles.sceneBadge}>
+            <Icon name={sceneTpl.icon} size={22} color='#FFFFFF' />
+            <Text className={styles.sceneBadgeText}>{sceneTpl.label}</Text>
+          </View>
+        )}
       </View>
       <View className={styles.body}>
         <View className={styles.titleRow}>

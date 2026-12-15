@@ -59,9 +59,15 @@
   @include flex-center;
   flex-shrink: 0;
   gap: 8rpx;
-  padding: 10rpx 20rpx;
-  background: #F3E9D2;
+  min-height: 64rpx;
+  padding: 0 20rpx;
+  background: $color-bg-parchment;
   border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .sceneIcon {
@@ -126,6 +132,111 @@
   color: #8B857A;
 }
 
+// ---------- 添加自定义物品 ----------
+.customCard {
+  background: $color-bg-card;
+  border-radius: $radius-xl;
+  border: 2rpx solid $color-border;
+  padding: $spacing-md $spacing-lg;
+  margin-bottom: $spacing-md;
+}
+
+.customHead {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-sm;
+}
+
+.customTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.customInputRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.customInput {
+  flex: 1;
+  min-width: 0;
+  height: 68rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-page;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  box-sizing: border-box;
+}
+
+.customPlaceholder {
+  color: $color-text-tertiary;
+  font-size: $font-size-xs;
+}
+
+.customAddBtn {
+  @include flex-center;
+  flex-shrink: 0;
+  min-width: 112rpx;
+  height: 68rpx;
+  padding: 0 $spacing-md;
+  background: $color-primary;
+  border-radius: $radius-round;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    opacity: 0.88;
+    transform: scale(0.95);
+  }
+}
+
+.customAddText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
+.catChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-xs;
+  margin-top: $spacing-sm;
+}
+
+.catChip {
+  @include flex-center;
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-page;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  box-sizing: border-box;
+  transition: transform $transition-fast, background $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.catChipOn {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.catChipText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.catChipTextOn {
+  color: $color-text-white;
+  font-weight: $font-weight-medium;
+}
+
 // ---------- 分类分组 ----------
 .group {
   background: #FFF;
@@ -162,7 +273,8 @@
   display: flex;
   align-items: center;
   gap: $spacing-md;
-  padding: $spacing-sm 0;
+  min-height: 64rpx;
+  padding: $spacing-xs 0;
 }
 
 .checkbox {
@@ -210,6 +322,19 @@
   text-decoration: line-through;
 }
 
+.deleteBtn {
+  @include flex-center;
+  width: 64rpx;
+  height: 64rpx;
+  flex-shrink: 0;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
 // ---------- 底部说明 ----------
 .footer {
   padding: $spacing-md $spacing-sm;
@@ -234,6 +359,8 @@
 
 .sheet {
   width: 100%;
+  max-height: 78vh;
+  overflow-y: auto;
   background: #FFF;
   border-radius: 32rpx 32rpx 0 0;
   padding: $spacing-xl $page-padding calc(48rpx + env(safe-area-inset-bottom));
@@ -296,10 +423,16 @@
 
 .sheetCancel {
   margin-top: $spacing-sm;
+  min-height: 80rpx;
   padding: $spacing-md;
   @include flex-center;
-  background: #F5EFE3;
+  background: $color-bg-hover;
   border-radius: $radius-button;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
 .sheetCancelText {

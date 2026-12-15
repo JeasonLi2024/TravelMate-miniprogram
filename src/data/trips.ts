@@ -79,6 +79,38 @@ const iso = (offsetDays: number, hour = 12) =>
   dayjs().add(offsetDays, 'day').hour(hour).minute(0).second(0).toISOString();
 
 export const BOOKINGS: Booking[] = [
+  // 周末周边 · 南京（行前）：高铁二等座学生票预订
+  {
+    _id: 'bk_nj_1',
+    tripId: 't_weekend_nj',
+    _openid: 'mock_me',
+    kind: 'transport',
+    title: 'G7008 · 高铁二等座（学生票）',
+    startAt: dt(4, 8, 30),
+    endAt: dt(4, 10, 5),
+    confirmCode: 'E619204',
+    address: '南京南站南广场集合',
+    note: '记得带身份证与学生证原件核验',
+    photos: [],
+    visibility: 'all',
+    createdAt: iso(-1)
+  },
+  // 社团团建 · 青城山（进行中）：青旅包间预订
+  {
+    _id: 'bk_club_1',
+    tripId: 't_club_djy',
+    _openid: 'mock_u3',
+    kind: 'hotel',
+    title: '青城山脚青年旅舍 · 4人间',
+    startAt: dt(-1, 14),
+    endAt: dt(0, 12),
+    confirmCode: 'QC20261214',
+    address: '都江堰市青城山镇建福路',
+    note: '含团建桌游公共客厅，12 点退房后统一寄放行李',
+    photos: [],
+    visibility: 'all',
+    createdAt: iso(-2)
+  },
   // 川西（进行中）：已乘车的包车 + 在住的酒店（含退房时间）
   {
     _id: 'bk_kd_1',
@@ -127,6 +159,48 @@ export const BOOKINGS: Booking[] = [
 ];
 
 export const TASKS: TripTask[] = [
+  {
+    _id: 'tk_nj_1',
+    tripId: 't_weekend_nj',
+    title: '预约南京博物院免费门票（带学生证）',
+    assigneeOpenid: 'mock_me',
+    dueAt: iso(2, 18),
+    done: false,
+    createdBy: 'mock_me',
+    createdAt: iso(-1)
+  },
+  {
+    _id: 'tk_nj_2',
+    tripId: 't_weekend_nj',
+    title: '确认去程高铁学生优惠票',
+    assigneeOpenid: 'mock_u2',
+    dueAt: iso(1, 20),
+    done: true,
+    doneAt: iso(0, 10),
+    createdBy: 'mock_me',
+    createdAt: iso(-1)
+  },
+  {
+    _id: 'tk_club_1',
+    tripId: 't_club_djy',
+    title: '清点社团旗帜与破冰桌游道具',
+    assigneeOpenid: 'mock_u3',
+    dueAt: iso(-1, 9),
+    done: true,
+    doneAt: iso(-1, 9),
+    createdBy: 'mock_u3',
+    createdAt: iso(-2)
+  },
+  {
+    _id: 'tk_club_2',
+    tripId: 't_club_djy',
+    title: '统计今晚返程城际动车车次',
+    assigneeOpenid: 'mock_me',
+    dueAt: iso(0, 15),
+    done: false,
+    createdBy: 'mock_u3',
+    createdAt: iso(0)
+  },
   {
     _id: 'tk_kd_1',
     tripId: 't_kangding',
@@ -232,7 +306,9 @@ export default function tripsHandler(data: Payload) {
       if (!trip.memberOpenids.includes(ME_OPENID)) {
         trip.memberOpenids.push(ME_OPENID);
         trip.memberCount = trip.memberOpenids.length;
-        trip.memberAvatars = trip.memberOpenids.map(() => ME.avatarUrl);
+        trip.memberAvatars = trip.memberOpenids
+          .map((o) => USERS.find((u) => u._openid === o)?.avatarUrl || (o === ME_OPENID ? ME.avatarUrl : ''))
+          .filter(Boolean);
         trip.updatedAt = dayjs().toISOString();
       }
       return delay(withDetail(trip));
@@ -790,6 +866,16 @@ export default function tripsHandler(data: Payload) {
       if (COMMENTS[idx]._openid !== ME_OPENID) throw new Error('仅可删除自己的评论');
       COMMENTS.splice(idx, 1);
       return delay({ deleted: String(p.commentId) });
+    }
+
+    case 'saveCheckReport': {
+      const trip = TRIPS.find((t) => t._id === p.tripId);
+      if (!trip) throw new Error('出行不存在');
+      if (p.report) {
+        trip.checkReport = p.report;
+        trip.updatedAt = dayjs().toISOString();
+      }
+      return delay(trip.checkReport || p.report, 200);
     }
 
     default:

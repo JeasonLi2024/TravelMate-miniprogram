@@ -16,6 +16,7 @@
   width: 100%;
   max-width: $max-content-width;
   max-height: 88vh;
+  overflow-y: auto;
   background: $color-bg-card;
   border-radius: $radius-xl;
   padding: $spacing-lg;
@@ -43,58 +44,25 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-// ---------- H5 降级预览 ----------
-.h5Card {
-  width: 100%;
+// ---------- H5 真画布 PNG 预览 ----------
+.h5PreviewImg {
+  width: 500rpx;
+  max-width: 100%;
+  display: block;
+  border-radius: $radius-md;
+  border: 1rpx solid $color-border;
+}
+
+.h5Generating {
+  width: 500rpx;
+  height: 667rpx;
   background: $color-bg-parchment;
   border: 2rpx solid #E8D9BC;
   border-radius: $radius-md;
-  padding: $spacing-xl $spacing-lg;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  @include flex-center;
 }
 
-.h5Label {
+.h5GeneratingText {
   font-size: $font-size-sm;
-  color: $color-accent;
-  letter-spacing: 4rpx;
-}
-
-.h5City {
-  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
-  font-size: 72rpx;
-  font-weight: $font-weight-bold;
-  color: $color-primary;
-  margin: $spacing-md 0;
-  text-align: center;
-}
-
-.h5Teaser {
-  font-size: $font-size-md;
-  line-height: $line-height-loose;
-  color: $color-text-primary;
-  text-align: center;
-  @include text-ellipsis-multi(3);
-}
-
-.h5Highlights {
-  width: 100%;
-  margin-top: $spacing-lg;
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-sm;
-}
-
-.h5Highlight {
-  font-size: $font-size-sm;
-  color: $color-text-primary;
-  line-height: $line-height-normal;
-  @include text-ellipsis;
-}
-
-.h5Foot {
-  margin-top: $spacing-xl;
-  font-size: $font-size-xs;
   color: $color-text-secondary;
 }

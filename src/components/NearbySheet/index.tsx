@@ -8,6 +8,8 @@ import { callFunction } from '@/services/cloud';
 import { nearbySearch, type NearbyPoi } from '@/utils/poisearch';
 import styles from './index.module.scss';
 
+const isWeapp = process.env.TARO_ENV === 'weapp';
+
 interface Props {
   /** 受控显隐（父级条件渲染，关闭即卸载并重置状态） */
   visible: boolean;
@@ -143,12 +145,43 @@ const NearbySheet: React.FC<Props> = ({
       }
       if (!cancelled) setPhase('loading');
       try {
-        const list = await nearbySearch({
-          lat: origin.lat,
-          lng: origin.lng,
-          radiusMeters: NEARBY_RADIUS,
-          keyword: bucket.keyword
-        });
+        const list: NearbyPoi[] = isWeapp
+          ? await nearbySearch({
+              lat: origin.lat,
+              lng: origin.lng,
+              radiusMeters: NEARBY_RADIUS,
+              keyword: bucket.keyword
+            })
+          : [
+              {
+                poiId: `h5_${bucket.slot}_1`,
+                title: `路口独立咖啡馆（学生友好）`,
+                address: '步行约 5 分钟 · 凭学生证享饮品优惠',
+                distance: 320,
+                location: { lat: origin.lat + 0.002, lng: origin.lng + 0.001 }
+              },
+              {
+                poiId: `h5_${bucket.slot}_2`,
+                title: `老字号平价${bucket.label}铺`,
+                address: '人均 25 元 · 营业至 22:30',
+                distance: 540,
+                location: { lat: origin.lat - 0.001, lng: origin.lng + 0.003 }
+              },
+              {
+                poiId: `h5_${bucket.slot}_3`,
+                title: `地铁口便利店与小吃集`,
+                address: '近地铁口 · 补给与夜宵一站搞定',
+                distance: 780,
+                location: { lat: origin.lat + 0.003, lng: origin.lng - 0.002 }
+              },
+              {
+                poiId: `h5_${bucket.slot}_4`,
+                title: `口碑豆花与${bucket.label}小馆`,
+                address: '步行约 12 分钟 · 适合多人拼桌',
+                distance: 960,
+                location: { lat: origin.lat - 0.002, lng: origin.lng - 0.002 }
+              }
+            ];
         if (cancelled) return;
         // 成功一次记一次配额
         writeStore(quotaKey, { count: used + 1 });

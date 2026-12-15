@@ -10,6 +10,9 @@ import { useUserStore } from '@/stores/user';
 import {
   computeMemberNets,
   suggestSettlements,
+  computeCategoryBreakdown,
+  formatGroupSettlementText,
+  settlementKey,
   fmtAmount
 } from '@/utils/billSettle';
 import type { Trip, Bill, BillCategory } from '@/types';
@@ -22,6 +25,32 @@ const CATEGORIES: { value: BillCategory; icon: IconName }[] = [
   { value: '门票', icon: 'ticket' },
   { value: '其他', icon: 'receipt' }
 ];
+
+const CATEGORY_BAR_COLORS: Record<BillCategory, string> = {
+  餐饮: '#D4B48C',
+  住宿: '#8BB89F',
+  交通: '#8FB3CC',
+  门票: '#E09F7D',
+  其他: '#C8C0B2'
+};
+
+const SETTLED_STORAGE_PREFIX = 'travelbuddy_bills_settled:';
+
+function readSettledKeys(tripId: string): Set<string> {
+  if (!tripId) return new Set();
+  try {
+    const raw = Taro.getStorageSync(SETTLED_STORAGE_PREFIX + tripId);
+    if (!raw) return new Set();
+    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((item): item is string => typeof item === 'string'));
+    }
+    return new Set();
+  } catch (e) {
+    console.error('[bills] readSettledKeys error:', e);
+    return new Set();
+  }
+}
 
 const BillsPage: React.FC = () => {
   const router = useRouter();
@@ -38,6 +67,7 @@ const BillsPage: React.FC = () => {
   const [category, setCategory] = useState<BillCategory>('餐饮');
   const [involved, setInvolved] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [settledKeys, setSettledKeys] = useState<Set<string>>(() => readSettledKeys(tripId));
 
   const load = async (silent = false) => {
     try {
@@ -55,6 +85,7 @@ const BillsPage: React.FC = () => {
   };
 
   useEffect(() => {
+    setSettledKeys(readSettledKeys(tripId));
     if (tripId) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tripId]);
@@ -66,6 +97,47 @@ const BillsPage: React.FC = () => {
   const nets = trip ? computeMemberNets(trip, bills) : [];
   const settlements = suggestSettlements(nets);
   const totalSpend = bills.reduce((s, b) => s + b.amount, 0);
+  const memberCount = trip?.members?.length || trip?.memberCount || 1;
+  const perCapita = memberCount > 0 ? totalSpend / memberCount : 0;
+  const breakdown = computeCategoryBreakdown(bills);
+
+  const toggleSettled = (key: string) => {
+    setSettledKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      if (tripId) {
+        try {
+          Taro.setStorageSync(SETTLED_STORAGE_PREFIX + tripId, JSON.stringify(Array.from(next)));
+        } catch (e) {
+          console.error('[bills] persist settledKeys error:', e);
+        }
+      }
+      return next;
+    });
+  };
+
+  const copyGroupSettlement = () => {
+    if (!trip) return;
+    const text = formatGroupSettlementText({
+      tripTitle: trip.title,
+      totalSpend,
+      perCapita,
+      memberCount,
+      nets,
+      settlements,
+      settledKeys
+    });
+    Taro.setClipboardData({ data: text })
+      .then(() => Taro.showToast({ title: '已复制群结算单', icon: 'success' }))
+      .catch((e) => {
+        console.error('[bills] copyGroupSettlement error:', e);
+        Taro.showToast({ title: '复制失败', icon: 'none' });
+      });
+  };
 
   const openForm = () => {
     setAmount('');
@@ -156,18 +228,65 @@ const BillsPage: React.FC = () => {
     <View className={styles.page}>
       {/* 顶部总览 */}
       <View className={styles.hero}>
-        <Text className={styles.heroLabel}>本次行程共同支出</Text>
-        <Text className={styles.heroAmount}>{fmtAmount(totalSpend)}</Text>
+        <View className={styles.heroCols}>
+          <View className={styles.heroCol}>
+            <Text className={styles.heroLabel}>本次行程共同支出</Text>
+            <Text className={styles.heroAmount}>{fmtAmount(totalSpend)}</Text>
+          </View>
+          <View className={styles.heroDivider} />
+          <View className={styles.heroCol}>
+            <Text className={styles.heroLabel}>估算人均花费</Text>
+            <Text className={styles.heroAmount}>{fmtAmount(perCapita)}</Text>
+          </View>
+        </View>
         <Text className={styles.heroSub}>
-          共 {bills.length} 笔 · {trip.members?.length || trip.memberCount} 人参与
+          共 {bills.length} 笔 · {memberCount} 人参与
         </Text>
+        {breakdown.length > 0 && (
+          <View className={styles.catSummary}>
+            <View className={styles.catBar}>
+              {breakdown.map((item) => {
+                const segStyle = {
+                  flexGrow: item.amount,
+                  backgroundColor: CATEGORY_BAR_COLORS[item.category]
+                };
+                return (
+                  <View
+                    key={item.category}
+                    className={styles.catBarSeg}
+                    style={segStyle}
+                  />
+                );
+              })}
+            </View>
+            <View className={styles.catLegend}>
+              {breakdown.map((item) => {
+                const dotStyle = { backgroundColor: CATEGORY_BAR_COLORS[item.category] };
+                return (
+                  <View key={item.category} className={styles.catLegendItem}>
+                    <View className={styles.catLegendDot} style={dotStyle} />
+                    <Text className={styles.catLegendText}>
+                      {item.category} {fmtAmount(item.amount)} ({item.percent}%)
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
       </View>
 
       {/* 结清建议卡 */}
       <View className={styles.settleCard}>
-        <View className={styles.settleTitle}>
-          <Icon name='scale' size={28} color='#8A6B3F' />
-          <Text>结清建议</Text>
+        <View className={styles.settleHead}>
+          <View className={styles.settleTitle}>
+            <Icon name='scale' size={28} color='#8A6B3F' />
+            <Text>结清建议</Text>
+          </View>
+          <View className={styles.copySettleBtn} onClick={copyGroupSettlement}>
+            <Icon name='clipboard' size={24} color='#2E4B3F' />
+            <Text className={styles.copySettleText}>复制群结算单</Text>
+          </View>
         </View>
         {settlements.length === 0 ? (
           <View className={styles.settleEmpty}>
@@ -175,18 +294,38 @@ const BillsPage: React.FC = () => {
             <Icon name='party' size={24} color='#C99143' />
           </View>
         ) : (
-          settlements.map((s, i) => (
-            <View key={i} className={styles.settleRow}>
-              <View className={styles.settleText}>
-                <Text>{s.fromNickname}</Text>
-                <Icon name='arrow-right' size={22} color='#B0A89A' />
-                <Text>{s.toNickname}</Text>
+          settlements.map((s) => {
+            const key = settlementKey(s);
+            const done = settledKeys.has(key);
+            return (
+              <View
+                key={key}
+                className={`${styles.settleRow} ${done ? styles.settleRowDone : ''}`}
+                onClick={() => toggleSettled(key)}
+              >
+                <View className={styles.settleText}>
+                  <Text className={done ? styles.settleStrike : ''}>{s.fromNickname}</Text>
+                  <Icon name='arrow-right' size={22} color={done ? '#B0A89A' : '#8A6B3F'} />
+                  <Text className={done ? styles.settleStrike : ''}>{s.toNickname}</Text>
+                </View>
+                <View className={styles.settleRight}>
+                  <Text className={`${styles.settleAmount} ${done ? styles.settleAmountDone : ''}`}>
+                    {fmtAmount(s.amount)}
+                  </Text>
+                  <View className={`${styles.settleCheck} ${done ? styles.settleCheckDone : ''}`}>
+                    {done && <Icon name='check' size={20} color='#FFFFFF' />}
+                  </View>
+                  <Text className={`${styles.settleTag} ${done ? styles.settleTagDone : ''}`}>
+                    {done ? '已结清' : '结清'}
+                  </Text>
+                </View>
               </View>
-              <Text className={styles.settleAmount}>{fmtAmount(s.amount)}</Text>
-            </View>
-          ))
+            );
+          })
         )}
-        <Text className={styles.settleNote}>实时计算不落库，线下转账后请删改账目</Text>
+        <Text className={styles.settleNote}>
+          点按建议可标记已结清，无需删除账单即可保留完整消费记录
+        </Text>
       </View>
 
       {/* 成员净额条 */}
@@ -194,7 +333,7 @@ const BillsPage: React.FC = () => {
         <Text className={styles.netsTitle}>成员净额（+ 应收 / − 应付）</Text>
         {nets.map((m) => (
           <View key={m.openid} className={styles.netRow}>
-            <Image className={styles.netAvatar} src={m.avatarUrl} mode='aspectFill' />
+            <Image className={styles.netAvatar} src={m.avatarUrl || ''} mode='aspectFill' />
             <Text className={styles.netName}>{m.nickname}</Text>
             <Text
               className={`${styles.netValue} ${
@@ -224,7 +363,7 @@ const BillsPage: React.FC = () => {
       ) : (
         bills.map((b) => (
           <View key={b._id} className={styles.bill}>
-            <Image className={styles.billAvatar} src={b.payerAvatar} mode='aspectFill' />
+            <Image className={styles.billAvatar} src={b.payerAvatar || ''} mode='aspectFill' />
             <View className={styles.billMain}>
               <View className={styles.billLine1}>
                 <Text className={styles.billTitle}>{b.title}</Text>

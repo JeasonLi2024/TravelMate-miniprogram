@@ -69,7 +69,15 @@ const TripCreatePage: React.FC = () => {
   const refId = router.params.refId || '';
   const budgetParam = decodeURIComponent(router.params.budget || '');
   const daysParam = Number(router.params.days || 0);
+  const templateParam = (router.params.template || '') as TemplateKey;
 
+  /** 模板卡片数据（计算建议日期与默认标题） */
+  const templatePlans = useMemo(
+    () => CAMPUS_TRIP_TEMPLATES.map((tpl) => ({ tpl, plan: resolveTemplatePlan(tpl) })),
+    []
+  );
+
+  const initialHit = templatePlans.find((v) => v.tpl.key === templateParam) || null;
   const today = dayjs().format('YYYY-MM-DD');
   const defaultStart = daysParam > 0 ? dayjs().add(7, 'day').format('YYYY-MM-DD') : today;
   const defaultEnd =
@@ -80,27 +88,38 @@ const TripCreatePage: React.FC = () => {
     ? `${cityParam}${daysParam > 0 ? ` · ${daysParam}日行` : '出发计划'}`
     : '';
 
-  const [title, setTitle] = useState(defaultTitle);
+  let initTitle = defaultTitle;
+  let initStart = defaultStart;
+  let initEnd = defaultEnd;
+  let initAutoTitle = '';
+  let initPreSelect: { title: string; startDate: string; endDate: string } | null = null;
+  if (initialHit) {
+    initPreSelect = { title: defaultTitle, startDate: defaultStart, endDate: defaultEnd };
+    initStart = initialHit.plan.startDate;
+    initEnd = initialHit.plan.endDate;
+    initAutoTitle = cityParam
+      ? `${initialHit.tpl.label} · ${cityParam}${initialHit.plan.days}日`.slice(0, TRIP_TITLE_MAX)
+      : initialHit.plan.title;
+    initTitle = initAutoTitle;
+  }
+
+  const [title, setTitle] = useState(initTitle);
   const [city, setCity] = useState(cityParam);
   const [destName, setDestName] = useState(nameParam);
-  const [startDate, setStartDate] = useState(defaultStart);
-  const [endDate, setEndDate] = useState(defaultEnd);
+  const [startDate, setStartDate] = useState(initStart);
+  const [endDate, setEndDate] = useState(initEnd);
   const [submitting, setSubmitting] = useState(false);
   /** 出行方式（S5：AI 分区约束与地图路段判定的输入；用户可随时切换筛选） */
   const [travelStyle, setTravelStyle] = useState<TravelStyle>('car_free');
-  /** 校园模板选中项（仅 source=manual 直入可用；再次点击取消） */
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateKey | null>(null);
+  /** 校园模板选中项（直入与推荐/盲盒叠加均可用；再次点击取消） */
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateKey | null>(
+    initialHit ? initialHit.tpl.key : null
+  );
   /** 自动预填的标题（取消选中时只回滚未被用户改过的标题） */
-  const autoTitleRef = useRef('');
+  const autoTitleRef = useRef(initAutoTitle);
   /** 选中模板前的名称 / 日期快照（取消选中时恢复） */
   const preSelectRef = useRef<{ title: string; startDate: string; endDate: string } | null>(
-    null
-  );
-
-  /** 模板卡片数据（挂载时计算一次，避免每次渲染重复算日期） */
-  const templatePlans = useMemo(
-    () => CAMPUS_TRIP_TEMPLATES.map((tpl) => ({ tpl, plan: resolveTemplatePlan(tpl) })),
-    []
+    initPreSelect
   );
 
   const onPickTemplate = (tpl: CampusTripTemplate) => {
@@ -123,10 +142,13 @@ const TripCreatePage: React.FC = () => {
     if (!selectedTemplate) {
       preSelectRef.current = { title, startDate, endDate };
     }
-    // 名称仅在空着（或仍是上一次自动预填值）时覆盖，用户自己写的标题保留
-    if (!title.trim() || title === autoTitleRef.current) {
-      setTitle(hit.plan.title);
-      autoTitleRef.current = hit.plan.title;
+    // 名称在空着、或仍是自动预填值、或仍是推荐/盲盒默认标题时更新，保留用户手动输入
+    if (!title.trim() || title === autoTitleRef.current || title === defaultTitle) {
+      const nextAutoTitle = city.trim()
+        ? `${tpl.label} · ${city.trim()}${hit.plan.days}日`.slice(0, TRIP_TITLE_MAX)
+        : hit.plan.title;
+      setTitle(nextAutoTitle);
+      autoTitleRef.current = nextAutoTitle;
     }
     setStartDate(hit.plan.startDate);
     setEndDate(hit.plan.endDate);
@@ -210,44 +232,44 @@ const TripCreatePage: React.FC = () => {
         </View>
       )}
 
-      {source === 'manual' && (
-        <View className={styles.section}>
-          <Text className={styles.label}>校园出行模板</Text>
-          <View className={styles.templateGrid}>
-            {templatePlans.map(({ tpl, plan }) => {
-              const active = selectedTemplate === tpl.key;
-              return (
-                <View
-                  key={tpl.key}
-                  className={`${styles.templateCard} ${active ? styles.templateCardActive : ''}`}
-                  onClick={() => onPickTemplate(tpl)}
-                >
-                  <View className={styles.templateHead}>
-                    <View
-                      className={`${styles.templateIcon} ${
-                        active ? styles.templateIconActive : ''
-                      }`}
-                    >
-                      <Icon name={tpl.icon} size={32} color={active ? '#2E4B3F' : '#B98E5F'} />
-                    </View>
-                    {active && <Icon name='check' size={26} color='#2E4B3F' />}
+      <View className={styles.section}>
+        <Text className={styles.label}>
+          {source === 'manual' ? '校园出行模板' : '叠加校园场景（选填）'}
+        </Text>
+        <View className={styles.templateGrid}>
+          {templatePlans.map(({ tpl, plan }) => {
+            const active = selectedTemplate === tpl.key;
+            return (
+              <View
+                key={tpl.key}
+                className={`${styles.templateCard} ${active ? styles.templateCardActive : ''}`}
+                onClick={() => onPickTemplate(tpl)}
+              >
+                <View className={styles.templateHead}>
+                  <View
+                    className={`${styles.templateIcon} ${
+                      active ? styles.templateIconActive : ''
+                    }`}
+                  >
+                    <Icon name={tpl.icon} size={32} color={active ? '#2E4B3F' : '#B98E5F'} />
                   </View>
-                  <Text className={styles.templateLabel}>{tpl.label}</Text>
-                  <Text className={styles.templateDesc}>{tpl.desc}</Text>
-                  <Text className={styles.templateMeta}>
-                    {plan.holidayLabel
-                      ? `${plan.holidayLabel} · ${plan.days} 天`
-                      : `建议 ${plan.days} 天`}
-                  </Text>
+                  {active && <Icon name='check' size={26} color='#2E4B3F' />}
                 </View>
-              );
-            })}
-          </View>
-          <Text className={styles.templateHint}>
-            选中即预填名称与日期（建议日期，可按校历自由调整）
-          </Text>
+                <Text className={styles.templateLabel}>{tpl.label}</Text>
+                <Text className={styles.templateDesc}>{tpl.desc}</Text>
+                <Text className={styles.templateMeta}>
+                  {plan.holidayLabel
+                    ? `${plan.holidayLabel} · ${plan.days} 天`
+                    : `建议 ${plan.days} 天`}
+                </Text>
+              </View>
+            );
+          })}
         </View>
-      )}
+        <Text className={styles.templateHint}>
+          选中即预填建议天数与场景主题（建议日期，可按校历自由调整）
+        </Text>
+      </View>
 
       <View className={styles.section}>
         <Text className={styles.label}>出行名称</Text>

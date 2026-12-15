@@ -2,7 +2,7 @@
 // Mock：checkins 云函数（allocId / createCheckin / updateCheckin / listCheckins）
 // ============================================
 import dayjs from 'dayjs';
-import { CHECKINS, ITINERARIES, ME } from './_db';
+import { CHECKINS, ITINERARIES, ME, USERS } from './_db';
 import { pic } from '@/utils/constants';
 import type { Checkin } from '@/types';
 
@@ -44,8 +44,10 @@ export default function checkinsHandler(data: Payload) {
         lng,
         freeCheckin: !!freeCheckin,
         photos: photos || [],
-        photoUrls: (photos || []).map((_, i: number) =>
-          pic([1015, 1018, 1036, 1039, 1044][i % 5], 750, 500)
+        photoUrls: (photos || []).map((ph: string, i: number) =>
+          /^(https?:|blob:|data:|\/)/.test(String(ph))
+            ? String(ph)
+            : pic([1015, 1018, 1036, 1039, 1044][i % 5], 750, 500)
         ),
         note,
         checkedAt: dayjs().toISOString(),
@@ -59,7 +61,7 @@ export default function checkinsHandler(data: Payload) {
         if (!it.checkedInOpenids.includes(ME_OPENID)) {
           it.checkedInOpenids.push(ME_OPENID);
           it.checkedInAvatars = it.checkedInOpenids
-            .map((o) => (o === ME_OPENID ? ME.avatarUrl : undefined))
+            .map((o) => USERS.find((u) => u._openid === o)?.avatarUrl || (o === ME_OPENID ? ME.avatarUrl : undefined))
             .filter(Boolean) as string[];
         }
       }
@@ -71,8 +73,10 @@ export default function checkinsHandler(data: Payload) {
       if (!c) throw new Error('打卡不存在');
       if (p.photos) {
         c.photos = p.photos;
-        c.photoUrls = p.photos.map((_, i: number) =>
-          pic([1015, 1018, 1036, 1039, 1044][i % 5], 750, 500)
+        c.photoUrls = p.photos.map((ph: string, i: number) =>
+          /^(https?:|blob:|data:|\/)/.test(String(ph))
+            ? String(ph)
+            : pic([1015, 1018, 1036, 1039, 1044][i % 5], 750, 500)
         );
       }
       if (p.note !== undefined) c.note = p.note;

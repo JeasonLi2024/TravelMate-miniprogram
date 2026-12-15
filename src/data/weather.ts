@@ -30,7 +30,22 @@ const CITIES: City[] = [
   { id: '101130101', name: '乌鲁木齐', province: '新疆', country: '中国', lat: 43.83, lng: 87.62 },
   { id: '101160101', name: '西宁', province: '青海省', country: '中国', lat: 36.62, lng: 101.78 },
   { id: '101140101', name: '拉萨', province: '西藏', country: '中国', lat: 29.65, lng: 91.14 },
-  { id: '101310100', name: '香港', province: '香港', country: '中国', lat: 22.32, lng: 114.17 }
+  { id: '101310100', name: '香港', province: '香港', country: '中国', lat: 22.32, lng: 114.17 },
+  { id: '101190101', name: '南京', province: '江苏省', country: '中国', lat: 32.06, lng: 118.79 },
+  { id: '101190401', name: '苏州', province: '江苏省', country: '中国', lat: 31.30, lng: 120.58 },
+  { id: '101120201', name: '青岛', province: '山东省', country: '中国', lat: 36.07, lng: 120.38 },
+  { id: '101040100', name: '重庆', province: '重庆市', country: '中国', lat: 29.56, lng: 106.55 },
+  { id: '101271801', name: '康定', province: '四川省', country: '中国', lat: 30.05, lng: 101.96 },
+  { id: '101270111', name: '都江堰', province: '四川省', country: '中国', lat: 30.99, lng: 103.65 },
+  { id: '101230501', name: '泉州', province: '福建省', country: '中国', lat: 24.87, lng: 118.67 },
+  { id: '101240801', name: '景德镇', province: '江西省', country: '中国', lat: 29.27, lng: 117.18 },
+  { id: '101240301', name: '上饶', province: '江西省', country: '中国', lat: 28.45, lng: 117.94 },
+  { id: '101050702', name: '漠河', province: '黑龙江省', country: '中国', lat: 52.97, lng: 122.54 },
+  { id: '101130901', name: '喀什', province: '新疆', country: '中国', lat: 39.47, lng: 75.99 },
+  { id: '101131001', name: '伊犁', province: '新疆', country: '中国', lat: 43.92, lng: 81.32 },
+  { id: '101301301', name: '北海', province: '广西', country: '中国', lat: 21.48, lng: 109.12 },
+  { id: '101131401', name: '阿勒泰', province: '新疆', country: '中国', lat: 47.84, lng: 88.14 },
+  { id: '101081108', name: '兴安盟', province: '内蒙古', country: '中国', lat: 46.08, lng: 122.07 }
 ];
 
 // 文案池：按名字哈希确定性挑选，保证同城市结果稳定

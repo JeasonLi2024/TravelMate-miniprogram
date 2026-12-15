@@ -125,6 +125,26 @@
   margin-top: $spacing-xs;
 }
 
+// ---------- 校园校准提示 ----------
+.campusBanner {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  background: $color-accent-bg;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-md;
+  padding: $spacing-xs $spacing-md;
+  margin-top: $spacing-sm;
+}
+
+.campusBannerText {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-xs;
+  color: $color-primary;
+  line-height: $line-height-normal;
+}
+
 // ---------- 维度条形 ----------
 .barsCard {
   background: $color-bg-card;

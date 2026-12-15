@@ -24,6 +24,47 @@
 
 另有：首页出行列表、发现页（公开卡片）、个人主页与旅行画像（`pages/profile`）、后台管理分包（`subpackages/admin`）。
 
+## 校园生活 DLC（TRAE AI 全国大学生创造力大赛 · 校园生活赛道）
+
+在原有「出行搭子」三阶段闭环基础上，针对大学生结伴出行的真实校园场景（宿舍组局、社团团建、周末特种兵、毕业旅行），自然融入 **「校园生活 DLC」**（详见 [TRAE大赛-校园生活赛道说明](./docs/TRAE大赛-校园生活赛道说明.md)）：
+
+### 4 大核心增强
+
+1. **校园主题模板与 2027 校历档期**
+   - 预置 `毕业旅行`、`社团团建`、`周末周边游`、`假期拼假` 4 套校园场景模板（`CAMPUS_TRIP_TEMPLATES`）与 2027 年 8 档校园假期预设（`HOLIDAY_PRESETS`），在首页快捷入口、发现页 2×2 卡片、创建页（`pages/trip/create`）直选与叠加、详情页与透明卡全链路透出。
+2. **大学生画像 + 学生友好 AI 生成与体检**
+   - 偏好档案（`pages/profile/travel-profile` 与 `cloudfunctions/login`）支持 `室友/宿舍`（`roommates`）与 `社团/班级`（`club`）同行构成、10 城高校出发地快捷填入（`campusCity`）、学生证半价开关（`hasStudentId`）、宿舍门禁时间（`dormCurfew`：`none` / `22:30` / `23:00` / `23:30`）与学生梯度预算（`极限特种兵` / `学生穷游` / `经济穷游` / `舒适出行`）；盲盒抽取（`pages/blindbox/draw`）默认 2 天、当月季节与高校出发城。
+   - 端侧 AI（`src/services/cloudai.ts` 的 `CampusPromptProfile` / `buildCampusPromptNote`）与云函数推荐/盲盒（`cloudfunctions/ai`）自动注入学生证半价、青旅/平价民宿与门禁返校约束；纯端侧 6 维体检引擎（`src/utils/tripCheck.ts`）按预算档位核算住宿基数（`hotelPerNightForBudget`）、自动折算学生证门票半价省钱额，并校验晚间门禁给出「一键精简」指令。
+3. **凑周末投票加速、校园清单自定义、自适应分工与整数分 AA 群结算**
+   - 投票发起页（`pages/vote/create`）支持日期模式下「未来 3 个周末 / 下个法定假期 / 寒暑假窗口」一键预填与选项模式下 4 套校园投票模板；投票详情页（`pages/vote/detail`）支持小程序原生转发与 H5 一键复制群投票邀请。
+   - 打包清单（`src/utils/checklistTemplates.ts`、`subpackages/review/pages/checklist`）全场景标配「学生证（景区/高铁半价）」与「校园卡 / 宿舍钥匙」，新增「毕业旅行 / 社团团建 / 周末轻装」模板并支持自定义增删物品。
+   - 分工组件（`src/components/TaskSection`）按 `sceneKey` 动态提供校园分工胶囊并支持自定义任务；行程详情页（`pages/trip/detail`）三阶段全面开放 AA 账本入口；AA 结算（`src/utils/billSettle.ts`、`subpackages/review/pages/bills`）采用整数「分」均摊消除 `¥0.01` 尾差，提供总支出与人均双列汇总、分类占比进度条、一键复制宿舍/社团群结算单与本地已结清标记。
+4. **校园纪念海报、多端真 PNG 导出与 PC 端 430px 手机预览壳**
+   - `src/utils/canvasExport.ts` 统筹小程序 Canvas 2D 相册保存（`saveCanvasToAlbum`）与 H5 端离屏 `HTMLCanvasElement` 真 PNG 预览与下载（`downloadDataUrlPng` / `exportHtmlCanvasPng` / `loadBrowserImage` 跨域安全降级），覆盖纪念海报（`subpackages/review/pages/poster`）、盲盒分享卡（`BlindboxCard`）、故行长图（`subpackages/review/pages/story/view`）与足迹长图（`subpackages/review/pages/map/index`、`marauders`）。
+   - `src/index.html` 在 PC 宽屏（`>= 520px`）自动套用居中 `430px` 手机手账预览壳，兼顾评委桌面浏览器直接体验与移动端真机视觉。
+
+### 评委快速体验指南
+
+首页已置顶 3 条覆盖「行前 → 行中 → 行后」全生命周期的校园演示行程（同时内置于 H5 `src/data/_db.ts` 与云函数 `cloudfunctions/seed_data`）：
+
+| 置顶演示行程 | 阶段与状态 | 核心体验点 |
+|---|---|---|
+| `周末周边游 · 南京2日`（`t_weekend_nj`） | 行前 · 投票中（`voting`） | 凑周末日期投票（四向意向网格）、周末轻装清单（含学生证/校园卡）、校园分工与「报平安」透明卡 |
+| `社团团建 · 青城山2日`（`t_club_djy`，都江堰·青城山） | 行中 · 进行中（`ongoing`） | 行中时间轴打卡、今日路线地图、AA 账本（人均花费/分类占比/整数分结算/复制群结算单/标记已结清）、雨天 Plan B 与报平安透明卡 |
+| `毕业旅行 · 成都5日行`（`t_grad_cd`） | 行后 · 已结束（`finished`） | 行后回顾闭环：校园纪念海报 PNG 导出、AI 照片故事与故行长图、活点地图与足迹长图、短视频素材包与耗时统计 |
+
+- **H5 免云环境一键预览**（推荐评委桌面浏览器快速评审，自动启用 430px 手机预览壳）：
+  ```bash
+  npm install
+  npm run dev:h5      # 启动本地开发服务预览，或 npm run build:h5 生成 dist/
+  ```
+- **微信小程序真机/模拟器体验**：
+  ```bash
+  npm install
+  npm run build:weapp # 构建至 dist/，使用微信开发者工具导入项目根目录即可
+  ```
+  > 如切换云端测试：部署 `cloudfunctions/` 云函数后依次执行 `init_db` 与 `seed_data` 即可在云数据库生成同款 3 条置顶校园演示行程。
+
 ## 技术栈（实际实现）
 
 | 类别 | 方案 |
@@ -156,6 +197,7 @@ npm run build:h5
 4. [页面与交互设计](./docs/04-页面与交互设计.md)
 5. [核心功能详细设计](./docs/05-核心功能详细设计.md)
 6. [开发计划与里程碑](./docs/06-开发计划与里程碑.md)
+7. [TRAE 大赛 · 校园生活赛道说明](./docs/TRAE大赛-校园生活赛道说明.md)
 
 ## 安全说明
 

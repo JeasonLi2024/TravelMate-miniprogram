@@ -8,6 +8,7 @@ import Icon from '@/components/Icon';
 import { aiApi, storyApi, tripApi } from '@/services/api';
 import {
   saveCanvasToAlbum,
+  downloadDataUrlPng,
   queryCanvas2dNode,
   wrapCanvasText,
   roundRectPath
@@ -226,22 +227,39 @@ const StoryViewPage: React.FC = () => {
 
   const [posterOpen, setPosterOpen] = useState(false);
   const [posterStage, setPosterStage] = useState<'idle' | 'draw' | 'save'>('idle');
+  const [h5PosterUrl, setH5PosterUrl] = useState('');
   const posterNodeRef = useRef<any>(null);
 
   const openStoryPoster = () => {
-    if (!isWeapp) {
-      Taro.showToast({ title: '请在微信小程序端生成长图', icon: 'none' });
+    if (posterChapters.length === 0) {
+      Taro.showToast({ title: '暂无故事章节', icon: 'none' });
       return;
     }
+    setH5PosterUrl('');
     setPosterStage('draw');
     setPosterOpen(true);
   };
 
   useEffect(() => {
-    if (!posterOpen || !isWeapp || posterChapters.length === 0) return;
+    if (!posterOpen || posterChapters.length === 0) return;
     let cancelled = false;
     (async () => {
       try {
+        if (!isWeapp) {
+          const canvas = document.createElement('canvas');
+          canvas.width = posterSize.W * 2;
+          canvas.height = posterSize.H * 2;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('canvas context 不可用');
+          ctx.scale(2, 2);
+          drawStoryPoster(ctx, posterSize.W, posterSize.H, trip, posterChapters);
+          const url = canvas.toDataURL('image/png');
+          if (!cancelled) {
+            setH5PosterUrl(url);
+            setPosterStage('idle');
+          }
+          return;
+        }
         const canvas = await queryCanvas2dNode(`#${POSTER_CANVAS_ID}`);
         if (!canvas) throw new Error('canvas 节点不存在');
         posterNodeRef.current = canvas;
@@ -267,6 +285,19 @@ const StoryViewPage: React.FC = () => {
   }, [posterOpen, posterSize, posterChapters, trip]);
 
   const onSaveStoryPoster = async () => {
+    if (!isWeapp) {
+      if (!h5PosterUrl) {
+        Taro.showToast({ title: '长图生成中', icon: 'none' });
+        return;
+      }
+      downloadDataUrlPng(
+        h5PosterUrl,
+        `${trip?.destination?.city || trip?.title || '旅行'}-故行长图.png`
+      );
+      Taro.showToast({ title: '已导出故行长图 PNG', icon: 'success' });
+      setPosterOpen(false);
+      return;
+    }
     if (!posterNodeRef.current) return;
     setPosterStage('save');
     try {
@@ -281,6 +312,34 @@ const StoryViewPage: React.FC = () => {
       }
     } finally {
       setPosterStage('idle');
+    }
+  };
+
+  const onShareStory = async () => {
+    if (!story) return;
+    const title = trip?.title || '旅行故事';
+    const city = trip?.destination?.city || '';
+    const daysCount = story.chapters.length;
+    const chapterLines = story.chapters
+      .slice(0, 5)
+      .map((ch) => `第${ch.dayIndex}日 · ${ch.title || '旅途中'}`)
+      .join('\n');
+    const leadRaw = (story.chapters[0]?.content || '').replace(/\s+/g, ' ').trim();
+    const lead = leadRaw.length > 80 ? `${leadRaw.slice(0, 80)}…` : leadRaw;
+    const summary = [
+      `《${title}》${city ? ` · ${city}` : ''}（共 ${daysCount} 天）`,
+      chapterLines,
+      lead ? `导语：${lead}` : '',
+      '— 来自「出行搭子」旅行故事'
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    try {
+      await Taro.setClipboardData({ data: summary });
+      Taro.showToast({ title: '已复制故事摘要，可粘贴分享给搭子', icon: 'none' });
+    } catch (e: any) {
+      console.error('[story] 复制故事摘要失败:', e?.message || e);
+      Taro.showToast({ title: '复制失败，请重试', icon: 'none' });
     }
   };
 
@@ -373,7 +432,7 @@ const StoryViewPage: React.FC = () => {
           <View className={styles.ending}>
             <Image
               className={styles.endingAvatar}
-              src={user?.avatarUrl}
+              src={user?.avatarUrl || ''}
               mode='aspectFill'
             />
             <Text className={styles.endingText}>
@@ -384,13 +443,7 @@ const StoryViewPage: React.FC = () => {
               <Button type='secondary' size='md' onClick={openStoryPoster}>
                 生成长图
               </Button>
-              <Button
-                type='secondary'
-                size='md'
-                onClick={() =>
-                  Taro.showToast({ title: '分享功能即将上线', icon: 'none' })
-                }
-              >
+              <Button type='secondary' size='md' onClick={onShareStory}>
                 分享故事
               </Button>
               <Button type='accent' size='md' onClick={regenerate}>
@@ -415,12 +468,21 @@ const StoryViewPage: React.FC = () => {
               </View>
             </View>
             <ScrollView scrollY className={styles.posterScroll}>
-              <Canvas
-                type='2d'
-                id={POSTER_CANVAS_ID}
-                className={styles.posterCanvas}
-                style={{ width: `${posterDisplay.w}px`, height: `${posterDisplay.h}px` }}
-              />
+              {isWeapp ? (
+                <Canvas
+                  type='2d'
+                  id={POSTER_CANVAS_ID}
+                  className={styles.posterCanvas}
+                  style={{ width: `${posterDisplay.w}px`, height: `${posterDisplay.h}px` }}
+                />
+              ) : h5PosterUrl ? (
+                <Image
+                  src={h5PosterUrl}
+                  mode='aspectFit'
+                  className={styles.posterCanvas}
+                  style={{ width: `${posterDisplay.w}px`, height: `${posterDisplay.h}px` }}
+                />
+              ) : null}
             </ScrollView>
             <View className={styles.posterActions}>
               <Button
@@ -430,7 +492,7 @@ const StoryViewPage: React.FC = () => {
                 loading={posterStage === 'save'}
                 onClick={onSaveStoryPoster}
               >
-                保存到相册
+                {isWeapp ? '保存到相册' : '导出长图 PNG'}
               </Button>
             </View>
           </View>

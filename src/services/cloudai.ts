@@ -25,6 +25,39 @@ import type {
   TravelStyle
 } from '@/types';
 
+/** 校园上下文（端侧 AI prompt 与 H5 mock 共用） */
+export interface CampusPromptProfile {
+  hasStudentId?: boolean;
+  dormCurfew?: string;
+  companion?: string;
+  campusCity?: string;
+}
+
+/** 构造校园场景约束文本（学生证半价/青旅、宿舍门禁、室友/社团同行） */
+function buildCampusPromptNote(budget: string, campusProfile?: CampusPromptProfile): string {
+  const notes: string[] = [];
+  if (
+    campusProfile?.hasStudentId === true ||
+    budget === '极限特种兵' ||
+    budget === '学生穷游'
+  ) {
+    notes.push(
+      '学生友好要求：景点优先标注学生证半价或免票政策，住宿优先青旅床位或高校周边平价民宿，餐食侧重高性价比本地小吃。'
+    );
+  }
+  if (campusProfile?.dormCurfew && campusProfile.dormCurfew !== 'none') {
+    notes.push(
+      `宿舍门禁要求：晚间行程与返程需控制在 ${campusProfile.dormCurfew} 门禁前结束，避免深夜远途折返。`
+    );
+  }
+  if (campusProfile?.companion === 'roommates') {
+    notes.push('同行构成：室友/宿舍结伴（适合 AA 平摊与聚餐夜聊）。');
+  } else if (campusProfile?.companion === 'club') {
+    notes.push('同行构成：社团/班级团建（适合破冰互动、团队合影与交通集中）。');
+  }
+  return notes.join('\n');
+}
+
 const isWeapp = process.env.TARO_ENV === 'weapp';
 /** 体验模型（免 key，控制台开通 AI 服务后可用；可用 env 无法注入端侧，常量按需调整） */
 const AI_MODEL = 'deepseek-v4.1-flash';
@@ -397,6 +430,7 @@ async function generateGroundedSkeleton(
     preferences: string[];
     budget: string;
     memberTags?: string[];
+    campusProfile?: CampusPromptProfile;
   },
   weatherBrief: string,
   style: TravelStyle,
@@ -407,6 +441,7 @@ async function generateGroundedSkeleton(
   // B2-6：稳定内容前置（区县表+候选池+规则紧跟 system），动态内容（偏好/天气）挪后缀——
   // DeepSeek 系厂商侧自动硬盘缓存按字节前缀命中，同城市跨会话生成可吃到区县表+候选池大块缓存
   const briefLines = skeletonCandidateBrief(pool, CANDIDATE_POOL_RULES.skeletonPerBucket);
+  const campusNote = buildCampusPromptNote(payload.budget, payload.campusProfile);
   const base = `【区县表】\n${geoDistrictsBlock(geo)}
 【候选点位】每行：poiId | 名称 | 分类 | 区县（只能从这些点位中选择，不得编造）\n${briefLines}
 【规则】
@@ -418,7 +453,7 @@ async function generateGroundedSkeleton(
     payload.memberTags && payload.memberTags.length
       ? `同行搭子兴趣标签：${payload.memberTags.join('、')}（点位需覆盖多数人兴趣）。`
       : ''
-  }
+  }${campusNote ? `\n${campusNote}` : ''}
 出行方式：${styleText(style)}
 【天气】未来 3 天天气：${weatherBrief || '暂无数据（请安排室内外均衡点位）'}
 只输出合法 JSON：
@@ -456,7 +491,13 @@ async function generateGroundedSkeleton(
  * 点位名称/坐标由程序从候选池回填，LLM 只做顺序、停留时长、贴士与费用。
  */
 async function generateGroundedDayPlan(
-  payload: { destination: string; preferences: string[]; budget: string; memberTags?: string[] },
+  payload: {
+    destination: string;
+    preferences: string[];
+    budget: string;
+    memberTags?: string[];
+    campusProfile?: CampusPromptProfile;
+  },
   theme: DaySkeletonGrounded,
   areaName: string,
   dayCandidates: SearchCandidate[],
@@ -871,15 +912,22 @@ async function mapLimit<T, R>(
 }
 
 function guideUserPrefix(
-  payload: { destination: string; preferences: string[]; budget: string; memberTags?: string[] },
+  payload: {
+    destination: string;
+    preferences: string[];
+    budget: string;
+    memberTags?: string[];
+    campusProfile?: CampusPromptProfile;
+  },
   weatherBrief: string
 ): string {
-  const { destination, preferences, budget, memberTags } = payload;
+  const { destination, preferences, budget, memberTags, campusProfile } = payload;
+  const campusNote = buildCampusPromptNote(budget, campusProfile);
   return `目的地「${destination}」，偏好：${preferences.join('、') || '不限'}，预算档位「${budget}」。${
     memberTags && memberTags.length
       ? `同行搭子兴趣标签：${memberTags.join('、')}（点位需覆盖多数人兴趣）。`
       : ''
-  }
+  }${campusNote ? `\n${campusNote}` : ''}
 未来 3 天天气：${weatherBrief || '暂无数据（请安排室内外均衡点位）'}`;
 }
 
@@ -891,6 +939,7 @@ async function generateSkeleton(
     preferences: string[];
     budget: string;
     memberTags?: string[];
+    campusProfile?: CampusPromptProfile;
   },
   weatherBrief: string,
   style: TravelStyle,
@@ -941,6 +990,7 @@ async function generateDayPlan(
     preferences: string[];
     budget: string;
     memberTags?: string[];
+    campusProfile?: CampusPromptProfile;
   },
   skeleton: DaySkeleton,
   weatherBrief: string,
@@ -981,6 +1031,7 @@ async function legacyFullGuide(
     budget: string;
     memberTags?: string[];
     travelStyle?: TravelStyle;
+    campusProfile?: CampusPromptProfile;
   },
   weatherBrief: string
 ): Promise<GuideData> {
@@ -1019,6 +1070,7 @@ type AiGuidePayload = {
   tripId?: string;
   /** B1-2/W1：页面已取到的 3 天简报透传（「日期:天气 min~max°」拼接；缺省自动拉取） */
   weatherBrief?: string;
+  campusProfile?: CampusPromptProfile;
   onStage?: (s: string) => void;
 };
 
@@ -1027,7 +1079,7 @@ async function aiGuideCore(payload: AiGuidePayload): Promise<GuideData> {
   const { destination, days } = payload;
   if (!isWeapp) {
     // H5：mock 直出（含演示坐标）
-    return buildGuide(destination, days);
+    return buildGuide(destination, days, 0, payload.campusProfile);
   }
   const style: TravelStyle = payload.travelStyle === 'self_drive' ? 'self_drive' : 'car_free';
   const onStage = payload.onStage;

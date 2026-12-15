@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text } from '@tarojs/components';
+import { View, Text, Button as TaroButton } from '@tarojs/components';
 import Taro, { useRouter, useShareAppMessage } from '@tarojs/taro';
+import dayjs from 'dayjs';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
 import IntentVote from '@/components/IntentVote';
@@ -210,6 +211,44 @@ const VoteDetailPage: React.FC = () => {
     });
   };
 
+  /** H5 端复制纯文本群投票邀请（严禁 emoji） */
+  const copyVoteInvite = () => {
+    if (!vote) return;
+    const deadlineLabel = dayjs(vote.deadline).isValid()
+      ? dayjs(vote.deadline).format('YYYY-MM-DD HH:mm')
+      : vote.deadline;
+    const previewLines = vote.options
+      .slice(0, 4)
+      .map((o, idx) => {
+        const rangeSuffix =
+          vote.kind === 'date' && o.dateStart && o.dateEnd
+            ? `（${o.dateStart} ~ ${o.dateEnd}）`
+            : '';
+        return `${idx + 1}. ${o.label}${rangeSuffix}`;
+      })
+      .join('\n');
+    const moreText = vote.options.length > 4 ? `\n等共 ${vote.options.length} 个候选` : '';
+    const pageUrl =
+      typeof window !== 'undefined'
+        ? window.location.href
+        : `/pages/vote/detail?voteId=${voteId}&tripId=${tripId}`;
+    const inviteText = [
+      `【出行搭子 · 投票邀请】${vote.title}`,
+      `截止时间：${deadlineLabel}`,
+      '候选项：',
+      `${previewLines}${moreText}`,
+      `投票链接：${pageUrl}`
+    ].join('\n');
+    Taro.setClipboardData({ data: inviteText })
+      .then(() => {
+        Taro.showToast({ title: '已复制邀请，可发到宿舍/社团群', icon: 'none' });
+      })
+      .catch((e) => {
+        console.error('[vote/detail] setClipboardData failed', e);
+        Taro.showToast({ title: '复制失败，请手动复制链接', icon: 'none' });
+      });
+  };
+
   if (!vote) {
     return (
       <View className={styles.page}>
@@ -393,7 +432,18 @@ const VoteDetailPage: React.FC = () => {
         </View>
       )}
 
-      <Text className={styles.shareHint}>右上角「···」转发，让搭子也来投一票</Text>
+      <View className={styles.shareArea}>
+        {process.env.TARO_ENV === 'weapp' ? (
+          <TaroButton className={styles.shareBtn} openType='share'>
+            <Icon name='users' size={26} color='#2E4B3F' />
+            <Text className={styles.shareBtnText}>转发给搭子投票</Text>
+          </TaroButton>
+        ) : (
+          <Button type='secondary' size='md' block icon='link' onClick={copyVoteInvite}>
+            复制群投票邀请
+          </Button>
+        )}
+      </View>
     </View>
   );
 };

@@ -22,6 +22,7 @@ import { suggest as poiSuggest, searchPlaces as poiSearchPlaces, reverseGeocode 
 import { nearestNeighborOrderByMatrix } from '@/utils/geoCheck';
 import {
   saveCanvasToAlbum,
+  downloadDataUrlPng,
   queryCanvas2dNode
 } from '@/utils/canvasExport';
 import {
@@ -1404,20 +1405,32 @@ const TripMapPage: React.FC = () => {
   const posterNodeRef = useRef<any>(null);
 
   const openFootprintPoster = useCallback(() => {
-    if (!isWeapp) {
-      Taro.showToast({ title: '请在微信小程序端生成足迹长图', icon: 'none' });
-      return;
-    }
+    setPosterImage('');
     setPosterStage('draw');
     setPosterOpen(true);
   }, []);
 
   /** 打开浮层后绘制（节点查询 + dpr 缩放，模式对齐 BlindboxCard） */
   useEffect(() => {
-    if (!posterOpen || !isWeapp) return;
+    if (!posterOpen) return;
     let cancelled = false;
     (async () => {
       try {
+        if (!isWeapp) {
+          const canvas = document.createElement('canvas');
+          canvas.width = posterSize.W * 2;
+          canvas.height = posterSize.H * 2;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('canvas context 不可用');
+          ctx.scale(2, 2);
+          if (trip) drawFootprintPoster(ctx, posterSize.W, posterSize.H, trip, posterDays);
+          const dataUrl = canvas.toDataURL('image/png');
+          if (!cancelled) {
+            setPosterImage(dataUrl);
+            setPosterStage('idle');
+          }
+          return;
+        }
         const canvas = await queryCanvas2dNode(`#${POSTER_CANVAS_ID}`);
         if (!canvas) throw new Error('canvas 节点不存在');
         posterNodeRef.current = canvas;
@@ -1448,6 +1461,19 @@ const TripMapPage: React.FC = () => {
   }, [posterOpen, posterSize, posterDays, trip]);
 
   const onSaveFootprintPoster = useCallback(async () => {
+    if (!isWeapp) {
+      if (!posterImage) {
+        Taro.showToast({ title: '长图生成中', icon: 'none' });
+        return;
+      }
+      downloadDataUrlPng(
+        posterImage,
+        `${trip?.destination?.city || trip?.title || '旅行'}-足迹长图.png`
+      );
+      Taro.showToast({ title: '已导出足迹长图 PNG', icon: 'success' });
+      setPosterOpen(false);
+      return;
+    }
     if (!posterNodeRef.current) return;
     setPosterStage('save');
     try {
@@ -1463,7 +1489,7 @@ const TripMapPage: React.FC = () => {
     } finally {
       setPosterStage('idle');
     }
-  }, []);
+  }, [posterImage, trip]);
 
   /**
    * S7 校准搜索：进入校准态预填点位名并自动触发输入提示（防抖 300ms）；
@@ -1819,6 +1845,7 @@ const TripMapPage: React.FC = () => {
             points={allPoints}
             items={items}
             checkinPoints={checkinPoints}
+            memberMarkers={memberMarkers}
             activeId={selectedKey}
             onPick={focusPoint}
             city={trip.destination.city}
@@ -2325,20 +2352,31 @@ const TripMapPage: React.FC = () => {
             </View>
             <ScrollView scrollY className={styles.posterScroll}>
               {posterImage ? (
-                <Image src={posterImage} mode='widthFix' className={styles.posterImage} />
+                <Image
+                  src={posterImage}
+                  mode={isWeapp ? 'widthFix' : 'aspectFit'}
+                  className={styles.posterImage}
+                  style={
+                    isWeapp
+                      ? undefined
+                      : { width: '260px', height: `${Math.max(320, Math.round((260 * posterSize.H) / posterSize.W))}px` }
+                  }
+                />
               ) : (
                 <View className={styles.posterLoading}>
                   <Text className={styles.posterLoadingText}>长图生成中…</Text>
                 </View>
               )}
             </ScrollView>
-            {/* 离屏 canvas：仅用于绘制与导出，不参与布局（活 canvas 会压住 actions，AGENTS 1.9） */}
-            <Canvas
-              type='2d'
-              id={POSTER_CANVAS_ID}
-              className={styles.posterCanvasHidden}
-              style={{ width: `${posterSize.W}px`, height: `${posterSize.H}px` }}
-            />
+            {/* 离屏 canvas：仅用于 weapp 绘制与导出，不参与布局（活 canvas 会压住 actions，AGENTS 1.9） */}
+            {isWeapp && (
+              <Canvas
+                type='2d'
+                id={POSTER_CANVAS_ID}
+                className={styles.posterCanvasHidden}
+                style={{ width: `${posterSize.W}px`, height: `${posterSize.H}px` }}
+              />
+            )}
             <View className={styles.posterActions}>
               <Button
                 type='primary'
@@ -2347,7 +2385,7 @@ const TripMapPage: React.FC = () => {
                 loading={posterStage === 'save'}
                 onClick={onSaveFootprintPoster}
               >
-                保存到相册
+                {isWeapp ? '保存到相册' : '导出长图 PNG'}
               </Button>
             </View>
           </View>
@@ -2384,15 +2422,16 @@ const TripMapPage: React.FC = () => {
   );
 };
 
-/** H5 无 map 组件：羊皮纸示意图 + 点位联动 */
+/** H5 无 map 组件：羊皮纸示意图 + SVG data-URI 同日连线 + 点位联动 */
 const H5MapSchematic: React.FC<{
   points: { lat: number; lng: number }[];
   items: ItineraryItem[];
   checkinPoints: Checkin[];
+  memberMarkers?: { key: string; lat: number; lng: number; title: string }[];
   activeId: string;
   onPick: (lat: number, lng: number, id: string) => void;
   city: string;
-}> = ({ points, items, checkinPoints, activeId, onPick, city }) => {
+}> = ({ points, items, checkinPoints, memberMarkers = [], activeId, onPick, city }) => {
   if (points.length === 0) {
     return (
       <View className={styles.schematic}>
@@ -2408,33 +2447,52 @@ const H5MapSchematic: React.FC<{
   projected.forEach((p) => byKey.set(`${p.lat},${p.lng}`, { x: p.x, y: p.y }));
   const posOf = (lat: number, lng: number) => byKey.get(`${lat},${lng}`) || { x: 0.5, y: 0.5 };
 
+  // 按天/按自然日分组，仅在同一天相邻点之间画线（不跨天连线，AGENTS 1.6）
+  const dayPaths: string[] = [];
+  if (checkinPoints.length > 0) {
+    const byDate = new Map<string, { x: number; y: number }[]>();
+    checkinPoints
+      .slice()
+      .sort((a, b) => a.checkedAt.localeCompare(b.checkedAt))
+      .forEach((c) => {
+        const dKey = dayjs(c.checkedAt).format('YYYY-MM-DD');
+        if (!byDate.has(dKey)) byDate.set(dKey, []);
+        byDate.get(dKey)!.push(posOf(c.lat, c.lng));
+      });
+    byDate.forEach((pts) => {
+      if (pts.length >= 2) {
+        dayPaths.push(pts.map((p) => `${(p.x * 1000).toFixed(1)},${(p.y * 1000).toFixed(1)}`).join(' '));
+      }
+    });
+  } else {
+    const byDay = new Map<number, { x: number; y: number }[]>();
+    items.forEach((it) => {
+      const d = it.dayIndex || 1;
+      if (!byDay.has(d)) byDay.set(d, []);
+      byDay.get(d)!.push(posOf(it.lat!, it.lng!));
+    });
+    byDay.forEach((pts) => {
+      if (pts.length >= 2) {
+        dayPaths.push(pts.map((p) => `${(p.x * 1000).toFixed(1)},${(p.y * 1000).toFixed(1)}`).join(' '));
+      }
+    });
+  }
+
+  const lineSvg =
+    dayPaths.length > 0
+      ? `data:image/svg+xml;utf8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">${dayPaths
+            .map(
+              (pts) =>
+                `<polyline points="${pts}" fill="none" stroke="#2E4B3F" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+            )
+            .join('')}</svg>`
+        )}`
+      : '';
+
   return (
     <View className={styles.schematic}>
-      {/* 连线（按顺序） */}
-      {(() => {
-        const ordered =
-          checkinPoints.length > 0
-            ? checkinPoints.map((c) => posOf(c.lat, c.lng))
-            : items.map((i) => posOf(i.lat!, i.lng!));
-        return ordered.slice(1).map((p, i) => {
-          const a = ordered[i];
-          const dx = (p.x - a.x) * 100;
-          const dy = (p.y - a.y) * 100;
-          const len = Math.hypot(dx, dy);
-          return (
-            <View
-              key={i}
-              className={styles.schematicLine}
-              style={{
-                left: `${a.x * 100}%`,
-                top: `${a.y * 100}%`,
-                width: `${len}%`,
-                transform: `rotate(${(Math.atan2(dy, dx) * 180) / Math.PI}deg)`
-              }}
-            />
-          );
-        });
-      })()}
+      {lineSvg && <Image className={styles.schematicSvg} src={lineSvg} mode='scaleToFill' />}
       {items.map((it) => {
         const p = posOf(it.lat!, it.lng!);
         return (
@@ -2465,6 +2523,20 @@ const H5MapSchematic: React.FC<{
             onClick={() => onPick(c.lat, c.lng, c._id)}
           >
             <Icon name='camera' size={24} color='#FFFFFF' />
+          </View>
+        );
+      })}
+      {memberMarkers.map((m) => {
+        const p = posOf(m.lat, m.lng);
+        return (
+          <View
+            key={m.key}
+            className={styles.schematicMember}
+            style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+            onClick={() => onPick(m.lat, m.lng, m.key)}
+          >
+            <Icon name='users' size={22} color='#FFFFFF' />
+            <Text className={styles.schematicMemberText}>{m.title}</Text>
           </View>
         );
       })}

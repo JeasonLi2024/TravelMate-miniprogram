@@ -197,6 +197,54 @@
 }
 
 // scroll-view 原生组件不支持 padding，内边距由内层容器承担
+.campusBar {
+  white-space: nowrap;
+  margin-bottom: $spacing-xs;
+}
+
+.campusBarInner {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: 0 $page-padding;
+}
+
+.campusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 68rpx;
+  padding: 0 $spacing-md;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.04);
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.campusChipIcon {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  @include flex-center;
+}
+
+.campusChipLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.campusChipMeta {
+  font-size: $font-size-xs;
+  color: $color-accent;
+}
+
 .filterBar {
   white-space: nowrap;
 }

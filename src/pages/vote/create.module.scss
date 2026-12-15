@@ -73,6 +73,60 @@
   margin-bottom: $spacing-sm;
 }
 
+// ---- 一键填入校园档期 / 校园投票模板快捷胶囊 ----
+.quickBar {
+  margin-bottom: $spacing-md;
+}
+
+.quickTitle {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-xs;
+}
+
+.quickPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+}
+
+.quickPill {
+  min-height: 64rpx;
+  padding: 0 $spacing-md;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+  box-sizing: border-box;
+  transition:
+    transform $transition-fast,
+    background-color $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.quickPillActive {
+  background: $color-accent-bg;
+  border-color: $color-accent;
+}
+
+.quickPillText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.quickPillTextActive {
+  font-size: $font-size-sm;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
 .labelAction {
   display: flex;
   align-items: center;

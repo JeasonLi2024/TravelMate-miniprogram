@@ -20,7 +20,11 @@ export const INTEREST_TAGS: { label: string; icon: IconName }[] = [
   { label: '徒步登山', icon: 'hiking' },
   { label: '摄影出片', icon: 'camera' },
   { label: '博物馆控', icon: 'image' },
-  { label: '夜市烟火气', icon: 'night' }
+  { label: '夜市烟火气', icon: 'night' },
+  { label: '高铁2h圈', icon: 'train' },
+  { label: '探店咖啡', icon: 'food' },
+  { label: '看展演出', icon: 'music' },
+  { label: '学生证友好', icon: 'id' }
 ];
 
 /** 季节选项 */
@@ -31,12 +35,12 @@ export const SEASON_OPTIONS: { label: string; icon: IconName }[] = [
   { label: '冬', icon: 'snow' }
 ];
 
-/** 预算档位 */
+/** 预算档位（学生党友好梯度，保留常见历史口径） */
 export const BUDGET_LEVELS: { label: string; desc: string }[] = [
-  { label: '经济穷游', desc: '人均 1500 以内' },
-  { label: '舒适出行', desc: '人均 1500 - 4000' },
-  { label: '轻奢度假', desc: '人均 4000 - 8000' },
-  { label: '不设上限', desc: '体验优先' }
+  { label: '极限特种兵', desc: '人均 300 以内' },
+  { label: '学生穷游', desc: '人均 300 - 800' },
+  { label: '经济穷游', desc: '人均 800 - 1500' },
+  { label: '舒适出行', desc: '人均 1500 - 4000' }
 ];
 
 /** 盲盒排除项预设 */
@@ -46,7 +50,10 @@ export const BLINDBOX_EXCLUDES: string[] = [
   '海岛跨海',
   '境外出行',
   '人多拥挤',
-  '需要签证'
+  '需要签证',
+  '早起赶路',
+  '门票太贵',
+  '需要自驾'
 ];
 
 /** 攻略偏好预设 */
@@ -58,7 +65,24 @@ export const GUIDE_PREFERENCES: string[] = [
   '节奏轻松',
   '出片至上',
   '小众避世',
-  '烟火市集'
+  '烟火市集',
+  '学生证省钱',
+  '平价美食',
+  '不早起友好'
+];
+
+/** 高校热门出发城市快捷胶囊 */
+export const CAMPUS_HOT_CITIES: string[] = [
+  '北京',
+  '上海',
+  '南京',
+  '成都',
+  '武汉',
+  '西安',
+  '广州',
+  '杭州',
+  '长沙',
+  '重庆'
 ];
 
 // ---------- 校园出行模板（campus-trip-templates） ----------
@@ -137,8 +161,22 @@ export const CAMPUS_TRIP_TEMPLATES: CampusTripTemplate[] = [
 export const HOLIDAY_PRESETS: { label: string; startDate: string; endDate: string }[] = [
   { label: '元旦', startDate: '2027-01-01', endDate: '2027-01-03' },
   { label: '寒假', startDate: '2027-01-23', endDate: '2027-01-31' },
-  { label: '五一', startDate: '2027-05-01', endDate: '2027-05-05' }
+  { label: '清明', startDate: '2027-04-04', endDate: '2027-04-06' },
+  { label: '五一', startDate: '2027-05-01', endDate: '2027-05-05' },
+  { label: '端午', startDate: '2027-06-09', endDate: '2027-06-11' },
+  { label: '暑假', startDate: '2027-07-10', endDate: '2027-07-14' },
+  { label: '中秋', startDate: '2027-09-15', endDate: '2027-09-17' },
+  { label: '国庆', startDate: '2027-10-01', endDate: '2027-10-07' }
 ];
+
+/** 按来源字段查找校园模板（全链路统一读取，避免各页重复判断） */
+export function findCampusTemplate(
+  sourceType?: string,
+  sourceRefId?: string
+): CampusTripTemplate | null {
+  if (sourceType !== 'template' || !sourceRefId) return null;
+  return CAMPUS_TRIP_TEMPLATES.find((t) => t.key === sourceRefId) || null;
+}
 
 /** 出行状态元信息 */
 export const TRIP_STATUS_META: Record<
@@ -287,7 +325,14 @@ const COVER_MAP: Record<string, number[]> = {
   兴安盟: [1044, 1036],
   景德镇: [1082, 3],
   成都: [1082, 1036],
-  都江堰: [1015, 1018]
+  都江堰: [1015, 1018],
+  南京: [1082, 1015],
+  苏州: [1018, 787],
+  青岛: [1018, 1039],
+  长沙: [1080, 1082],
+  西安: [1036, 787],
+  喀什: [1044, 1036],
+  伊犁: [1015, 1039]
 };
 
 /** 行程封面图（按城市 + 种子取图） */

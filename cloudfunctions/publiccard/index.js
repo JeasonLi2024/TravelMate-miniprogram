@@ -115,6 +115,8 @@ async function buildPublicCard(tripId) {
     endDate: trip.endDate,
     destination: { city: trip.destination && trip.destination.city, name: trip.destination && trip.destination.name },
     status: trip.status,
+    sourceType: trip.sourceType || null,
+    sourceRefId: trip.sourceRefId || null,
     dayProgress: { day, total },
     checkinCount,
     photoCount,

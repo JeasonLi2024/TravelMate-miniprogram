@@ -122,3 +122,69 @@ export async function saveCanvasToAlbum(opts: SaveCanvasOptions): Promise<string
     throw new CanvasSaveError('SAVE_FAILED', '保存失败，请重试');
   }
 }
+
+/** H5 端：触发浏览器下载 dataURL PNG，受限时降级新窗口打开，失败静默打日志 */
+export function downloadDataUrlPng(dataUrl: string, filename: string): void {
+  if (typeof document === 'undefined' || !dataUrl) return;
+  const safeName = filename.endsWith('.png') ? filename : `${filename}.png`;
+  try {
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = safeName;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } catch (e: any) {
+    console.error('[canvasExport] H5 下载触发失败，尝试新窗口打开:', e?.message || e);
+    try {
+      if (typeof window !== 'undefined') window.open(dataUrl, '_blank');
+    } catch (openErr: any) {
+      console.error('[canvasExport] H5 打开图片失败:', openErr?.message || openErr);
+    }
+  }
+}
+
+/** H5 端：将离屏 HTMLCanvasElement 导出为 PNG dataURL 并触发下载 */
+export function exportHtmlCanvasPng(canvas: HTMLCanvasElement, filename: string): string {
+  const dataUrl = canvas.toDataURL('image/png');
+  downloadDataUrlPng(dataUrl, filename);
+  return dataUrl;
+}
+
+/** H5 端：匿名跨域加载图片（带超时 reject，避免卡死或污染画布） */
+export function loadBrowserImage(src: string, timeoutMs = 4000): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    if (!src) {
+      reject(new Error('图片地址为空'));
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    let settled = false;
+    const cleanup = () => {
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+    };
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('图片加载超时'));
+    }, timeoutMs);
+    img.onload = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(img);
+    };
+    img.onerror = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('图片加载失败'));
+    };
+    img.src = src;
+  });
+}

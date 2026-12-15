@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { View, Text, Image } from '@tarojs/components';
+import { View, Text, Image, Button as TaroButton } from '@tarojs/components';
 import Taro, { useRouter, useShareAppMessage, useDidShow } from '@tarojs/taro';
 import Button from '@/components/Button';
 import StatusBadge from '@/components/StatusBadge';
@@ -23,7 +23,8 @@ import { useUserStore } from '@/stores/user';
 import { useTripStore } from '@/stores/trip';
 import {
   tripCover,
-  TRIP_STATUS_META
+  TRIP_STATUS_META,
+  findCampusTemplate
 } from '@/utils/constants';
 import { formatDate, formatDateRange, diffDays, countdownText, minutesToText, timeSlotText, poiTypeMeta } from '@/utils/format';
 import { fmtAmount } from '@/utils/billSettle';
@@ -259,6 +260,16 @@ const TripDetailPage: React.FC = () => {
   /** 按阶段拉取扩展数据（失败静默） */
   const loadStageData = (t: Trip) => {
     const stage = stageOf(t.status);
+    // 三阶段均开放 AA 账本：统一拉取账单摘要（失败静默）
+    billApi
+      .list(t._id)
+      .then((list) =>
+        setBillTotal({
+          total: list.reduce((s, b) => s + b.amount, 0),
+          count: list.length
+        })
+      )
+      .catch(() => undefined);
     if (stage === 'before') {
       checklistApi
         .getMy(t._id)
@@ -285,15 +296,6 @@ const TripDetailPage: React.FC = () => {
           setBookings([]);
         });
     } else if (stage === 'during') {
-      billApi
-        .list(t._id)
-        .then((list) =>
-          setBillTotal({
-            total: list.reduce((s, b) => s + b.amount, 0),
-            count: list.length
-          })
-        )
-        .catch(() => undefined);
       checkinApi
         .listCheckins(t._id, 3)
         .then(setRecentCheckins)
@@ -500,6 +502,25 @@ const TripDetailPage: React.FC = () => {
   const goSubPage = (path: string) =>
     Taro.navigateTo({ url: `/subpackages/review/pages/${path}?tripId=${tripId}` });
 
+  const handleCopyInvite = () => {
+    if (!trip) return;
+    const base =
+      typeof window !== 'undefined' && window.location
+        ? `${window.location.origin}${window.location.pathname}`
+        : '';
+    const link = base
+      ? `${base}#/pages/trip/detail?tripId=${trip._id}&join=1`
+      : `/pages/trip/detail?tripId=${trip._id}&join=1`;
+    const inviteText = `邀请你加入出行「${trip.title}」（${trip.destination.city} · ${formatDateRange(trip.startDate, trip.endDate)}），点开链接即可加入：${link}`;
+    Taro.setClipboardData({ data: inviteText })
+      .then(() => {
+        Taro.showToast({ title: '已复制邀请口令与链接', icon: 'success' });
+      })
+      .catch(() => {
+        Taro.showToast({ title: '复制失败，请手动分享链接', icon: 'none' });
+      });
+  };
+
   const openVotes = (trip?.votes || []).filter((v) => v.status === 'open');
   const closedVotes = (trip?.votes || []).filter((v) => v.status === 'closed');
   const itineraries = trip?.itineraries || [];
@@ -688,6 +709,7 @@ const TripDetailPage: React.FC = () => {
   }
 
   const statusMeta = TRIP_STATUS_META[trip.status];
+  const sceneTpl = findCampusTemplate(trip.sourceType, trip.sourceRefId);
   const stage = stageOf(trip.status);
   const tabs = STAGE_TABS[stage];
   const checkTotal = checklist?.items.length || 0;
@@ -714,6 +736,14 @@ const TripDetailPage: React.FC = () => {
             <Text className={styles.heroTitle}>{trip.title}</Text>
             <StatusBadge status={trip.status} />
           </View>
+          {sceneTpl && (
+            <View className={styles.heroSceneRow}>
+              <View className={styles.heroSceneBadge}>
+                <Icon name={sceneTpl.icon} size={22} color='#B98E5F' />
+                <Text className={styles.heroSceneText}>校园场景 · {sceneTpl.label}</Text>
+              </View>
+            </View>
+          )}
           <View className={styles.heroMeta}>
             <Icon name='pin' size={24} color='#8B857A' />
             <Text className={styles.heroMetaText}>
@@ -974,13 +1004,28 @@ const TripDetailPage: React.FC = () => {
               </View>
             )}
 
-            {/* 行程分工（R5 §6.3）：模板任务 + 指派 + 完成 */}
+            {/* AA 账本快捷入口（三阶段开放：行前预算/分摊） */}
+            <View className={styles.entryCard} onClick={() => goSubPage('bills/index')}>
+              <Icon name='wallet' size={44} color='#2E4B3F' className={styles.entryIcon} />
+              <View className={styles.entryBody}>
+                <Text className={styles.entryTitle}>AA 账本（预算/结算）</Text>
+                <Text className={styles.entryDesc}>
+                  {billTotal && billTotal.count > 0
+                    ? `共同支出 ${fmtAmount(billTotal.total)} · ${billTotal.count} 笔，含结清建议`
+                    : '提前记一笔门票或车宿预算，分摊一目了然'}
+                </Text>
+              </View>
+              <Icon name='chevron-right' size={28} color='#B0A89A' className={styles.entryArrow} />
+            </View>
+
+            {/* 行程分工（R5 §6.3）：自适应模板任务 + 指派 + 完成 */}
             {isMember && (
               <TaskSection
                 tripId={tripId}
                 members={trip.members || []}
                 meOpenid={meOpenid}
                 refreshKey={taskRefreshKey}
+                sceneKey={sceneTpl?.key}
               />
             )}
 
@@ -1180,6 +1225,18 @@ const TripDetailPage: React.FC = () => {
                 </View>
               </View>
             </View>
+            <View className={styles.entryCard} onClick={() => goSubPage('bills/index')}>
+              <Icon name='wallet' size={44} color='#2E4B3F' className={styles.entryIcon} />
+              <View className={styles.entryBody}>
+                <Text className={styles.entryTitle}>AA 账本（预算/结算）</Text>
+                <Text className={styles.entryDesc}>
+                  {billTotal && billTotal.count > 0
+                    ? `共同支出 ${fmtAmount(billTotal.total)} · ${billTotal.count} 笔，查看群结算单`
+                    : '核对共同支出 · 一键生成群结算清单'}
+                </Text>
+              </View>
+              <Icon name='chevron-right' size={28} color='#B0A89A' className={styles.entryArrow} />
+            </View>
           </View>
         )}
 
@@ -1284,21 +1341,22 @@ const TripDetailPage: React.FC = () => {
             <Text className={styles.memberHint}>点按查看靠谱档案，长按头像可举报搭子</Text>
 
             <View className={styles.sectionAction}>
-              <Button
-                type='secondary'
-                size='md'
-                block
-                onClick={() =>
-                  Taro.showModal({
-                    title: '邀请搭子',
-                    content: '点击右上角「···」转发到微信群，搭子点开即可自动加入',
-                    showCancel: false,
-                    confirmColor: '#2E4B3F'
-                  })
-                }
-              >
-                邀请搭子加入
-              </Button>
+              {process.env.TARO_ENV === 'weapp' ? (
+                <TaroButton className={styles.shareInviteBtn} openType='share'>
+                  <Icon name='users' size={26} color='#2E4B3F' />
+                  <Text className={styles.shareInviteText}>邀请搭子加入</Text>
+                </TaroButton>
+              ) : (
+                <Button
+                  type='secondary'
+                  size='md'
+                  block
+                  icon='users'
+                  onClick={handleCopyInvite}
+                >
+                  邀请搭子加入
+                </Button>
+              )}
             </View>
 
             {isCreator && (

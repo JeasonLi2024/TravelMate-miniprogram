@@ -21,7 +21,10 @@ export const SCENE_OPTIONS: {
   { value: '海岛', icon: 'island', desc: '阳光 · 泳装 · 防晒' },
   { value: '徒步', icon: 'hiking', desc: '登山 · 露营 · 装备' },
   { value: '亲子', icon: 'ferris-wheel', desc: '带娃 · 安全 · 常备' },
-  { value: '冬雪', icon: 'ski', desc: '滑雪 · 御寒 · 保暖' }
+  { value: '冬雪', icon: 'ski', desc: '滑雪 · 御寒 · 保暖' },
+  { value: '毕业旅行', icon: 'id', desc: '学士服 · 拍立得 · 纪念' },
+  { value: '社团团建', icon: 'users', desc: '队旗 · 桌游 · 破冰' },
+  { value: '周末轻装', icon: 'backpack', desc: '双肩包 · 青旅 · 轻装' }
 ];
 
 /** 分类元信息 */
@@ -43,6 +46,8 @@ interface TplItem {
 const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
   城市: [
     { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
     { name: '现金 / 银行卡', category: '证件' },
     { name: '交通卡 / 出行码', category: '证件' },
     { name: '雨伞', category: '其他' },
@@ -51,6 +56,8 @@ const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
   ],
   海岛: [
     { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
     { name: '现金 / 银行卡', category: '证件' },
     { name: '泳衣', category: '衣物' },
     { name: '防晒霜 SPF50+', category: '洗护' },
@@ -61,6 +68,8 @@ const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
   ],
   徒步: [
     { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
     { name: '现金 / 银行卡', category: '证件' },
     { name: '登山鞋', category: '衣物' },
     { name: '冲锋衣 / 速干衣', category: '衣物' },
@@ -72,6 +81,8 @@ const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
   ],
   亲子: [
     { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
     { name: '现金 / 银行卡', category: '证件' },
     { name: '儿童水杯', category: '其他' },
     { name: '宝宝零食 / 辅食', category: '其他' },
@@ -82,6 +93,8 @@ const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
   ],
   冬雪: [
     { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
     { name: '现金 / 银行卡', category: '证件' },
     { name: '羽绒服', category: '衣物' },
     { name: '雪地靴 / 防滑鞋', category: '衣物' },
@@ -89,6 +102,35 @@ const SCENE_TEMPLATES: Record<ChecklistScene, TplItem[]> = {
     { name: '暖宝宝', category: '其他' },
     { name: '润唇膏 / 保湿霜', category: '洗护' },
     { name: '冻疮膏', category: '药品' }
+  ],
+  毕业旅行: [
+    { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
+    { name: '现金 / 银行卡', category: '证件' },
+    { name: '学士服 / 领结帽穗', category: '衣物' },
+    { name: '拍立得与相纸', category: '数码' },
+    { name: '三脚架 / 蓝牙遥控器', category: '数码' },
+    { name: '纪念明信片与签字笔', category: '其他' }
+  ],
+  社团团建: [
+    { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
+    { name: '现金 / 银行卡', category: '证件' },
+    { name: '队旗 / 活动横幅', category: '其他' },
+    { name: '破冰桌游 / 扑克牌', category: '其他' },
+    { name: '便携蓝牙音箱 / 扩音器', category: '数码' },
+    { name: '急救包 / 创可贴', category: '药品' }
+  ],
+  周末轻装: [
+    { name: '身份证', category: '证件' },
+    { name: '学生证（景区/高铁半价）', category: '证件' },
+    { name: '校园卡 / 宿舍钥匙', category: '证件' },
+    { name: '轻便双肩包', category: '其他' },
+    { name: '折叠晴雨伞', category: '其他' },
+    { name: '青旅便携洗漱 / 拖鞋', category: '洗护' },
+    { name: '遮光眼罩 / 隔音耳塞', category: '其他' }
   ]
 };
 
@@ -136,8 +178,14 @@ function dayExtras(days: number): TplItem[] {
   return extras;
 }
 
-/** 按用户兴趣标签猜测默认场景 */
-export function guessScene(interestTags: string[] = []): ChecklistScene {
+/** 按校园模板或用户兴趣标签猜测默认场景 */
+export function guessScene(
+  interestTags: string[] = [],
+  templateKey?: string
+): ChecklistScene {
+  if (templateKey === 'graduation') return '毕业旅行';
+  if (templateKey === 'club') return '社团团建';
+  if (templateKey === 'weekend') return '周末轻装';
   if (interestTags.includes('亲子同游')) return '亲子';
   if (interestTags.includes('海岛度假')) return '海岛';
   if (interestTags.includes('滑雪冰雪')) return '冬雪';

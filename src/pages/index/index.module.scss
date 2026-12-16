@@ -46,10 +46,13 @@
 }
 
 .statChip {
+  height: 64rpx;
+  box-sizing: border-box;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
   border-radius: $radius-round;
-  padding: 8rpx 20rpx;
+  box-shadow: $shadow-card;
+  padding: 0 20rpx;
   display: flex;
   align-items: center;
   gap: 8rpx;
@@ -68,6 +71,12 @@
   background: $color-bg-card;
   border: 1rpx solid $color-border;
   border-radius: $radius-round;
+  box-shadow: $shadow-card;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .bellDot {
@@ -196,6 +205,60 @@
   margin-top: 10rpx;
 }
 
+// ---------- 首次身份引导轻横幅 ----------
+.onboardingBanner {
+  margin: 0 $page-padding $spacing-md;
+  padding: $spacing-md $spacing-lg;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  border: 1rpx solid $color-border;
+  box-shadow: $shadow-card;
+}
+
+.onboardingTop {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+}
+
+.onboardingIcon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+  @include flex-center;
+  flex-shrink: 0;
+}
+
+.onboardingBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.onboardingTitle {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  line-height: 1.4;
+}
+
+.onboardingDesc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.onboardingActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
 // scroll-view 原生组件不支持 padding，内边距由内层容器承担
 .campusBar {
   white-space: nowrap;
@@ -206,7 +269,7 @@
   display: inline-flex;
   align-items: center;
   gap: $spacing-sm;
-  padding: 0 $page-padding;
+  padding: 4rpx $page-padding 16rpx;
 }
 
 .campusChip {
@@ -218,7 +281,7 @@
   background: $color-bg-card;
   border: 1rpx solid $color-border;
   border-radius: $radius-lg;
-  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.04);
+  box-shadow: $shadow-card;
   transition: transform $transition-fast;
 
   &:active {
@@ -251,7 +314,7 @@
 
 .filterBarInner {
   display: inline-block;
-  padding: $spacing-sm $page-padding 0;
+  padding: $spacing-sm $page-padding 16rpx;
 }
 
 .filterChip {
@@ -263,12 +326,18 @@
   border-radius: $radius-round;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
+  box-shadow: $shadow-card;
   transition: all $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .filterChipActive {
   background: $color-primary;
   border-color: $color-primary;
+  box-shadow: 0 4rpx 14rpx rgba(46, 75, 63, 0.2);
 }
 
 .filterText {

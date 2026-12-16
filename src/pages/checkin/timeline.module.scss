@@ -120,6 +120,7 @@
   position: relative;
   display: inline-flex;
   flex-direction: column;
+  vertical-align: top;
   width: 200rpx;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
@@ -151,9 +152,16 @@
 }
 
 .feedName {
-  font-size: $font-size-xs;
-  color: $color-text-primary;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 8rpx;
+}
+
+.feedNameText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
 }
 
 .feedPoi {

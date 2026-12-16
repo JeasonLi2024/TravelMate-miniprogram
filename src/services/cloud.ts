@@ -13,6 +13,7 @@ import storiesMock from '../data/stories'
 import videopacksMock from '../data/videopacks'
 import billsMock from '../data/bills'
 import weatherMock from '../data/weather'
+import squareMock from '../data/square'
 
 const MOCKS: Record<string, (data: any) => any> = {
   login: loginMock,
@@ -26,7 +27,8 @@ const MOCKS: Record<string, (data: any) => any> = {
   stories: storiesMock,
   videopacks: videopacksMock,
   bills: billsMock,
-  weather: weatherMock
+  weather: weatherMock,
+  square: squareMock
 }
 
 const isWeapp = process.env.TARO_ENV === 'weapp'

@@ -1,6 +1,8 @@
 import React from 'react';
 import { View, Text, Image } from '@tarojs/components';
 import Icon from '@/components/Icon';
+import MemberName from '@/components/MemberName';
+import { SLEEP_STYLE_LABELS } from '@/utils/matchScore';
 import type { MemberRatingSummary, TripMember } from '@/types';
 import { trustMetaOf } from '@/utils/trust';
 import styles from './index.module.scss';
@@ -20,6 +22,10 @@ const TrustDrawer: React.FC<Props> = ({ member, summary, onClose }) => {
   const completed = member.trustProfile?.completedTrips || 0;
   const lastTripAt = fmtDate(member.trustProfile?.lastTripAt);
   const hasSummary = summary && summary.count > 0;
+  const sleepLabel = member.sleepStyle ? SLEEP_STYLE_LABELS[member.sleepStyle] : '';
+  const hasSocialTags = Boolean(
+    member.university || member.homeCity || sleepLabel || member.mbti
+  );
 
   return (
     <View className={styles.mask} onClick={onClose}>
@@ -41,12 +47,42 @@ const TrustDrawer: React.FC<Props> = ({ member, summary, onClose }) => {
               </View>
             )}
             <View className={styles.nameCol}>
-              <Text className={styles.nickname}>{member.nickname}</Text>
+              <MemberName
+                nickname={member.nickname}
+                identity={member.identity}
+                iconSize={30}
+                textClassName={styles.nickname}
+              />
               <Text className={`${styles.starLabel} ${meta.rated ? styles.starLabelOn : ''}`}>
                 {meta.label}
               </Text>
             </View>
           </View>
+
+          {hasSocialTags && (
+            <View className={styles.socialTagRow}>
+              {member.university && (
+                <View className={styles.socialTagPrimary}>
+                  <Text className={styles.socialTagPrimaryText}>{member.university}</Text>
+                </View>
+              )}
+              {member.homeCity && (
+                <View className={styles.socialTag}>
+                  <Text className={styles.socialTagText}>{member.homeCity}</Text>
+                </View>
+              )}
+              {sleepLabel && (
+                <View className={styles.socialTag}>
+                  <Text className={styles.socialTagText}>{sleepLabel}</Text>
+                </View>
+              )}
+              {member.mbti && (
+                <View className={styles.socialTag}>
+                  <Text className={styles.socialTagText}>{member.mbti}</Text>
+                </View>
+              )}
+            </View>
+          )}
 
           {meta.rated && meta.star !== null && (
             <View className={styles.scoreRow}>

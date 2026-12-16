@@ -3,6 +3,7 @@ const { checkTextOrReject } = require('./secCheck');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const db = cloud.database();
+const _ = db.command;
 const usersCol = db.collection('users');
 
 /**
@@ -258,6 +259,164 @@ exports.main = async (event) => {
         await usersCol.where({ _openid: OPENID }).update({ data: { subscribe } });
       }
       return { code: 0, message: 'ok', data: { recorded } };
+    }
+
+    // ---- 保存身份分流与个人社交名片（Stage 4：纯自主选择，无官方认证）----
+    if (action === 'updateSocialProfile') {
+      const IDENTITIES = ['student', 'public'];
+      const SLEEP_STYLES = ['early', 'balanced', 'late'];
+      if (!IDENTITIES.includes(payload.identity)) {
+        return { code: 1, message: '身份参数不合法', data: null };
+      }
+      const onboardingDone = typeof payload.onboardingDone === 'boolean' ? payload.onboardingDone : true;
+
+      if (
+        payload.socialProfile !== undefined &&
+        payload.socialProfile !== null &&
+        (typeof payload.socialProfile !== 'object' || Array.isArray(payload.socialProfile))
+      ) {
+        return { code: 1, message: '参数不合法', data: null };
+      }
+      if (
+        payload.privacy !== undefined &&
+        payload.privacy !== null &&
+        (typeof payload.privacy !== 'object' || Array.isArray(payload.privacy))
+      ) {
+        return { code: 1, message: '参数不合法', data: null };
+      }
+
+      const rawProfile = payload.socialProfile || {};
+      const university =
+        typeof rawProfile.university === 'string' ? rawProfile.university.trim().slice(0, 24) : '';
+      const homeCity =
+        typeof rawProfile.homeCity === 'string' ? rawProfile.homeCity.trim().slice(0, 16) : '';
+      // 禁止注入/落库特定禁用身份词（与前端铁律一致）
+      const gradeOrRole =
+        typeof rawProfile.gradeOrRole === 'string'
+          ? rawProfile.gradeOrRole.trim().replace(/\u5728\u6821\u751f/g, '').trim().slice(0, 16)
+          : '';
+
+      let sleepStyle = '';
+      if (rawProfile.sleepStyle !== undefined && rawProfile.sleepStyle !== null && rawProfile.sleepStyle !== '') {
+        if (typeof rawProfile.sleepStyle !== 'string') {
+          return { code: 1, message: '参数不合法', data: null };
+        }
+        const trimmedSleep = rawProfile.sleepStyle.trim();
+        if (trimmedSleep) {
+          if (!SLEEP_STYLES.includes(trimmedSleep)) {
+            return { code: 1, message: '参数不合法', data: null };
+          }
+          sleepStyle = trimmedSleep;
+        }
+      }
+
+      let mbti = '';
+      if (rawProfile.mbti !== undefined && rawProfile.mbti !== null && rawProfile.mbti !== '') {
+        if (typeof rawProfile.mbti !== 'string') {
+          return { code: 1, message: '参数不合法', data: null };
+        }
+        const cleanedMbti = rawProfile.mbti.trim().toUpperCase();
+        if (cleanedMbti) {
+          if (!/^[EI][NS][FT][JP]$/.test(cleanedMbti)) {
+            return { code: 1, message: '参数不合法', data: null };
+          }
+          mbti = cleanedMbti;
+        }
+      }
+
+      const rawPrivacy = payload.privacy || {};
+      const privacy = {
+        hideSchoolFull: Boolean(rawPrivacy.hideSchoolFull),
+        teammatesOnly: Boolean(rawPrivacy.teammatesOnly)
+      };
+
+      const socialProfile = {
+        ...(university ? { university } : {}),
+        ...(homeCity ? { homeCity } : {}),
+        ...(gradeOrRole ? { gradeOrRole } : {}),
+        ...(sleepStyle ? { sleepStyle } : {}),
+        ...(mbti ? { mbti } : {})
+      };
+
+      // 内容安全：非空文本字段合并一次送审（scene 1 资料）
+      const combined = [university, homeCity, gradeOrRole].filter(Boolean).join('\n');
+      if (combined) {
+        const verdict = await checkTextOrReject(OPENID, combined, 1);
+        if (verdict) return { code: 1, message: verdict, data: null };
+      }
+
+      const now = new Date().toISOString();
+      const found = await usersCol.where({ _openid: OPENID }).limit(1).get();
+      if (found.data.length === 0) {
+        await usersCol.add({
+          data: {
+            _openid: OPENID,
+            nickname: `旅行家${OPENID.slice(-4, OPENID.length)}`,
+            avatarUrl: '',
+            interestTags: [],
+            customTags: [],
+            identity: payload.identity,
+            onboardingDone,
+            socialProfile,
+            privacy,
+            createdAt: now
+          }
+        });
+      } else {
+        const updateData = {
+          identity: payload.identity,
+          onboardingDone
+        };
+        if (payload.socialProfile !== undefined || !found.data[0].socialProfile) {
+          updateData.socialProfile = _.set(socialProfile);
+        }
+        if (payload.privacy !== undefined || !found.data[0].privacy) {
+          updateData.privacy = _.set(privacy);
+        }
+        await usersCol.where({ _openid: OPENID }).update({ data: updateData });
+      }
+
+      const after = await usersCol.where({ _openid: OPENID }).limit(1).get();
+      const latestUser = after.data[0] || null;
+
+      // 异步最佳努力同步：刷新用户名下 open 状态 recruits 的 authorSnapshot
+      if (latestUser) {
+        try {
+          const sp = latestUser.socialProfile || {};
+          const priv = latestUser.privacy || {};
+          const resolvedHomeCity = sp.homeCity || '';
+          const schoolDisplay = sp.university
+            ? (priv.hideSchoolFull ? `${resolvedHomeCity || '同城'}高校` : sp.university)
+            : '';
+          const authorSnapshot = {
+            openid: OPENID,
+            nickname: latestUser.nickname || '',
+            avatarUrl: latestUser.avatarUrl || '',
+            identity: latestUser.identity || 'public',
+            schoolDisplay,
+            homeCity: resolvedHomeCity,
+            gradeOrRole: sp.gradeOrRole || '',
+            ...(sp.sleepStyle ? { sleepStyle: sp.sleepStyle } : {}),
+            ...(sp.mbti ? { mbti: sp.mbti } : {}),
+            ...(Array.isArray(latestUser.interestTags) ? { interestTags: latestUser.interestTags } : {}),
+            ...(latestUser.travelProfile && latestUser.travelProfile.budgetLevel
+              ? { budgetLevel: latestUser.travelProfile.budgetLevel }
+              : {}),
+            ...(latestUser.trustProfile ? { trustProfile: latestUser.trustProfile } : {})
+          };
+          await db
+            .collection('recruits')
+            .where({ _openid: OPENID, status: 'open' })
+            .update({ data: { authorSnapshot: _.set(authorSnapshot) } });
+        } catch (syncErr) {
+          console.warn(
+            '[login.updateSocialProfile] 同步 recruits authorSnapshot 失败',
+            (syncErr && syncErr.message) || syncErr
+          );
+        }
+      }
+
+      return { code: 0, message: 'ok', data: latestUser };
     }
 
     return { code: 1, message: `未知 action: ${action}`, data: null };

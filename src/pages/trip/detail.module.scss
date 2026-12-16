@@ -506,11 +506,13 @@
   width: $max-content-width;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-sm $spacing-lg;
 }
 
 .memberTrust {
+  flex-shrink: 0;
   margin-left: auto;
   font-size: $font-size-xs;
   color: $color-text-tertiary;
@@ -543,6 +545,7 @@
 }
 
 .memberAvatar {
+  flex-shrink: 0;
   width: 72rpx;
   height: 72rpx;
   border-radius: $radius-round;
@@ -550,11 +553,11 @@
 
 .memberName {
   flex: 1;
-  font-size: $font-size-md;
-  color: $color-text-primary;
+  min-width: 0;
 }
 
 .memberBadge {
+  flex-shrink: 0;
   font-size: $font-size-xs;
   color: $color-accent;
   background: $color-accent-bg;

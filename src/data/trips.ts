@@ -54,13 +54,21 @@ function withDetail(trip: Trip): Trip {
     votes: votesOfTrip(trip._id),
     members: trip.memberOpenids.map((o) => {
       const u = USERS.find((x) => x._openid === o);
+      const university = u?.privacy?.hideSchoolFull
+        ? `${u.socialProfile?.homeCity || u.travelProfile?.campusCity || '同城'}高校`
+        : u?.socialProfile?.university;
       return {
         openid: o,
         nickname: u?.nickname || o.slice(0, 6),
         avatarUrl: u?.avatarUrl,
         isCreator: o === trip.creatorOpenid,
         interestTags: u?.interestTags || [],
-        trustProfile: u?.trustProfile
+        trustProfile: u?.trustProfile,
+        identity: u?.identity,
+        homeCity: u?.socialProfile?.homeCity,
+        university,
+        sleepStyle: u?.socialProfile?.sleepStyle,
+        mbti: u?.socialProfile?.mbti
       };
     }),
     ratingSummaries: summaries,

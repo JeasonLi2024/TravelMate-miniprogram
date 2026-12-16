@@ -28,7 +28,7 @@
 
 在原有「出行搭子」三阶段闭环基础上，针对大学生结伴出行的真实校园场景（宿舍组局、社团团建、周末特种兵、毕业旅行），自然融入 **「校园生活 DLC」**（详见 [TRAE大赛-校园生活赛道说明](./docs/TRAE大赛-校园生活赛道说明.md)）：
 
-### 4 大核心增强
+### 5 大核心增强
 
 1. **校园主题模板与 2027 校历档期**
    - 预置 `毕业旅行`、`社团团建`、`周末周边游`、`假期拼假` 4 套校园场景模板（`CAMPUS_TRIP_TEMPLATES`）与 2027 年 8 档校园假期预设（`HOLIDAY_PRESETS`），在首页快捷入口、发现页 2×2 卡片、创建页（`pages/trip/create`）直选与叠加、详情页与透明卡全链路透出。
@@ -42,6 +42,10 @@
 4. **校园纪念海报、多端真 PNG 导出与 PC 端 430px 手机预览壳**
    - `src/utils/canvasExport.ts` 统筹小程序 Canvas 2D 相册保存（`saveCanvasToAlbum`）与 H5 端离屏 `HTMLCanvasElement` 真 PNG 预览与下载（`downloadDataUrlPng` / `exportHtmlCanvasPng` / `loadBrowserImage` 跨域安全降级），覆盖纪念海报（`subpackages/review/pages/poster`）、盲盒分享卡（`BlindboxCard`）、故行长图（`subpackages/review/pages/story/view`）与足迹长图（`subpackages/review/pages/map/index`、`marauders`）。
    - `src/index.html` 在 PC 宽屏（`>= 520px`）自动套用居中 `430px` 手机手账预览壳，兼顾评委桌面浏览器直接体验与移动端真机视觉。
+5. **身份自主分流、双圈搭子广场与「现代轻盈 UI Kit」升级（Stage 4）**
+   - **3 步身份引导与 257 所高校离线字典**：分包 `subpackages/social/pages/onboarding/index` 提供「高校学生 / 社会出行」自主选择、内置 257 所 985/211/双一流高校与大学城片区词典（`src/utils/campusDict.ts`）实时联想自动关联城市，以及 `>= 3` 兴趣标签冷启动；同步支持「我的」页重入编辑与「对外隐藏学校全称」隐私开关。
+   - **独立双圈搭子广场 & 5 维契合度**：保留 3 个 `tabBar` 不变，在「发现」页置顶双圈入口大卡，分包 `subpackages/social/pages/square/index` 与 `publish/index` 及 `cloudfunctions/square`（`recruits` 集合）支持「校内圈 / 社会圈」切换、非学生浏览校内圈自动脱敏路线与校名、拼房异性风险警示与安全协议校验、5 维契合度引擎（`src/utils/matchScore.ts`）与联动入队。
+   - **双身份主界面差异化与统一视觉规范**：升级方案二「现代轻盈 UI Kit」（暖象牙 `#F8F6F1` 底色、32rpx 大圆角与双层投影）；首页、发现、旅行偏好（非学生自动折叠学生证与门禁模块）及盲盒按身份自适应；全站通过 `<MemberName>` 在学生用户昵称右侧统一渲染线性学位帽图标（`<Icon name='graduation' />`），杜绝「在校生」文字与虚假认证标签。
 
 ### 评委快速体验指南
 
@@ -93,7 +97,7 @@ flowchart LR
     end
     ADAPT -->|"限速 4 次/秒"| QQ
     ADAPT -->|"限速 2 次/秒"| AM
-    SVC --> CF["云函数 ×18"]
+    SVC --> CF["云函数 ×19"]
     CF --> DB[("云数据库")]
     CF --> FS[("云存储")]
     SVC -->|"wx.cloud.extend.AI"| AI["AI 模型"]
@@ -106,14 +110,14 @@ flowchart LR
 ## 目录结构
 
 ```
-├── cloudfunctions/        # 云函数（18 个，见下表）
+├── cloudfunctions/        # 云函数（19 个，见下表）
 ├── config/                # Taro 构建配置（.env 注入、路径别名、CSS Modules）
 ├── docs/                  # 设计文档（PRD / 架构 / 数据库 / 交互 / 详细设计 / 里程碑）
 ├── src/
 │   ├── assets/            # tabBar 图标等静态资源
-│   ├── components/        # Button / Icon / Empty / TripCard / WeatherBar 等 22 个组件
+│   ├── components/        # Button / Icon / MemberName / SegmentedControl / TripCard 等 25 个组件
 │   ├── pages/             # 主包 18 页
-│   ├── subpackages/       # review 分包（回顾 9 页）+ admin 分包
+│   ├── subpackages/       # review 分包（回顾 9 页）+ social 分包（广场/发布/引导 3 页）+ admin 分包
 │   ├── services/          # cloud（云函数封装）/ api（业务 API）/ cloudai（端侧 AI）
 │   ├── stores/            # Zustand：user / trip / uploadQueue
 │   ├── data/              # H5 mock 数据层（weapp 不使用）
@@ -135,7 +139,8 @@ flowchart LR
 | `weather` | 天气查询 | `publiccard` | 公开卡片 |
 | `stats` | 耗时统计 | `reminder_scan` | 行程提醒扫描 |
 | `init_db` | 数据库初始化 | `cleanup` | 过期数据清理 |
-| `seed_data` | 演示数据填充 | `tmp_verify` | 临时验证 |
+| `seed_data` | 演示数据填充（含双圈招募） | `square` | 双圈搭子广场与脱敏入队 |
+| `tmp_verify` | 临时验证 | | |
 
 ## 快速开始
 
@@ -182,7 +187,7 @@ npm run build:h5
 
 ## 设计规范摘要
 
-- **品牌三色**：墨绿 `#2E4B3F`（主色）/ 赭石金 `#B98E5F`（强调）/ 暖米白 `#FAF6EF`（页面底色）。
+- **品牌三色**：墨绿 `#2E4B3F`（主色）/ 赭石金 `#B98E5F`（强调）/ 暖象牙 `#F8F6F1`（页面主底色，`#F3E9D2` 专供活点地图与纪念海报）。
 - **令牌化**：颜色引自 `src/styles/theme.scss`，间距 / 圆角 / 阴影 / 字号引自 `src/styles/variables.scss`，不写裸值。
 - **图标**：统一 `@/components/Icon` SVG 组件（24 viewBox 线性风格），不使用 emoji。
 - **标题字体**：Times New Roman + 宋体衬线栈（数字等高字形，与汉字混排不错位）。

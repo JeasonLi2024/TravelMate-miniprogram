@@ -4,6 +4,8 @@ import Taro, { useDidShow } from '@tarojs/taro';
 import { useUserStore } from '@/stores/user';
 import { useTripStore } from '@/stores/trip';
 import Icon from '@/components/Icon';
+import MemberName from '@/components/MemberName';
+import { SLEEP_STYLE_LABELS } from '@/utils/matchScore';
 import { TRIP_STATUS_META, avatar } from '@/utils/constants';
 import type { TripStatus } from '@/types';
 import styles from './profile.module.scss';
@@ -23,6 +25,8 @@ const ProfilePage: React.FC = () => {
   const [aboutVisible, setAboutVisible] = useState(false);
   // 昵称草稿：受控 + onChange 同步，官方快捷填入（键盘上方微信昵称）才能被捕获
   const [nicknameDraft, setNicknameDraft] = useState('');
+  const [editingNickname, setEditingNickname] = useState(false);
+  const [privacySaving, setPrivacySaving] = useState(false);
 
   useDidShow(() => {
     ensureLogin()
@@ -53,15 +57,53 @@ const ProfilePage: React.FC = () => {
     }
   };
 
-  // 官方昵称填写：键盘快捷填入微信昵称，失焦保存草稿
+  // 官方昵称填写：键盘快捷填入微信昵称，失焦保存并退出编辑态
   const handleNicknameBlur = () => {
+    setEditingNickname(false);
     const nickname = nicknameDraft.trim().slice(0, 20);
-    if (!user || !nickname || nickname === user.nickname) return;
+    if (!user || !nickname || nickname === user.nickname) {
+      if (user?.nickname && !nickname) setNicknameDraft(user.nickname);
+      return;
+    }
     updateProfile({ nickname }).then(() => {
       Taro.showToast({ title: '昵称已保存', icon: 'success' });
     }).catch(() => {
       Taro.showToast({ title: '昵称保存失败', icon: 'none' });
     });
+  };
+
+  const goOnboarding = () =>
+    Taro.navigateTo({ url: '/subpackages/social/pages/onboarding/index?from=profile' });
+
+  const sleepStyle = user?.socialProfile?.sleepStyle;
+  const sleepLabel = sleepStyle ? SLEEP_STYLE_LABELS[sleepStyle] : '';
+  const schoolDisplay = user?.socialProfile?.university
+    ? user.privacy?.hideSchoolFull
+      ? `${user.socialProfile?.homeCity || user.travelProfile?.campusCity || '同城'}高校`
+      : user.socialProfile.university
+    : '未填写高校';
+
+  const handleToggleHideSchool = async () => {
+    if (!user || user.identity !== 'student' || privacySaving) return;
+    const next = !user.privacy?.hideSchoolFull;
+    setPrivacySaving(true);
+    try {
+      await useUserStore.getState().updateSocialProfile({
+        identity: 'student',
+        onboardingDone: user.onboardingDone ?? true,
+        socialProfile: user.socialProfile,
+        privacy: { ...(user.privacy || {}), hideSchoolFull: next }
+      });
+      Taro.showToast({
+        title: next ? '已隐藏学校全称' : '已展示学校全称',
+        icon: 'success'
+      });
+    } catch (err) {
+      console.error('[profile] updateSocialProfile privacy failed:', err);
+      Taro.showToast({ title: '隐私设置保存失败', icon: 'none' });
+    } finally {
+      setPrivacySaving(false);
+    }
   };
 
   const counts = STATUS_ORDER.map((s) => ({
@@ -133,20 +175,114 @@ const ProfilePage: React.FC = () => {
           </View>
         </Button>
         <View className={styles.userInfo}>
-          <Input
-            className={styles.nicknameInput}
-            type='nickname'
-            value={nicknameDraft}
-            placeholder='填写昵称'
-            placeholderClass={styles.nicknamePlaceholder}
-            maxlength={20}
-            onInput={(e) => setNicknameDraft(e.detail.value)}
-            onBlur={handleNicknameBlur}
-          />
+          {editingNickname ? (
+            <Input
+              className={styles.nicknameInput}
+              type='nickname'
+              focus
+              value={nicknameDraft}
+              placeholder='填写昵称'
+              placeholderClass={styles.nicknamePlaceholder}
+              maxlength={20}
+              onInput={(e) => setNicknameDraft(e.detail.value)}
+              onBlur={handleNicknameBlur}
+            />
+          ) : (
+            <View className={styles.nicknameDisplayRow} onClick={() => setEditingNickname(true)}>
+              <MemberName
+                nickname={nicknameDraft || user?.nickname || '点击设置昵称'}
+                identity={user?.identity}
+                iconSize={34}
+                textClassName={styles.nicknameDisplay}
+              />
+              <Icon name='edit' size={26} color='#8B857A' className={styles.nicknameEditIcon} />
+            </View>
+          )}
           <Text className={styles.uid}>
             兴趣标签 {interestTags.length} 个 · 出行 {trips.length} 次 · 点头像和昵称可修改
           </Text>
         </View>
+      </View>
+
+      {/* 个人社交名片 */}
+      <View className={styles.socialCard}>
+        <View className={styles.socialHead}>
+          <Text className={styles.socialTitle}>社交名片</Text>
+          <View className={styles.socialEditBtn} onClick={goOnboarding}>
+            <Icon name='edit' size={22} color='#2E4B3F' />
+            <Text className={styles.socialEditText}>编辑身份与名片</Text>
+          </View>
+        </View>
+
+        {user?.identity === 'student' ? (
+          <View className={styles.socialTagRow}>
+            <View className={styles.socialTagPrimary}>
+              <Text className={styles.socialTagPrimaryText}>{schoolDisplay}</Text>
+            </View>
+            {user.socialProfile?.gradeOrRole && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{user.socialProfile.gradeOrRole}</Text>
+              </View>
+            )}
+            {sleepLabel && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{sleepLabel}</Text>
+              </View>
+            )}
+            {user.socialProfile?.mbti && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{user.socialProfile.mbti}</Text>
+              </View>
+            )}
+          </View>
+        ) : user?.identity === 'public' ? (
+          <View className={styles.socialTagRow}>
+            <View className={styles.socialTagPrimary}>
+              <Text className={styles.socialTagPrimaryText}>
+                {user.socialProfile?.homeCity || '未设置常住城'}
+              </Text>
+            </View>
+            {user.socialProfile?.gradeOrRole && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{user.socialProfile.gradeOrRole}</Text>
+              </View>
+            )}
+            {sleepLabel && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{sleepLabel}</Text>
+              </View>
+            )}
+            {user.socialProfile?.mbti && (
+              <View className={styles.socialTag}>
+                <Text className={styles.socialTagText}>{user.socialProfile.mbti}</Text>
+              </View>
+            )}
+          </View>
+        ) : (
+          <Text className={styles.socialEmptyHint}>
+            还没设置身份与作息名片，点击右上角 30 秒完善
+          </Text>
+        )}
+
+        {user?.identity === 'student' && (
+          <View className={styles.privacyRow} onClick={handleToggleHideSchool}>
+            <View className={styles.privacyLeft}>
+              <Text className={styles.privacyTitle}>对外隐藏学校全称</Text>
+              <Text className={styles.privacySub}>对外展示：{schoolDisplay}</Text>
+            </View>
+            <View
+              className={`${styles.switchTrack} ${
+                user.privacy?.hideSchoolFull ? styles.switchTrackOn : ''
+              }`}
+            >
+              <View
+                className={`${styles.switchThumb} ${
+                  user.privacy?.hideSchoolFull ? styles.switchThumbOn : ''
+                }`}
+              />
+            </View>
+          </View>
+        )}
       </View>
 
       {/* 出行统计 */}

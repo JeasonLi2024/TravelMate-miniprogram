@@ -24,13 +24,13 @@
   margin-top: 8rpx;
 }
 
-/* 分组卡片：纯白浮于米白底（与「我的」页卡片同语言） */
+/* 分组卡片：纯白浮于暖象牙底（方案二 UI Kit） */
 .card {
   width: $max-content-width;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-lg;
   margin-top: $spacing-md;
 }
@@ -78,10 +78,6 @@
   &:active {
     transform: scale(0.96);
   }
-}
-
-.chipActive {
-  background: $color-primary;
 }
 
 .chipText {
@@ -157,6 +153,10 @@
   &:active {
     transform: scale(0.96);
   }
+}
+
+.chipActive {
+  background: $color-primary;
 }
 
 .curfewGrid {

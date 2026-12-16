@@ -76,12 +76,16 @@
 .gridMember {
   flex: 1;
   min-width: 0;
-  text-align: center;
-  font-size: $font-size-xs;
-  color: $color-text-secondary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.gridMemberText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-normal;
+  color: $color-text-secondary;
 }
 
 .gridOption {

@@ -50,6 +50,7 @@ const DEFAULT_STYLE: TravelStyle = 'car_free';
 
 const TravelProfilePage: React.FC = () => {
   const { user, ensureLogin, setTravelProfile } = useUserStore();
+  const isPublic = user?.identity === 'public';
   const [pace, setPace] = useState<TravelPace>(DEFAULT_PACE);
   const [budgetLevel, setBudgetLevel] = useState(DEFAULT_BUDGET);
   const [travelStyle, setTravelStyle] = useState<TravelStyle>(DEFAULT_STYLE);
@@ -66,18 +67,33 @@ const TravelProfilePage: React.FC = () => {
     ensureLogin()
       .then((u) => {
         const p = u.travelProfile;
-        if (!p) return;
+        if (!p) {
+          setPace(DEFAULT_PACE);
+          setBudgetLevel(
+            u.identity === 'public' ? BUDGET_LEVELS[2].label : BUDGET_LEVELS[1].label
+          );
+          setTravelStyle(DEFAULT_STYLE);
+          setCompanion(undefined);
+          setCampusCity(u.socialProfile?.homeCity || '');
+          setHasStudentId(u.identity !== 'public');
+          setDormCurfew(u.identity === 'public' ? 'none' : DEFAULT_DORM_CURFEW);
+          setDietary([]);
+          setAvoid([]);
+          return;
+        }
         setPace(p.pace);
         setBudgetLevel(p.budgetLevel);
         setTravelStyle(p.travelStyle);
         setCompanion(p.companion);
-        setCampusCity(p.campusCity || '');
-        setHasStudentId(p.hasStudentId !== false);
-        setDormCurfew(p.dormCurfew || DEFAULT_DORM_CURFEW);
+        setCampusCity(p.campusCity || u.socialProfile?.homeCity || '');
+        setHasStudentId(u.identity === 'public' ? false : p.hasStudentId !== false);
+        setDormCurfew(p.dormCurfew || (u.identity === 'public' ? 'none' : DEFAULT_DORM_CURFEW));
         setDietary([...(p.dietary || [])]);
         setAvoid([...(p.avoid || [])]);
       })
-      .catch(() => undefined);
+      .catch((err) => {
+        console.error('[travelProfile] ensureLogin 失败:', err);
+      });
   });
 
   /** 新增饮食偏好：去重、限长、限量（与 interests 自定义标签同规则） */
@@ -115,8 +131,8 @@ const TravelProfilePage: React.FC = () => {
         travelStyle,
         ...(companion ? { companion } : {}),
         ...(cleanCampusCity ? { campusCity: cleanCampusCity } : {}),
-        hasStudentId,
-        dormCurfew,
+        hasStudentId: isPublic ? false : hasStudentId,
+        dormCurfew: isPublic ? 'none' : dormCurfew,
         dietary,
         avoid
       };
@@ -214,7 +230,11 @@ const TravelProfilePage: React.FC = () => {
           <Text className={styles.secSub}>可不选</Text>
         </View>
         <View className={styles.chipGrid}>
-          {COMPANION_OPTIONS.map((o) => (
+          {COMPANION_OPTIONS.filter((o) => {
+            if (!isPublic) return true;
+            if (o.value !== 'roommates' && o.value !== 'club') return true;
+            return companion === o.value;
+          }).map((o) => (
             <View
               key={o.value}
               className={`${styles.chip} ${companion === o.value ? styles.chipActive : ''}`}
@@ -228,19 +248,25 @@ const TravelProfilePage: React.FC = () => {
         </View>
       </View>
 
-      {/* 校园出行设置：高校出发城市、学生证优惠、宿舍门禁 */}
+      {/* 出发城市 / 校园出行设置 */}
       <View className={styles.card}>
         <View className={styles.secHead}>
-          <Text className={styles.secTitle}>校园出行设置</Text>
-          <Text className={styles.secSub}>默认带入盲盒与体检</Text>
+          <Text className={styles.secTitle}>
+            {isPublic ? '常住出发城市' : '校园出行设置'}
+          </Text>
+          <Text className={styles.secSub}>
+            {isPublic ? '默认带入盲盒与攻略' : '默认带入盲盒与体检'}
+          </Text>
         </View>
 
         <View className={styles.subBlock}>
-          <Text className={styles.subLabel}>高校出发城市</Text>
+          <Text className={styles.subLabel}>
+            {isPublic ? '常住城市' : '高校出发城市'}
+          </Text>
           <Input
             className={styles.cityInput}
             value={campusCity}
-            placeholder='如：南京 / 成都'
+            placeholder={isPublic ? '如：上海 / 成都' : '如：南京 / 成都'}
             placeholderClass={styles.addPlaceholder}
             maxlength={CAMPUS_CITY_MAX_LEN}
             confirmType='done'
@@ -264,47 +290,51 @@ const TravelProfilePage: React.FC = () => {
           </View>
         </View>
 
-        <View className={styles.subBlock}>
-          <Text className={styles.subLabel}>持学生证优惠提醒</Text>
-          <View className={styles.chipWrap}>
-            <View
-              className={`${styles.pillChipWide} ${hasStudentId ? styles.chipActive : ''}`}
-              onClick={() => setHasStudentId(true)}
-            >
-              <Text className={hasStudentId ? styles.chipTextActive : styles.chipText}>
-                已持学生证（默认享景区/高铁优惠）
-              </Text>
-            </View>
-            <View
-              className={`${styles.pillChipWide} ${!hasStudentId ? styles.chipActive : ''}`}
-              onClick={() => setHasStudentId(false)}
-            >
-              <Text className={!hasStudentId ? styles.chipTextActive : styles.chipText}>
-                暂不使用
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View className={styles.subBlock}>
-          <Text className={styles.subLabel}>宿舍门禁提醒</Text>
-          <View className={styles.curfewGrid}>
-            {DORM_CURFEW_OPTIONS.map((o) => {
-              const active = dormCurfew === o.value;
-              return (
+        {!isPublic && (
+          <>
+            <View className={styles.subBlock}>
+              <Text className={styles.subLabel}>持学生证优惠提醒</Text>
+              <View className={styles.chipWrap}>
                 <View
-                  key={o.value}
-                  className={`${styles.chip} ${active ? styles.chipActive : ''}`}
-                  onClick={() => setDormCurfew(o.value)}
+                  className={`${styles.pillChipWide} ${hasStudentId ? styles.chipActive : ''}`}
+                  onClick={() => setHasStudentId(true)}
                 >
-                  <Text className={active ? styles.chipTextActive : styles.chipText}>
-                    {o.label}
+                  <Text className={hasStudentId ? styles.chipTextActive : styles.chipText}>
+                    已持学生证（默认享景区/高铁优惠）
                   </Text>
                 </View>
-              );
-            })}
-          </View>
-        </View>
+                <View
+                  className={`${styles.pillChipWide} ${!hasStudentId ? styles.chipActive : ''}`}
+                  onClick={() => setHasStudentId(false)}
+                >
+                  <Text className={!hasStudentId ? styles.chipTextActive : styles.chipText}>
+                    暂不使用
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View className={styles.subBlock}>
+              <Text className={styles.subLabel}>宿舍门禁提醒</Text>
+              <View className={styles.curfewGrid}>
+                {DORM_CURFEW_OPTIONS.map((o) => {
+                  const active = dormCurfew === o.value;
+                  return (
+                    <View
+                      key={o.value}
+                      className={`${styles.chip} ${active ? styles.chipActive : ''}`}
+                      onClick={() => setDormCurfew(o.value)}
+                    >
+                      <Text className={active ? styles.chipTextActive : styles.chipText}>
+                        {o.label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            </View>
+          </>
+        )}
       </View>
 
       {/* 饮食偏好：短文本增删 */}

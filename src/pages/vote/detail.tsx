@@ -4,13 +4,14 @@ import Taro, { useRouter, useShareAppMessage } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
+import MemberName from '@/components/MemberName';
 import IntentVote from '@/components/IntentVote';
 import { voteApi, tripApi } from '@/services/api';
 import { requestSubscribes } from '@/utils/subscribe';
 import { useUserStore } from '@/stores/user';
 import { VOTE_POLL_INTERVAL } from '@/utils/constants';
 import { countdownText } from '@/utils/format';
-import type { Vote, VoteIntent, VoteOption } from '@/types';
+import type { Vote, VoteIntent, VoteOption, UserIdentity } from '@/types';
 import styles from './detail.module.scss';
 
 /** 想去 / 超级想去占票额，参与 voteCount；不想 / 不参与不占 */
@@ -43,9 +44,11 @@ const VoteDetailPage: React.FC = () => {
   const router = useRouter();
   const voteId = router.params.voteId || '';
   const tripId = router.params.tripId || '';
-  const meOpenid = useUserStore((s) => s.user?._openid);
+  const user = useUserStore((s) => s.user);
+  const meOpenid = user?._openid;
 
   const [vote, setVote] = useState<Vote | null>(null);
+  const [tripMemberIdentities, setTripMemberIdentities] = useState<Record<string, UserIdentity>>({});
   const [myIntents, setMyIntents] = useState<Record<string, VoteIntent | 0>>({});
   const [submitting, setSubmitting] = useState(false);
   const [settingDates, setSettingDates] = useState(false);
@@ -73,6 +76,38 @@ const VoteDetailPage: React.FC = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voteId]);
+
+  useEffect(() => {
+    if (!tripId) {
+      setTripMemberIdentities({});
+      return;
+    }
+    let cancelled = false;
+    tripApi
+      .getTrip(tripId)
+      .then((t) => {
+        if (cancelled) return;
+        const next: Record<string, UserIdentity> = {};
+        for (const m of t?.members || []) {
+          if (m.openid && m.identity) next[m.openid] = m.identity;
+        }
+        setTripMemberIdentities(next);
+      })
+      .catch(() => {
+        // 静默忽略：不因成员身份拉取失败阻塞投票页
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tripId]);
+
+  const memberIdentityMap = useMemo(() => {
+    const map: Record<string, UserIdentity> = { ...tripMemberIdentities };
+    if (meOpenid && user?.identity && !map[meOpenid]) {
+      map[meOpenid] = user.identity;
+    }
+    return map;
+  }, [tripMemberIdentities, meOpenid, user?.identity]);
 
   useShareAppMessage(() => ({
     title: `帮「${vote?.title || '投票'}」投一票`,
@@ -269,9 +304,14 @@ const VoteDetailPage: React.FC = () => {
       <View className={`${styles.gridRow} ${styles.gridHead}`}>
         <Text className={styles.gridOptionHead}>候选日期段</Text>
         {members.map((m) => (
-          <Text key={m.openid} className={styles.gridMember}>
-            {m.nickname.slice(0, 4)}
-          </Text>
+          <View key={m.openid} className={styles.gridMember}>
+            <MemberName
+              nickname={m.nickname.slice(0, 4)}
+              identity={memberIdentityMap[m.openid]}
+              iconSize={20}
+              textClassName={styles.gridMemberText}
+            />
+          </View>
         ))}
       </View>
       {vote.options.map((o) => (

@@ -88,6 +88,8 @@ export const ICON_NAMES = [
   'book',
   'gift',
   'toolbox',
+  'graduation',
+  'briefcase',
   'carousel',
   'tag',
   'link',
@@ -661,5 +663,15 @@ export const ICON_PATHS: Record<IconName, string> = {
   more:
     '<circle fill="currentColor" cx="5.2" cy="12" r="1.8" />' +
     '<circle fill="currentColor" cx="12" cy="12" r="1.8" />' +
-    '<circle fill="currentColor" cx="18.8" cy="12" r="1.8" />'
+    '<circle fill="currentColor" cx="18.8" cy="12" r="1.8" />',
+
+  // 学位帽（学生身份全站统一右侧标识；线性 1.8，无文字标签）
+  graduation:
+    svgPath('M22 10L12 5 2 10l10 5 10-5Z') +
+    svgPath('M6 12v5c3 2 9 2 12 0v-5'),
+
+  // 公文包（社会/大众出行身份圈层图标）
+  briefcase:
+    svgRect(3, 7, 18, 13, 2) +
+    svgPath('M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2')
 };

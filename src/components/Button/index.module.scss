@@ -2,12 +2,12 @@
 
 .button {
   @include button-reset;
-  border-radius: $radius-button;
+  border-radius: $radius-round;
   transition: opacity $transition-fast, transform $transition-fast;
 
   &:active {
-    opacity: 0.85;
-    transform: scale(0.98);
+    opacity: 0.9;
+    transform: scale(0.96);
   }
 }
 
@@ -28,6 +28,7 @@
 // ---------- 类型 ----------
 .primary {
   background: $gradient-primary;
+  box-shadow: 0 8rpx 22rpx rgba(46, 75, 63, 0.2);
   .text {
     color: $color-text-white;
   }
@@ -36,6 +37,7 @@
 .secondary {
   background: $color-bg-card;
   border: 1rpx solid $color-border;
+  box-shadow: 0 2rpx 8rpx rgba(31, 53, 44, 0.04);
   .text {
     color: $color-primary;
   }
@@ -43,6 +45,7 @@
 
 .accent {
   background: $gradient-accent;
+  box-shadow: 0 8rpx 22rpx rgba(185, 142, 95, 0.22);
   .text {
     color: $color-text-white;
   }

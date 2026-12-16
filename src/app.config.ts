@@ -35,6 +35,10 @@ export default defineAppConfig({
       ]
     },
     {
+      root: 'subpackages/social',
+      pages: ['pages/square/index', 'pages/publish/index', 'pages/onboarding/index']
+    },
+    {
       root: 'subpackages/admin',
       pages: ['pages/index/index']
     }
@@ -70,7 +74,7 @@ export default defineAppConfig({
   lazyCodeLoading: 'requiredComponents',
   window: {
     backgroundTextStyle: 'light',
-    navigationBarBackgroundColor: '#FAF6EF',
+    navigationBarBackgroundColor: '#F8F6F1',
     navigationBarTitleText: '出行搭子',
     navigationBarTextStyle: 'black'
   },

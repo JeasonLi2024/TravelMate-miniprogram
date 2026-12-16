@@ -6,9 +6,13 @@
   padding: 0 $spacing-md;
   height: 56rpx;
   border-radius: $radius-round;
-  background: $color-accent-bg;
-  border: 1rpx solid transparent;
+  background: rgba(46, 75, 63, 0.05);
+  border: 1rpx solid $color-border;
   transition: all $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .sm {
@@ -33,6 +37,8 @@
 
 .selected {
   background: $color-primary;
+  border-color: $color-primary;
+  box-shadow: 0 4rpx 14rpx rgba(46, 75, 63, 0.2);
   .label {
     color: $color-text-white;
   }

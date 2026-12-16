@@ -5,7 +5,8 @@ import Taro from '@tarojs/taro';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { userApi } from '@/services/api';
-import type { TravelProfile, User } from '@/types';
+import { socialApi } from '@/services/square';
+import type { TravelProfile, UpdateSocialProfilePayload, User } from '@/types';
 
 interface UserState {
   /** 当前用户（weapp 为云函数登录态，H5 为 mock 用户） */
@@ -21,6 +22,8 @@ interface UserState {
   updateProfile: (patch: { nickname?: string; avatarUrl?: string }) => Promise<void>;
   /** 合并旅行偏好档案进登录态（随 user 持久化；云端写入由页面直调 callFunction） */
   setTravelProfile: (profile: TravelProfile) => void;
+  /** 更新身份分流、引导完成态与社交背景名片：云端成功后回写本地登录态 */
+  updateSocialProfile: (payload: UpdateSocialProfilePayload) => Promise<User>;
   /** 确保已登录（静默登录，返回用户） */
   ensureLogin: () => Promise<User>;
 }
@@ -62,6 +65,16 @@ export const useUserStore = create<UserState>()(
         if (!user) return;
         // travelProfile 挂在 user 上，随 partialize 的 user 一并持久化
         set({ user: { ...user, travelProfile: profile } });
+      },
+
+      updateSocialProfile: async (payload) => {
+        const user = await socialApi.updateSocialProfile(payload);
+        set({
+          user,
+          interestTags: user.interestTags || get().interestTags,
+          customTags: user.customTags || get().customTags
+        });
+        return user;
       },
 
       ensureLogin: async () => {

@@ -2,7 +2,7 @@
 // Mock：login 云函数（login / saveTags / updateProfile）
 // ============================================
 import { ME, USERS } from './_db';
-import type { User } from '@/types';
+import type { User, UserIdentity } from '@/types';
 
 interface Payload {
   action: string;
@@ -57,6 +57,31 @@ export default function loginHandler(data: Payload) {
           : [...prev, target].slice(-100)
         : prev.filter((o) => o !== target);
     ME.blockedOpenids = blockedOpenids;
+    return delay({ ...ME });
+  }
+
+  if (action === 'updateSocialProfile') {
+    const identity = payload.identity as UserIdentity;
+    if (identity !== 'student' && identity !== 'public') {
+      throw new Error('请选择有效的身份类型');
+    }
+    ME.identity = identity;
+    ME.onboardingDone =
+      typeof payload.onboardingDone === 'boolean'
+        ? payload.onboardingDone
+        : ME.onboardingDone ?? true;
+    if (payload.socialProfile && typeof payload.socialProfile === 'object') {
+      ME.socialProfile = {
+        ...(ME.socialProfile || {}),
+        ...payload.socialProfile
+      };
+    }
+    if (payload.privacy && typeof payload.privacy === 'object') {
+      ME.privacy = {
+        ...(ME.privacy || {}),
+        ...payload.privacy
+      };
+    }
     return delay({ ...ME });
   }
 

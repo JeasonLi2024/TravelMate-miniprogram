@@ -13,8 +13,8 @@
   width: $max-content-width;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
-  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-lg;
   margin-top: $spacing-lg;
 }
@@ -22,7 +22,10 @@
 .avatarButton {
   @include button-reset;
   position: relative;
-  flex-shrink: 0;
+  width: 108rpx;
+  height: 108rpx;
+  flex: 0 0 108rpx;
+  background: transparent;
   line-height: 1;
   border-radius: $radius-round;
   overflow: visible;
@@ -54,13 +57,37 @@
   min-width: 0;
 }
 
+.nicknameDisplayRow {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  min-height: 64rpx;
+  min-width: 0;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.nicknameDisplay {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.nicknameEditIcon {
+  flex-shrink: 0;
+}
+
 .nicknameInput {
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
   font-size: $font-size-xl;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;
-  min-height: 56rpx;
-  line-height: 56rpx;
+  min-height: 64rpx;
+  line-height: 64rpx;
   padding: 0;
   background: transparent;
 }
@@ -76,12 +103,167 @@
   margin-top: 8rpx;
 }
 
+.socialCard {
+  width: $max-content-width;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: 32rpx;
+  box-shadow: $shadow-card;
+  padding: $spacing-lg;
+  margin-top: $spacing-md;
+}
+
+.socialHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.socialTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.socialEditBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  min-height: 64rpx;
+  padding: 0 22rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+  flex-shrink: 0;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.socialEditText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+}
+
+.socialTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: $spacing-md;
+}
+
+.socialTagPrimary {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+  border: 1rpx solid rgba(185, 142, 95, 0.28);
+}
+
+.socialTagPrimaryText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: #8c6334;
+}
+
+.socialTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.06);
+}
+
+.socialTagText {
+  font-size: $font-size-xs;
+  color: $color-text-primary;
+}
+
+.socialEmptyHint {
+  display: block;
+  margin-top: $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.privacyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-md;
+  min-height: 64rpx;
+  margin-top: $spacing-md;
+  padding-top: $spacing-md;
+  border-top: 1rpx solid $color-divider;
+  transition: opacity $transition-fast;
+
+  &:active {
+    opacity: 0.85;
+  }
+}
+
+.privacyLeft {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.privacyTitle {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.privacySub {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+}
+
+.switchTrack {
+  position: relative;
+  flex-shrink: 0;
+  width: 92rpx;
+  height: 50rpx;
+  padding: 4rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.16);
+  transition: background-color $transition-fast;
+  box-sizing: border-box;
+}
+
+.switchTrackOn {
+  background: $color-primary;
+}
+
+.switchThumb {
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  box-shadow: 0 2rpx 6rpx rgba(31, 53, 44, 0.18);
+  transition: transform $transition-fast;
+}
+
+.switchThumbOn {
+  transform: translateX(42rpx);
+}
+
 .statCard {
   display: flex;
   width: $max-content-width;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-lg 0;
   margin-top: $spacing-md;
 }
@@ -115,13 +297,15 @@
   width: $max-content-width;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-lg;
   margin-top: $spacing-md;
-  transition: opacity $transition-fast;
+  transition: transform $transition-fast, opacity $transition-fast;
 
   &:active {
-    opacity: 0.8;
+    opacity: 0.85;
+    transform: scale(0.98);
   }
 }
 

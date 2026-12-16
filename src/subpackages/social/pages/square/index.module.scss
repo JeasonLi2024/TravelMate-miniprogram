@@ -1,0 +1,861 @@
+@use '@/styles/variables.scss' as *;
+
+$font-serif-num: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+$font-sans-body: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Hiragino Sans GB',
+  'Microsoft YaHei', sans-serif;
+
+.page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #faf6ef 0%, #f8f6f1 100%);
+  padding: $spacing-md $page-padding calc(180rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  font-family: $font-sans-body;
+}
+
+.serifNum {
+  font-family: $font-serif-num;
+  font-weight: $font-weight-bold;
+}
+
+.topSection {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.headerTextRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.pageTitle {
+  font-family: $font-serif-num;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.25;
+}
+
+.pageSubtitle {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.maskedNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 28rpx;
+  background: #fdf6e9;
+  border: 1rpx solid rgba(185, 142, 95, 0.3);
+  box-sizing: border-box;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.maskedIcon {
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.maskedText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: #8c6334;
+  line-height: 1.6;
+}
+
+.categoryRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.catPill {
+  min-height: 64rpx;
+  padding: 0 26rpx;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.1);
+  box-shadow: 0 2rpx 8rpx rgba(31, 53, 44, 0.04);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform $transition-fast, background-color $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.catPillActive {
+  background: $color-primary;
+  border-color: $color-primary;
+  box-shadow: 0 6rpx 18rpx rgba(46, 75, 63, 0.18);
+}
+
+.catText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  white-space: nowrap;
+}
+
+.catTextActive {
+  color: $color-text-white;
+  font-weight: $font-weight-semibold;
+}
+
+.listSection {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.skeletonCard {
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.08);
+  border-radius: 36rpx;
+  padding: 28rpx;
+  box-shadow: 0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+@keyframes shimmer {
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.skeletonHead {
+  width: 55%;
+  height: 40rpx;
+  border-radius: 16rpx;
+  background: #f0eadd;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonLineLg {
+  width: 90%;
+  height: 36rpx;
+  border-radius: 14rpx;
+  background: #f0eadd;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonLineMd {
+  width: 70%;
+  height: 28rpx;
+  border-radius: 12rpx;
+  background: #f0eadd;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.emptyCard {
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.08);
+  border-radius: 36rpx;
+  padding: $spacing-lg $spacing-md;
+  box-shadow: 0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04);
+}
+
+.card {
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.08);
+  border-radius: 36rpx;
+  padding: 28rpx;
+  box-shadow: 0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+  box-sizing: border-box;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.985);
+  }
+}
+
+.authorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.authorLeft {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid rgba(46, 75, 63, 0.1);
+  flex-shrink: 0;
+}
+
+.avatarFallback {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+  @include flex-center;
+}
+
+.avatarGreen {
+  background: $color-primary;
+}
+
+.avatarGold {
+  background: $color-accent;
+}
+
+.avatarChar {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-white;
+}
+
+.authorMetaCol {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.authorNickname {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.authorSub {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.4;
+  @include text-ellipsis;
+}
+
+.matchPill {
+  flex-shrink: 0;
+  padding: 8rpx 18rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+}
+
+.matchText {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  font-weight: $font-weight-semibold;
+  white-space: nowrap;
+}
+
+.cardTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  line-height: 1.45;
+}
+
+.metaPillRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.catBadge {
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+}
+
+.catBadgeText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.infoPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+  background: #f6f3ec;
+}
+
+.infoPillText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.spotPill {
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+  background: $color-accent-bg;
+}
+
+.spotPillText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: #8c6334;
+}
+
+.fullPill {
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+  background: #f0ede6;
+}
+
+.fullPillText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.routeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 20rpx;
+  background: #faf8f4;
+}
+
+.routeText {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: 1.55;
+}
+
+.habitRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.roomRuleTag {
+  padding: 4rpx 14rpx;
+  border-radius: $radius-round;
+  background: rgba(185, 142, 95, 0.14);
+}
+
+.roomRuleText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: #8c6334;
+}
+
+.habitTag {
+  padding: 4rpx 14rpx;
+  border-radius: $radius-round;
+  background: #f5f2eb;
+}
+
+.habitTagText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid rgba(46, 75, 63, 0.06);
+}
+
+.cardFooterLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.sleepTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.sleepText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.tripBoundTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 4rpx 12rpx;
+  border-radius: $radius-round;
+  background: rgba(74, 123, 92, 0.1);
+}
+
+.tripBoundText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+}
+
+.cardFooterActions {
+  flex-shrink: 0;
+}
+
+.dualActionRow {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+/* 悬浮发布胶囊 FAB */
+.fabBtn {
+  position: fixed;
+  right: 32rpx;
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+  z-index: 90;
+  height: 88rpx;
+  padding: 0 34rpx;
+  border-radius: $radius-round;
+  background: $gradient-accent;
+  box-shadow: 0 12rpx 30rpx rgba(185, 142, 95, 0.34), 0 4rpx 10rpx rgba(31, 53, 44, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  transition: transform $transition-fast, opacity $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+    opacity: 0.92;
+  }
+}
+
+.fabText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-white;
+  white-space: nowrap;
+}
+
+/* 队友名片 & 5 维契合度半屏抽屉 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes riseIn {
+  from {
+    transform: translateY(48rpx);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheetMask {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(31, 53, 44, 0.45);
+  display: flex;
+  align-items: flex-end;
+  animation: fadeIn $transition-fast forwards;
+}
+
+.sheetPanel {
+  width: 100%;
+  max-height: 86vh;
+  background: #f8f6f1;
+  border-radius: 44rpx 44rpx 0 0;
+  padding: 20rpx $page-padding calc(28rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -12rpx 40rpx rgba(31, 53, 44, 0.14);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  animation: riseIn $transition-base forwards;
+}
+
+.sheetHandle {
+  width: 72rpx;
+  height: 8rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.16);
+  margin: 0 auto 20rpx;
+  flex-shrink: 0;
+}
+
+.sheetHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+  flex-shrink: 0;
+}
+
+.sheetAuthor {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.sheetAvatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: $radius-round;
+  border: 2rpx solid rgba(46, 75, 63, 0.12);
+  flex-shrink: 0;
+}
+
+.sheetAvatarFallback {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+  @include flex-center;
+}
+
+.sheetAuthorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.sheetAuthorName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.sheetAuthorMeta {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.sheetHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex-shrink: 0;
+}
+
+.drawerMatchPill {
+  padding: 8rpx 18rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.1);
+}
+
+.drawerMatchText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.closeBtn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: $radius-round;
+  @include flex-center;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+.sheetScroll {
+  max-height: 54vh;
+  width: 100%;
+}
+
+.sheetScrollInner {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding-bottom: 12rpx;
+}
+
+.drawerCard {
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.08);
+  border-radius: 32rpx;
+  padding: 24rpx;
+  box-shadow: 0 6rpx 24rpx rgba(31, 53, 44, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.drawerSectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.drawerSectionTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.drawerSectionSub {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.dimList {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.dimRow {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.dimLabel {
+  width: 124rpx;
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.dimTrack {
+  flex: 1;
+  height: 14rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+  overflow: hidden;
+}
+
+.dimFill {
+  height: 100%;
+  border-radius: $radius-round;
+  background: linear-gradient(90deg, #2e4b3f 0%, #4a7b5c 100%);
+  transition: width $transition-base;
+}
+
+.dimScore {
+  width: 56rpx;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: $font-serif-num;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.insightWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding-top: 6rpx;
+}
+
+.highlightChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  border-radius: $radius-round;
+  background: rgba(74, 123, 92, 0.12);
+}
+
+.highlightText {
+  font-size: $font-size-xs;
+  color: #2e4b3f;
+  font-weight: $font-weight-medium;
+}
+
+.cautionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  border-radius: $radius-round;
+  background: rgba(201, 145, 67, 0.14);
+}
+
+.cautionText {
+  font-size: $font-size-xs;
+  color: #8c6334;
+  line-height: 1.45;
+}
+
+.drawerRecruitTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  line-height: 1.5;
+}
+
+.detailGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.detailItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.detailLabel {
+  width: 64rpx;
+  flex-shrink: 0;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.detailVal {
+  flex: 1;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: 1.6;
+}
+
+.drawerTagRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.ruleBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 14rpx;
+  border-radius: $radius-round;
+  background: rgba(185, 142, 95, 0.15);
+}
+
+.ruleBadgeText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: #8c6334;
+}
+
+.softTag {
+  padding: 6rpx 14rpx;
+  border-radius: $radius-round;
+  background: #f5f2eb;
+}
+
+.softTagText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.interestBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  padding-top: 10rpx;
+  border-top: 1rpx solid rgba(46, 75, 63, 0.06);
+}
+
+.interestLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.interestWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+
+.interestPill {
+  padding: 6rpx 14rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.06);
+}
+
+.interestText {
+  font-size: $font-size-xs;
+  color: $color-primary;
+}
+
+.sheetFooter {
+  padding-top: 20rpx;
+  flex-shrink: 0;
+}
+
+.footerDual {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.footerFlexMain {
+  flex: 1.2;
+}
+
+.footerFlexSide {
+  flex: 1;
+}
+
+.identityGateFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.identityGateHint {
+  font-size: $font-size-xs;
+  color: #8c6334;
+  text-align: center;
+}

@@ -19,25 +19,25 @@ $spacing-md: 24rpx;
 $spacing-lg: 32rpx;
 $spacing-xl: 48rpx;
 
-// 圆角（语义化）
-$radius-xs: 4rpx; // 小元素：标签、徽章
-$radius-sm: 8rpx; // 卡片内小元素
-$radius-md: 12rpx; // 常规卡片
-$radius-lg: 16rpx; // 大卡片
-$radius-xl: 20rpx; // 特大卡片
-$radius-button: 48rpx; // 按钮专用（全圆角，符合主流小程序）
-$radius-round: 999rpx; // 完全圆形
+// 圆角（方案二 · 现代轻盈 UI Kit）
+$radius-xs: 8rpx; // 小元素：标签、徽章
+$radius-sm: 12rpx; // 卡片内小元素
+$radius-md: 20rpx; // 内嵌小卡
+$radius-lg: 32rpx; // 大卡片
+$radius-xl: 44rpx; // 特大卡片
+$radius-button: 999rpx; // 全圆角胶囊按钮
+$radius-round: 999rpx; // 完全圆形 / 胶囊
 
 // 按钮高度（新增）
 $button-height-sm: 64rpx; // 小按钮（次要操作）
 $button-height-md: 80rpx; // 常规按钮（主流标准）
 $button-height-lg: 96rpx; // 大按钮（主要操作、底部固定）
 
-// 阴影（语义化）
-$shadow-card: 0 2rpx 12rpx rgba(0, 0, 0, 0.08); // 卡片阴影
-$shadow-card-hover: 0 4rpx 20rpx rgba(0, 0, 0, 0.12); // 卡片悬浮
-$shadow-float: 0 4rpx 16rpx rgba(0, 0, 0, 0.1); // 浮层阴影（如筛选栏、底部操作栏）
-$shadow-popup: 0 8rpx 32rpx rgba(0, 0, 0, 0.15); // 弹窗阴影
+// 阴影（柔和双层轻盈投影）
+$shadow-card: 0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04); // 卡片阴影
+$shadow-card-hover: 0 14rpx 44rpx rgba(31, 53, 44, 0.1), 0 4rpx 10rpx rgba(31, 53, 44, 0.05); // 卡片悬浮
+$shadow-float: 0 12rpx 36rpx rgba(31, 53, 44, 0.12), 0 2rpx 8rpx rgba(31, 53, 44, 0.05); // 浮层阴影（如筛选栏、底部操作栏）
+$shadow-popup: 0 -8rpx 40rpx rgba(31, 53, 44, 0.14); // 弹窗阴影
 
 // 字体大小
 $font-size-xs: 22rpx;

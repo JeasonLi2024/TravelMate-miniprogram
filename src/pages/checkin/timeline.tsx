@@ -4,6 +4,7 @@ import Taro, { useRouter, useDidShow } from '@tarojs/taro';
 import { tripApi, checkinApi } from '@/services/api';
 import { callFunction } from '@/services/cloud';
 import Icon from '@/components/Icon';
+import MemberName from '@/components/MemberName';
 import UploadQueueBanner from '@/components/UploadQueueBanner';
 import ReportDrawer from '@/components/ReportDrawer';
 import BookingCard, { type BookingRow } from '@/components/BookingCard';
@@ -15,7 +16,7 @@ import { VOTE_POLL_INTERVAL } from '@/utils/constants';
 import { saveTripCache, readTripCache, cacheAgeMinutes } from '@/utils/offlineCache';
 import { formatDate, minutesToText, timeSlotText, poiTypeMeta } from '@/utils/format';
 import type { ReportTarget } from '@/types/report';
-import type { Trip, Checkin } from '@/types';
+import type { Trip, Checkin, UserIdentity } from '@/types';
 import styles from './timeline.module.scss';
 
 const SLOT_ORDER: ('morning' | 'afternoon' | 'evening')[] = ['morning', 'afternoon', 'evening'];
@@ -34,7 +35,8 @@ const bookingDayIndex = (startAt: string, startDate: string): number => {
 const TimelinePage: React.FC = () => {
   const router = useRouter();
   const tripId = router.params.tripId || '';
-  const meOpenid = useUserStore((s) => s.user?._openid);
+  const user = useUserStore((s) => s.user);
+  const meOpenid = user?._openid;
 
   const [trip, setTrip] = useState<Trip | null>(null);
   const [checkins, setCheckins] = useState<Checkin[]>([]);
@@ -171,6 +173,17 @@ const TimelinePage: React.FC = () => {
     return map;
   }, [bookings, trip?.startDate]);
 
+  const memberIdentityMap = useMemo(() => {
+    const map = new Map<string, UserIdentity>();
+    for (const m of trip?.members || []) {
+      if (m.openid && m.identity) map.set(m.openid, m.identity);
+    }
+    if (meOpenid && user?.identity && !map.has(meOpenid)) {
+      map.set(meOpenid, user.identity);
+    }
+    return map;
+  }, [trip?.members, meOpenid, user?.identity]);
+
   const myCheckin = (itineraryId: string) =>
     checkins.find(
       (c) => c.itineraryId === itineraryId && c._openid === meOpenid
@@ -288,7 +301,13 @@ const TimelinePage: React.FC = () => {
           {latestCheckins.map((c) => (
             <View key={c._id} className={styles.feedCard}>
               <Image className={styles.feedAvatar} src={c.avatarUrl || ''} />
-              <Text className={styles.feedName}>{c.nickname}</Text>
+              <MemberName
+                nickname={c.nickname || '搭子'}
+                identity={memberIdentityMap.get(c._openid)}
+                iconSize={22}
+                className={styles.feedName}
+                textClassName={styles.feedNameText}
+              />
               <Text className={styles.feedPoi} numberOfLines={1}>
                 {c.poiName}
               </Text>

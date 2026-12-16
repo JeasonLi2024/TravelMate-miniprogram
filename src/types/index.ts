@@ -31,6 +31,14 @@ export interface User {
   subscribe?: Partial<Record<'tripRemind' | 'voteClosed', { count: number; updatedAt: string }>>;
   /** 旅行偏好档案（可能缺省，R5 §5.5） */
   travelProfile?: TravelProfile;
+  /** 用户自主选择的身份分类（Stage 4 自主分流，无官方核验） */
+  identity?: UserIdentity;
+  /** 是否已完成首次 3 步身份引导（含「暂不设置」跳过标记） */
+  onboardingDone?: boolean;
+  /** 个人社交参考名片（高校/常住城/作息/MBTI） */
+  socialProfile?: SocialProfile;
+  /** 隐私控制开关 */
+  privacy?: PrivacySettings;
   /** 黑名单 openid 列表（可能缺省；上限 100，R5 §5.6） */
   blockedOpenids?: string[];
 }
@@ -90,6 +98,16 @@ export interface TripMember {
   interestTags?: string[];
   /** 靠谱档案（可能缺省） */
   trustProfile?: TrustProfile;
+  /** 成员身份（用于昵称右侧统一展示教育图标） */
+  identity?: UserIdentity;
+  /** 高校名称或脱敏展示（尊重 hideSchoolFull 隐私设置） */
+  university?: string;
+  /** 常住城/高校所在城市 */
+  homeCity?: string;
+  /** 作息偏好 */
+  sleepStyle?: SleepStyle;
+  /** MBTI（可选） */
+  mbti?: string;
 }
 
 // ============ 搭子信任与安全层 ============
@@ -806,4 +824,112 @@ export interface ItemComment {
   createdAt: string;
   nickname?: string;
   avatarUrl?: string;
+}
+
+// ============================================
+// Stage 4：身份分流 × 双圈搭子广场契约（campus-social-square）
+// ============================================
+
+/** 用户身份：大学生 / 社会大众（纯自主选择，不接入学信或虚假认证） */
+export type UserIdentity = 'student' | 'public';
+
+/** 作息习惯 */
+export type SleepStyle = 'early' | 'balanced' | 'late';
+
+/** 搭子广场圈层：校内圈 / 社会圈 */
+export type RecruitScope = 'campus' | 'public';
+
+/** 招募分类：拼车 / 拼房 / 旅游招伴 */
+export type RecruitCategory = 'carpool' | 'room' | 'trip';
+
+/** 拼房性别契约：仅限同性 / 同校同性 / 不限或异性 */
+export type RoomGenderRule = 'same_gender' | 'campus_same_gender' | 'any';
+
+/** 招募状态 */
+export type RecruitStatus = 'open' | 'full' | 'closed';
+
+/** 个人社交背景名片（users.socialProfile） */
+export interface SocialProfile {
+  /** 高校名称（student 选填） */
+  university?: string;
+  /** 常住城或高校所在城市 */
+  homeCity?: string;
+  /** 年级或职业/身份描述（非「在校生」固定词） */
+  gradeOrRole?: string;
+  /** 作息习惯 */
+  sleepStyle?: SleepStyle;
+  /** MBTI 四字母（可选） */
+  mbti?: string;
+}
+
+/** 隐私控制设置（users.privacy） */
+export interface PrivacySettings {
+  /** 隐藏精确校名全称（对外脱敏为「{city}高校」） */
+  hideSchoolFull?: boolean;
+  /** 仅同队可见详细背景（保留，默认 false） */
+  teammatesOnly?: boolean;
+}
+
+/** 招募作者只读快照（列表直出，支持昵称右侧教育图标与契合度计算） */
+export interface RecruitAuthorSnapshot {
+  openid: string;
+  nickname: string;
+  avatarUrl?: string;
+  identity?: UserIdentity;
+  schoolDisplay?: string;
+  homeCity?: string;
+  gradeOrRole?: string;
+  sleepStyle?: SleepStyle;
+  mbti?: string;
+  interestTags?: string[];
+  budgetLevel?: string;
+  trustProfile?: TrustProfile;
+}
+
+/** 搭子广场招募帖（recruits 集合） */
+export interface RecruitPost {
+  _id: string;
+  _openid: string;
+  scope: RecruitScope;
+  category: RecruitCategory;
+  title: string;
+  routeText: string;
+  dateText: string;
+  needSpots: number;
+  joinedCount: number;
+  budgetText?: string;
+  roomGenderRule?: RoomGenderRule;
+  habitTags: string[];
+  safetyAgreed: boolean;
+  tripId?: string;
+  applicantOpenids: string[];
+  status: RecruitStatus;
+  authorSnapshot: RecruitAuthorSnapshot;
+  /** 非学生查看校内圈时服务端脱敏标志 */
+  maskedForPublic?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** login.updateSocialProfile 入参 */
+export interface UpdateSocialProfilePayload {
+  identity: UserIdentity;
+  onboardingDone?: boolean;
+  socialProfile?: SocialProfile;
+  privacy?: PrivacySettings;
+}
+
+/** square.create 入参 */
+export interface CreateRecruitPayload {
+  scope?: RecruitScope;
+  category: RecruitCategory;
+  title: string;
+  routeText: string;
+  dateText: string;
+  needSpots: number;
+  budgetText?: string;
+  roomGenderRule?: RoomGenderRule;
+  habitTags?: string[];
+  safetyAgreed: boolean;
+  tripId?: string;
 }

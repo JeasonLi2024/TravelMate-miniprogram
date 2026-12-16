@@ -25,7 +25,8 @@ const COLLECTIONS = [
   'reports',
   'bookings',
   'trip_tasks',
-  'item_comments'
+  'item_comments',
+  'recruits'
 ];
 
 /**
@@ -93,7 +94,10 @@ const INDEXES = [
   // trip_tasks：R5-M3 分工任务（按 行程+完成态+截止）
   { collection: 'trip_tasks', name: 'tripId_1_done_1_dueAt_1', unique: false, keys: [{ Name: 'tripId', Direction: '1' }, { Name: 'done', Direction: '1' }, { Name: 'dueAt', Direction: '1' }] },
   // item_comments：R5-M3 点位评论（按 行程项+时间）
-  { collection: 'item_comments', name: 'itineraryId_1_createdAt_1', unique: false, keys: [{ Name: 'itineraryId', Direction: '1' }, { Name: 'createdAt', Direction: '1' }] }
+  { collection: 'item_comments', name: 'itineraryId_1_createdAt_1', unique: false, keys: [{ Name: 'itineraryId', Direction: '1' }, { Name: 'createdAt', Direction: '1' }] },
+  // recruits：Stage 4 双圈搭子广场（按圈层+状态+创建时间倒序；按发布者+创建时间倒序）
+  { collection: 'recruits', name: 'scope_1_status_1_createdAt_-1', unique: false, keys: [{ Name: 'scope', Direction: '1' }, { Name: 'status', Direction: '1' }, { Name: 'createdAt', Direction: '-1' }] },
+  { collection: 'recruits', name: '_openid_1_createdAt_-1', unique: false, keys: [{ Name: '_openid', Direction: '1' }, { Name: 'createdAt', Direction: '-1' }] }
 ];
 
 exports.main = async (event) => {

@@ -25,6 +25,15 @@ async function fillMembers(trip) {
   const users = await usersCol.where({ _openid: _.in(openids) }).get();
   trip.members = openids.map((o) => {
     const u = users.data.find((x) => x._openid === o);
+    const rawUniversity = u && u.socialProfile && u.socialProfile.university;
+    const hideSchoolFull = !!(u && u.privacy && u.privacy.hideSchoolFull);
+    const cityFallback =
+      (u && u.socialProfile && u.socialProfile.homeCity) ||
+      (u && u.travelProfile && u.travelProfile.campusCity) ||
+      '同城';
+    const university = rawUniversity
+      ? (hideSchoolFull ? `${cityFallback}高校` : rawUniversity)
+      : undefined;
     return {
       openid: o,
       nickname: (u && u.nickname) || o.slice(0, 6),
@@ -33,7 +42,14 @@ async function fillMembers(trip) {
       // 兴趣标签（攻略偏好融合用）
       interestTags: (u && u.interestTags) || [],
       // 靠谱档案（可能缺省，前端按「新搭子」渲染）
-      trustProfile: (u && u.trustProfile) || undefined
+      trustProfile: (u && u.trustProfile) || undefined,
+      // 只读社交快照字段（Stage 4）
+      identity: u && u.identity ? u.identity : undefined,
+      homeCity: u && u.socialProfile && u.socialProfile.homeCity ? u.socialProfile.homeCity : undefined,
+      university,
+      sleepStyle:
+        u && u.socialProfile && u.socialProfile.sleepStyle ? u.socialProfile.sleepStyle : undefined,
+      mbti: u && u.socialProfile && u.socialProfile.mbti ? u.socialProfile.mbti : undefined
     };
   });
   return trip;

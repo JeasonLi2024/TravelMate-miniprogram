@@ -14,23 +14,23 @@
       body {
         margin: 0;
         padding: 0;
-        background-color: #faf6ef;
+        background-color: #f8f6f1;
       }
       @media (min-width: 520px) {
         html,
         body {
-          background-color: #f2ece1;
+          background-color: #efece4;
         }
         #app {
           max-width: 430px;
           min-height: 100vh;
           margin: 0 auto;
-          background-color: #faf6ef;
+          background-color: #f8f6f1;
           box-shadow: 0 12px 48px rgba(46, 75, 63, 0.12);
           overflow-x: hidden;
         }
         .taro_page {
-          background-color: #faf6ef;
+          background-color: #f8f6f1;
         }
         .taro-tabbar__tabbar {
           max-width: 430px !important;
@@ -39,20 +39,25 @@
           width: 100% !important;
           transform: translateX(-50%) !important;
         }
-        [class*="index-module__fab___"] {
+        [class*="index-module__fab___"],
+        [class*="index-module__fabBtn___"] {
           right: calc(50% - 215px + 15px) !important;
         }
         [class*="create-module__footer___"],
         [class*="generate-module__footer___"],
         [class*="travel-profile-module__footer___"],
         [class*="draw-module__footer___"],
+        [class*="index-module__publishFooter___"],
+        [class*="index-module__sheetMask___"],
         [class*="detail-module__joinBar___"],
         [class*="detail-module__mask___"],
         [class*="view-module__posterMask___"],
         [class*="index-module__posterMask___"],
         [class*="index-module__overlay___"],
         [class*="index-module__mask___"],
-        [class*="index-module__reminderMask___"] {
+        [class*="index-module__reminderMask___"],
+        [class*="index-module__onboardingFooter___"],
+        [class*="profile-module__modalMask___"] {
           max-width: 430px !important;
           left: 50% !important;
           right: auto !important;

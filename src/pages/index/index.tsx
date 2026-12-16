@@ -3,6 +3,7 @@ import { View, Text, ScrollView } from '@tarojs/components';
 import type { CommonEvent, ITouchEvent } from '@tarojs/components';
 import Taro, { useDidShow, usePullDownRefresh } from '@tarojs/taro';
 import TripCard from '@/components/TripCard';
+import Button from '@/components/Button';
 import Empty from '@/components/Empty';
 import Icon, { type IconName } from '@/components/Icon';
 import { useTripStore } from '@/stores/trip';
@@ -74,10 +75,44 @@ const REMINDER_ICONS: Record<string, IconName> = {
   plan_b: 'rain'
 };
 
+/** 社会身份首页横向快捷入口 */
+const PUBLIC_QUICK_ENTRIES: {
+  key: string;
+  label: string;
+  icon: IconName;
+  meta: string;
+  url: string;
+}[] = [
+  { key: 'create', label: '自由创建', icon: 'plus', meta: '新行程', url: '/pages/trip/create' },
+  {
+    key: 'square',
+    label: '社会搭子圈',
+    icon: 'users',
+    meta: '找搭子',
+    url: '/subpackages/social/pages/square/index?scope=public'
+  },
+  { key: 'blindbox', label: '旅游盲盒', icon: 'gift', meta: '抽灵感', url: '/pages/blindbox/draw' },
+  {
+    key: 'roadtrip',
+    label: '自驾公路',
+    icon: 'compass',
+    meta: '4日',
+    url: `/pages/trip/create?city=${encodeURIComponent('成都')}&days=4&name=${encodeURIComponent('自驾公路')}`
+  },
+  {
+    key: 'food_weekend',
+    label: '美食周末',
+    icon: 'food',
+    meta: '2日',
+    url: `/pages/trip/create?city=${encodeURIComponent('泉州')}&days=2&name=${encodeURIComponent('美食周末')}`
+  }
+];
+
 const IndexPage: React.FC = () => {
   const { trips, loading, fetchTrips } = useTripStore();
   const ensureLogin = useUserStore((s) => s.ensureLogin);
   const user = useUserStore((s) => s.user);
+  const isPublic = user?.identity === 'public';
   const [filter, setFilter] = useState<'all' | TripStatus>('all');
   const [entering, setEntering] = useState(true);
   const [badges, setBadges] = useState<
@@ -85,6 +120,7 @@ const IndexPage: React.FC = () => {
   >({});
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [onboardingBannerDismissed, setOnboardingBannerDismissed] = useState(false);
 
   // 我的提醒（铃铛角标 + 抽屉）
   const loadReminders = useCallback(async () => {
@@ -202,6 +238,22 @@ const IndexPage: React.FC = () => {
   const goCreateTemplate = (key: TemplateKey) =>
     Taro.navigateTo({ url: `/pages/trip/create?template=${key}` });
   const goDiscover = () => Taro.switchTab({ url: '/pages/discover/discover' });
+
+  const goOnboarding = () => {
+    Taro.navigateTo({ url: '/subpackages/social/pages/onboarding/index' });
+  };
+
+  const dismissOnboarding = () => {
+    if (!user) return;
+    setOnboardingBannerDismissed(true);
+    useUserStore
+      .getState()
+      .updateSocialProfile({
+        identity: user.identity || 'public',
+        onboardingDone: true
+      })
+      .catch(() => undefined);
+  };
 
   // —— FAB 拖拽:长按进入拖动 → 跟手(垂直自由、水平夹取) → 松手左右吸附并持久化 ——
   const [fabOffset, setFabOffset] = useState({ x: 0, y: 0 });
@@ -364,24 +416,64 @@ const IndexPage: React.FC = () => {
           </View>
         </View>
         <Text className={styles.heroTitle}>{greeting}，旅行家</Text>
-        <Text className={styles.heroSub}>和搭子们，把日子过成旅途</Text>
+        <Text className={styles.heroSub}>
+          {isPublic ? '约上合拍搭子，随时轻装出发' : '和搭子们，把日子过成旅途'}
+        </Text>
       </View>
+
+      {user && user.onboardingDone !== true && !onboardingBannerDismissed && (
+        <View className={styles.onboardingBanner}>
+          <View className={styles.onboardingTop}>
+            <View className={styles.onboardingIcon}>
+              <Icon name='sparkles' size={32} color='#2E4B3F' />
+            </View>
+            <View className={styles.onboardingBody}>
+              <Text className={styles.onboardingTitle}>完善你的出行档案</Text>
+              <Text className={styles.onboardingDesc}>
+                30 秒选择身份与兴趣，解锁双圈广场与专属推荐
+              </Text>
+            </View>
+          </View>
+          <View className={styles.onboardingActions}>
+            <Button type='secondary' size='sm' onClick={dismissOnboarding}>
+              暂不设置
+            </Button>
+            <Button type='primary' size='sm' onClick={goOnboarding}>
+              立即设置
+            </Button>
+          </View>
+        </View>
+      )}
 
       <ScrollView className={styles.campusBar} scrollX enhanced showScrollbar={false}>
         <View className={styles.campusBarInner}>
-          {CAMPUS_TRIP_TEMPLATES.map((tpl) => (
-            <View
-              key={tpl.key}
-              className={styles.campusChip}
-              onClick={() => goCreateTemplate(tpl.key)}
-            >
-              <View className={styles.campusChipIcon}>
-                <Icon name={tpl.icon} size={24} color='#2E4B3F' />
-              </View>
-              <Text className={styles.campusChipLabel}>{tpl.label}</Text>
-              <Text className={styles.campusChipMeta}>{tpl.days}日</Text>
-            </View>
-          ))}
+          {isPublic
+            ? PUBLIC_QUICK_ENTRIES.map((entry) => (
+                <View
+                  key={entry.key}
+                  className={styles.campusChip}
+                  onClick={() => Taro.navigateTo({ url: entry.url })}
+                >
+                  <View className={styles.campusChipIcon}>
+                    <Icon name={entry.icon} size={24} color='#2E4B3F' />
+                  </View>
+                  <Text className={styles.campusChipLabel}>{entry.label}</Text>
+                  <Text className={styles.campusChipMeta}>{entry.meta}</Text>
+                </View>
+              ))
+            : CAMPUS_TRIP_TEMPLATES.map((tpl) => (
+                <View
+                  key={tpl.key}
+                  className={styles.campusChip}
+                  onClick={() => goCreateTemplate(tpl.key)}
+                >
+                  <View className={styles.campusChipIcon}>
+                    <Icon name={tpl.icon} size={24} color='#2E4B3F' />
+                  </View>
+                  <Text className={styles.campusChipLabel}>{tpl.label}</Text>
+                  <Text className={styles.campusChipMeta}>{tpl.days}日</Text>
+                </View>
+              ))}
         </View>
       </ScrollView>
 

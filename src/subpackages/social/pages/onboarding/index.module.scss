@@ -1,0 +1,738 @@
+@use '@/styles/variables.scss' as *;
+
+$ui-bg-page: #f8f6f1;
+$ui-card-border: rgba(46, 75, 63, 0.08);
+$ui-card-shadow: 0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04);
+$ui-sans: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Hiragino Sans GB',
+  'Microsoft YaHei', sans-serif;
+$ui-serif: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+
+.page {
+  min-height: 100vh;
+  background: $ui-bg-page;
+  padding: 24rpx $page-padding calc(272rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  font-family: $ui-sans;
+  line-height: 1.6;
+}
+
+// ---------- 顶部步骤指示与进度条 ----------
+.stepHeader {
+  margin-bottom: 28rpx;
+}
+
+.stepTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.stepList {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.stepChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  min-height: 64rpx;
+  padding: 0 18rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.06);
+  box-sizing: border-box;
+  transition: transform $transition-fast, background-color $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.stepChipActive {
+  background: $color-bg-card;
+  box-shadow: 0 4rpx 14rpx rgba(31, 53, 44, 0.08);
+  border: 1rpx solid $ui-card-border;
+}
+
+.stepChipDone {
+  background: rgba(46, 75, 63, 0.1);
+}
+
+.stepDot {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.14);
+  @include flex-center;
+  flex-shrink: 0;
+}
+
+.stepDotActive {
+  background: $color-primary;
+}
+
+.stepDotDone {
+  background: $color-accent;
+}
+
+.stepNum {
+  font-family: $ui-serif;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1;
+}
+
+.stepNumActive {
+  color: $color-text-white;
+}
+
+.stepChipText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.stepChipTextActive {
+  color: $color-primary;
+  font-weight: $font-weight-semibold;
+}
+
+.stepCounter {
+  font-family: $ui-serif;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  flex-shrink: 0;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 10rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+  overflow: hidden;
+  margin-bottom: 24rpx;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: $radius-round;
+  background: linear-gradient(90deg, #1f352c 0%, #2e4b3f 55%, #b98e5f 100%);
+  transition: width $transition-base;
+}
+
+.heroTitleBlock {
+  padding: 4rpx 4rpx 0;
+}
+
+.heroTitle {
+  display: block;
+  font-family: $ui-serif;
+  font-size: 44rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.3;
+}
+
+.heroSub {
+  display: block;
+  margin-top: 8rpx;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+// ---------- 步骤主体 ----------
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  animation: fadeSlideIn $transition-base;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ---------- 第 1 步：身份大卡片 ----------
+.identityCard {
+  background: $color-bg-card;
+  border: 2rpx solid $ui-card-border;
+  border-radius: 32rpx;
+  box-shadow: $ui-card-shadow;
+  padding: 36rpx 30rpx;
+  box-sizing: border-box;
+  transition: transform $transition-fast, border-color $transition-fast,
+    background-color $transition-fast;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.identityCardActive {
+  border-color: $color-primary;
+  background: linear-gradient(155deg, #ffffff 0%, #f5f8f6 100%);
+}
+
+.identityCardRow {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.identityIconBox {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 28rpx;
+  background: rgba(46, 75, 63, 0.08);
+  @include flex-center;
+  flex-shrink: 0;
+  transition: background-color $transition-fast;
+}
+
+.identityIconBoxActive {
+  background: linear-gradient(140deg, #1f352c 0%, #2e4b3f 55%, #416857 100%);
+}
+
+.identityContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.identityTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 8rpx;
+}
+
+.identityTitle {
+  font-family: $ui-serif;
+  font-size: 36rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.3;
+}
+
+.identitySelectedPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 6rpx 16rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.1);
+  flex-shrink: 0;
+}
+
+.identitySelectedText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.identitySub {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.noteBanner {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 24rpx;
+  background: $color-accent-bg;
+  border: 1rpx solid rgba(185, 142, 95, 0.24);
+  box-sizing: border-box;
+}
+
+.noteBannerText {
+  flex: 1;
+  font-size: $font-size-xs;
+  color: #8c6334;
+  line-height: 1.6;
+}
+
+// ---------- 通用表单白卡 ----------
+.card {
+  background: $color-bg-card;
+  border: 1rpx solid $ui-card-border;
+  border-radius: 32rpx;
+  box-shadow: $ui-card-shadow;
+  padding: 32rpx 28rpx;
+  box-sizing: border-box;
+}
+
+.fieldBlock {
+  margin-bottom: 30rpx;
+}
+
+.fieldBlockLast {
+  margin-bottom: 0;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+
+.sectionTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionOptional {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.subLabel {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  margin-bottom: 12rpx;
+}
+
+// ---------- 高校搜索与联想卡片 ----------
+.searchBox {
+  height: 88rpx;
+  padding: 0 22rpx;
+  border-radius: 24rpx;
+  background: $ui-bg-page;
+  border: 1rpx solid $ui-card-border;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  box-sizing: border-box;
+}
+
+.searchInput {
+  flex: 1;
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-family: $ui-sans;
+}
+
+.clearBtn {
+  width: 64rpx;
+  height: 64rpx;
+  margin-right: -12rpx;
+  @include flex-center;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.inputBox {
+  height: 84rpx;
+  padding: 0 24rpx;
+  border-radius: 22rpx;
+  background: $ui-bg-page;
+  border: 1rpx solid $ui-card-border;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin-bottom: 14rpx;
+}
+
+.input {
+  width: 100%;
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  font-family: $ui-sans;
+}
+
+.placeholder {
+  color: $color-text-tertiary;
+}
+
+.autoCityRow {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.autoCityPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.08);
+}
+
+.autoCityText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.inlineEditBtn {
+  min-height: 64rpx;
+  padding: 0 18rpx;
+  @include flex-center;
+  border-radius: $radius-round;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.inlineEditText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+}
+
+.suggestCard {
+  margin-top: 16rpx;
+  border-radius: 24rpx;
+  background: $ui-bg-page;
+  border: 1rpx solid $ui-card-border;
+  overflow: hidden;
+}
+
+.suggestItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  min-height: 88rpx;
+  padding: 16rpx 22rpx;
+  border-bottom: 1rpx solid rgba(46, 75, 63, 0.06);
+  box-sizing: border-box;
+  transition: background-color $transition-fast, transform $transition-fast;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:active {
+    background: rgba(46, 75, 63, 0.05);
+    transform: scale(0.98);
+  }
+}
+
+.suggestMain {
+  flex: 1;
+  min-width: 0;
+}
+
+.suggestName {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.suggestMeta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.fallbackNotice {
+  margin-top: 16rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 22rpx;
+  background: $color-accent-bg;
+  border: 1rpx solid rgba(185, 142, 95, 0.25);
+}
+
+.fallbackText {
+  font-size: $font-size-xs;
+  color: #8c6334;
+  line-height: 1.6;
+}
+
+.citySubBlock {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(46, 75, 63, 0.06);
+}
+
+// ---------- 胶囊选项 ----------
+.pillWrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.pillRowThree {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+.pill,
+.pillThree {
+  min-height: 64rpx;
+  padding: 0 24rpx;
+  border-radius: $radius-round;
+  background: $ui-bg-page;
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+  @include flex-center;
+  box-sizing: border-box;
+  transition: transform $transition-fast, background-color $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.pillThree {
+  padding: 0 12rpx;
+}
+
+.pillActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.pillText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.pillTextActive {
+  color: $color-text-white;
+}
+
+// ---------- 预算双列卡片 ----------
+.budgetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14rpx;
+}
+
+.budgetCard {
+  min-height: 96rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 24rpx;
+  background: $ui-bg-page;
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: transform $transition-fast, background-color $transition-fast,
+    border-color $transition-fast;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.budgetCardActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.budgetLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.budgetLabelActive {
+  color: $color-text-white;
+}
+
+.budgetDesc {
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.budgetDescActive {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+// ---------- 自定义隐私开关 ----------
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  min-height: 80rpx;
+  transition: opacity $transition-fast;
+
+  &:active {
+    opacity: 0.85;
+  }
+}
+
+.switchInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.switchTitle {
+  display: block;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.switchSub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.switchTrack {
+  width: 96rpx;
+  height: 54rpx;
+  padding: 5rpx;
+  border-radius: $radius-round;
+  background: rgba(46, 75, 63, 0.16);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background-color $transition-fast;
+}
+
+.switchTrackOn {
+  background: $color-primary;
+}
+
+.switchThumb {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-round;
+  background: $color-bg-card;
+  box-shadow: 0 2rpx 8rpx rgba(31, 53, 44, 0.18);
+  transition: transform $transition-fast;
+}
+
+.switchThumbOn {
+  transform: translateX(42rpx);
+}
+
+.previewBox {
+  margin-top: 20rpx;
+  padding: 18rpx 22rpx;
+  border-radius: 22rpx;
+  background: $ui-bg-page;
+  border: 1rpx solid $ui-card-border;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.previewLabel {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  flex-shrink: 0;
+}
+
+.previewValue {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  text-align: right;
+  @include text-ellipsis;
+}
+
+// ---------- 第 3 步：兴趣标签 ----------
+.tagCountRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.tagCountText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.tagCountNum {
+  font-family: $ui-serif;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.tagCountHint {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-accent;
+}
+
+.chipGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14rpx;
+}
+
+// ---------- 底部固定操作栏（类名严格使用 .onboardingFooter） ----------
+.onboardingFooter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  background: rgba(248, 246, 241, 0.96);
+  border-top: 1rpx solid $ui-card-border;
+  padding: 20rpx $page-padding calc(20rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.footerStack {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.footerRow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.footerColSm {
+  flex: 1;
+}
+
+.footerColLg {
+  flex: 2;
+}

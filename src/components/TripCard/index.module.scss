@@ -4,14 +4,14 @@
   width: $max-content-width;
   margin: 0 auto $spacing-md;
   background: $color-bg-card;
-  border-radius: 24rpx;
+  border-radius: $radius-lg;
   border: 1rpx solid $color-border;
-  box-shadow: 0 2rpx 8rpx rgba(60, 50, 30, 0.06);
+  box-shadow: $shadow-card;
   overflow: hidden;
   transition: transform $transition-fast;
 
   &:active {
-    transform: scale(0.985);
+    transform: scale(0.98);
   }
 }
 

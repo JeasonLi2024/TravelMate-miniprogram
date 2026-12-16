@@ -41,7 +41,32 @@ export const ME: User = {
   avatarUrl: avatar(64),
   interestTags: ['美食寻味', '人文古迹', '城市漫游'],
   createdAt: d(-300),
-  trustProfile: trustOf(28, 6)
+  trustProfile: trustOf(28, 6),
+  identity: 'student',
+  onboardingDone: true,
+  socialProfile: {
+    university: '南京大学',
+    homeCity: '南京',
+    gradeOrRole: '大三 · 本科',
+    sleepStyle: 'balanced',
+    mbti: 'ENFP'
+  },
+  privacy: {
+    hideSchoolFull: false,
+    teammatesOnly: false
+  },
+  travelProfile: {
+    pace: 'moderate',
+    budgetLevel: '学生穷游',
+    travelStyle: 'car_free',
+    companion: 'roommates',
+    campusCity: '南京',
+    hasStudentId: true,
+    dormCurfew: '23:00',
+    dietary: [],
+    avoid: [],
+    updatedAt: d(-5)
+  }
 };
 
 export const USERS: User[] = [
@@ -53,7 +78,32 @@ export const USERS: User[] = [
     avatarUrl: avatar(91),
     interestTags: ['自然风光', '徒步登山', '露营星空'],
     createdAt: d(-280),
-    trustProfile: trustOf(28, 6)
+    trustProfile: trustOf(28, 6),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '南京大学',
+      homeCity: '南京',
+      gradeOrRole: '大三 · 本科',
+      sleepStyle: 'balanced',
+      mbti: 'ENFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'moderate',
+      budgetLevel: '学生穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '南京',
+      hasStudentId: true,
+      dormCurfew: '23:00',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-10)
+    }
   },
   {
     _id: 'u_3',
@@ -62,7 +112,32 @@ export const USERS: User[] = [
     avatarUrl: avatar(177),
     interestTags: ['美食寻味', '摄影出片', '小众秘境'],
     createdAt: d(-260),
-    trustProfile: trustOf(12, 3)
+    trustProfile: trustOf(12, 3),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '南京师范大学',
+      homeCity: '南京',
+      gradeOrRole: '大四 · 本科',
+      sleepStyle: 'late',
+      mbti: 'ISFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '学生穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '南京',
+      hasStudentId: true,
+      dormCurfew: 'none',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-12)
+    }
   },
   {
     _id: 'u_4',
@@ -71,7 +146,30 @@ export const USERS: User[] = [
     avatarUrl: avatar(338),
     interestTags: ['人文古迹', '博物馆控', '夜市烟火气'],
     createdAt: d(-240),
-    trustProfile: trustOf(0, 0)
+    trustProfile: trustOf(0, 0),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '厦门',
+      gradeOrRole: '自由摄影师',
+      sleepStyle: 'late',
+      mbti: 'INTP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '经济穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '厦门',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-14)
+    }
   },
   {
     _id: 'u_5',
@@ -80,7 +178,96 @@ export const USERS: User[] = [
     avatarUrl: avatar(1027),
     interestTags: ['海岛度假', '温泉疗愈', '亲子同游'],
     createdAt: d(-220),
-    trustProfile: trustOf(0, 0)
+    trustProfile: trustOf(0, 0),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '四川大学',
+      homeCity: '成都',
+      gradeOrRole: '研一 · 硕士',
+      sleepStyle: 'early',
+      mbti: 'INFJ'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '经济穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '成都',
+      hasStudentId: true,
+      dormCurfew: '23:00',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-16)
+    }
+  },
+  {
+    _id: 'u_6',
+    _openid: 'mock_u6',
+    nickname: '林野',
+    avatarUrl: avatar(1005),
+    interestTags: ['自然风光', '徒步登山', '摄影出片'],
+    createdAt: d(-200),
+    trustProfile: trustOf(29, 6),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '成都',
+      gradeOrRole: '户外领队',
+      sleepStyle: 'early',
+      mbti: 'ENTJ'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'intense',
+      budgetLevel: '舒适出行',
+      travelStyle: 'self_drive',
+      companion: 'friends',
+      campusCity: '成都',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-18)
+    }
+  },
+  {
+    _id: 'u_7',
+    _openid: 'mock_u7',
+    nickname: '知夏',
+    avatarUrl: avatar(1011),
+    interestTags: ['海岛度假', '美食寻味', '城市漫游'],
+    createdAt: d(-180),
+    trustProfile: trustOf(14, 3),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '青岛',
+      gradeOrRole: '品牌设计师',
+      sleepStyle: 'balanced',
+      mbti: 'INFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '舒适出行',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '青岛',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-20)
+    }
   }
 ];
 

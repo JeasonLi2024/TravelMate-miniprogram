@@ -24,6 +24,24 @@
   margin-top: 8rpx;
 }
 
+.identityHintPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: $spacing-sm;
+  padding: 10rpx 22rpx;
+  background: rgba(46, 75, 63, 0.06);
+  border: 1rpx solid $color-border;
+  border-radius: $radius-round;
+}
+
+.identityHintText {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+  line-height: 1.4;
+}
+
 .section {
   margin-top: $spacing-lg;
 }
@@ -53,6 +71,7 @@
   background: $color-bg-card;
   border: 1rpx solid $color-border;
   border-radius: $radius-button;
+  box-shadow: $shadow-card;
   padding: 0 $spacing-lg;
   margin-top: $spacing-sm;
   box-sizing: border-box;
@@ -114,7 +133,8 @@
 .opt {
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: $radius-md;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-md;
   transition: all $transition-fast;
 
@@ -159,6 +179,7 @@
   border-radius: $radius-round;
   background: $color-bg-card;
   border: 1rpx solid $color-border;
+  box-shadow: $shadow-card;
   @include flex-center;
   transition: all $transition-fast;
 
@@ -230,7 +251,7 @@
   right: 0;
   bottom: 0;
   padding: $spacing-md $page-padding calc(#{$spacing-md} + env(safe-area-inset-bottom));
-  background: rgba(250, 246, 239, 0.94);
+  background: rgba(248, 246, 241, 0.94);
   backdrop-filter: blur(8px);
   border-top: 1rpx solid $color-divider;
 }

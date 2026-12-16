@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Image, Input } from '@tarojs/components';
 import Taro, { useRouter, useDidShow } from '@tarojs/taro';
 import dayjs from 'dayjs';
 import Button from '@/components/Button';
 import Empty from '@/components/Empty';
 import Icon, { type IconName } from '@/components/Icon';
+import MemberName from '@/components/MemberName';
 import { tripApi, billApi } from '@/services/api';
 import { useUserStore } from '@/stores/user';
 import {
@@ -15,7 +16,7 @@ import {
   settlementKey,
   fmtAmount
 } from '@/utils/billSettle';
-import type { Trip, Bill, BillCategory } from '@/types';
+import type { Trip, Bill, BillCategory, UserIdentity } from '@/types';
 import styles from './index.module.scss';
 
 const CATEGORIES: { value: BillCategory; icon: IconName }[] = [
@@ -93,6 +94,17 @@ const BillsPage: React.FC = () => {
   useDidShow(() => {
     if (!loading && tripId) load(true);
   });
+
+  const memberIdentityMap = useMemo(() => {
+    const map = new Map<string, UserIdentity>();
+    for (const m of trip?.members || []) {
+      if (m.openid && m.identity) map.set(m.openid, m.identity);
+    }
+    if (user?._openid && user?.identity && !map.has(user._openid)) {
+      map.set(user._openid, user.identity);
+    }
+    return map;
+  }, [trip?.members, user?._openid, user?.identity]);
 
   const nets = trip ? computeMemberNets(trip, bills) : [];
   const settlements = suggestSettlements(nets);
@@ -304,9 +316,24 @@ const BillsPage: React.FC = () => {
                 onClick={() => toggleSettled(key)}
               >
                 <View className={styles.settleText}>
-                  <Text className={done ? styles.settleStrike : ''}>{s.fromNickname}</Text>
-                  <Icon name='arrow-right' size={22} color={done ? '#B0A89A' : '#8A6B3F'} />
-                  <Text className={done ? styles.settleStrike : ''}>{s.toNickname}</Text>
+                  <MemberName
+                    nickname={s.fromNickname}
+                    identity={memberIdentityMap.get(s.fromOpenid)}
+                    iconSize={22}
+                    textClassName={done ? styles.settleStrike : styles.settleNameText}
+                  />
+                  <Icon
+                    name='arrow-right'
+                    size={22}
+                    color={done ? '#B0A89A' : '#8A6B3F'}
+                    className={styles.settleArrow}
+                  />
+                  <MemberName
+                    nickname={s.toNickname}
+                    identity={memberIdentityMap.get(s.toOpenid)}
+                    iconSize={22}
+                    textClassName={done ? styles.settleStrike : styles.settleNameText}
+                  />
                 </View>
                 <View className={styles.settleRight}>
                   <Text className={`${styles.settleAmount} ${done ? styles.settleAmountDone : ''}`}>
@@ -334,7 +361,13 @@ const BillsPage: React.FC = () => {
         {nets.map((m) => (
           <View key={m.openid} className={styles.netRow}>
             <Image className={styles.netAvatar} src={m.avatarUrl || ''} mode='aspectFill' />
-            <Text className={styles.netName}>{m.nickname}</Text>
+            <MemberName
+              nickname={m.nickname}
+              identity={memberIdentityMap.get(m.openid)}
+              iconSize={24}
+              className={styles.netName}
+              textClassName={styles.netNameText}
+            />
             <Text
               className={`${styles.netValue} ${
                 m.net > 0.005

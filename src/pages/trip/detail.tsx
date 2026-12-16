@@ -12,6 +12,7 @@ import CheckReport from '@/components/CheckReport';
 import TaskSection from '@/components/TaskSection';
 import CommentSheet, { type ItemCommentRow } from '@/components/CommentSheet';
 import Icon, { type IconName } from '@/components/Icon';
+import MemberName from '@/components/MemberName';
 import type { BookingRow } from '@/components/BookingCard';
 import { trustMetaOf } from '@/utils/trust';
 import { tripApi, checklistApi, billApi, checkinApi, statsApi, reminderApi, weatherApi } from '@/services/api';
@@ -1321,7 +1322,12 @@ const TripDetailPage: React.FC = () => {
                         });
                       }}
                     />
-                    <Text className={styles.memberName}>{m.nickname}</Text>
+                    <MemberName
+                      nickname={m.nickname}
+                      identity={m.identity}
+                      iconSize={26}
+                      className={styles.memberName}
+                    />
                     {m.isCreator && <Text className={styles.memberBadge}>发起人</Text>}
                     {(trip.myRatedOpenids || []).includes(m.openid) && (
                       <View className={styles.memberRatedBadge}>

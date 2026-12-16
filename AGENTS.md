@@ -5,20 +5,20 @@
 
 ---
 
-## 开发遵循 1：前端设计规范（旅行手账 + 现代浮层）
+## 开发遵循 1：前端设计规范（方案二 · 现代轻盈 UI Kit + 手账记忆底蕴）
 
 ### 1.1 视觉基调
 
-- **品牌三色**：墨绿 `#2E4B3F`（主色：标题、主按钮、选中态）/ 赭石金 `#B98E5F`（强调：角标、进度、点缀）/ 暖米白 `#FAF6EF`（页面底色，呼应羊皮纸）。
-- **层次**：纯白卡片浮于暖米白背景，浅褐 1rpx 描边 + 极轻阴影；地图等全屏场景使用「现代浮层」——24rpx 大圆角、轻毛玻璃（`backdrop-filter` + 纯色回退）、分层阴影。
-- **字体**：标题用衬线感（`'Times New Roman', 'Songti SC', 'SimSun', serif`——Times 数字为等高字形，与宋体汉字混排不错位），正文用系统字体（`-apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif`），行高 1.6。**禁止把 Georgia 用于含数字的文本**：其数字为旧式字形（0/1/2 矮、3/4/5/7/9 下沉、6/8 上凸），与汉字混排必错位；且经典 Georgia 无 `lnum` OpenType 特性无法补救（font-stack-unify-digit-align，2026-12-04）。canvas `ctx.font` 用同一衬线栈的双引号写法。
+- **品牌核心与暖象牙通透底**：墨绿 `#2E4B3F`（主色：主按钮、选中态、品牌标题，Hero 渐变 `linear-gradient(140deg, #1F352C 0%, #2E4B3F 55%, #416857 100%)`）/ 赭石金 `#B98E5F`（强调：角标、进度、点缀）/ 暖象牙 `#F8F6F1`（全局页面主底色）。`#F3E9D2` 羊皮纸底色专供活点地图与纪念海报。
+- **卡片与浮层层次**：纯白卡片搭配**柔和半透明描边** `rgba(46, 75, 63, 0.08)` 与**柔和双层投影** `0 10rpx 36rpx rgba(31, 53, 44, 0.07), 0 2rpx 6rpx rgba(31, 53, 44, 0.04)`；大卡片圆角统一提质为 `32rpx / 44rpx`（`20rpx–24rpx` 仅保留作内嵌小卡），标签与按钮全圆角胶囊 `999rpx`；分段切换器使用通透底槽 `rgba(46, 75, 63, 0.06)` + 激活态纯白浮片 `#FFFFFF` 配 `#2E4B3F` 文字。
+- **字体**：页面展示大标题与统计/倒计时数字、长图海报用衬线感（`'Times New Roman', 'Songti SC', 'SimSun', serif`——Times 数字为等高字形，与宋体汉字混排不错位）；卡片标题、导航标题与正文用现代无衬线（`-apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif`），行高 1.6。**禁止把 Georgia 用于含数字的文本**：其数字为旧式字形（0/1/2 矮、3/4/5/7/9 下沉、6/8 上凸），与汉字混排必错位；且经典 Georgia 无 `lnum` OpenType 特性无法补救（font-stack-unify-digit-align，2026-12-04）。canvas `ctx.font` 用同一衬线栈的双引号写法。
 
 ### 1.2 设计令牌：只引用变量，不写裸值
 
 | 类别 | 来源 | 用法 |
 |---|---|---|
-| 颜色 | `src/styles/theme.scss` | `$color-primary` / `$color-accent` / `$color-bg-page` / `$color-text-*` / `$color-border` … |
-| 间距、圆角、阴影、字号、过渡 | `src/styles/variables.scss` | `$spacing-*`（8pt 栅格）、`$radius-*`、`$shadow-*`、`$font-size-*`、`$transition-*` |
+| 颜色 | `src/styles/theme.scss` | `$color-primary` / `$color-accent` / `$color-bg-page`（`#F8F6F1`） / `$color-text-*` / `$color-border` … |
+| 间距、圆角、阴影、字号、过渡 | `src/styles/variables.scss` | `$spacing-*`（8pt 栅格）、`$radius-*`（含大卡片 `32rpx / 44rpx` 与 `999rpx` 胶囊）、`$shadow-*`（轻盈双层投影）、`$font-size-*`、`$transition-*` |
 
 例外：地图组件等原生属性无法引用 SCSS 变量时，写与令牌**同值**的字面量（如 polyline 的 `#2E4B3F`），并在注释里标明对应令牌。
 
@@ -40,6 +40,7 @@
 - 图标风格：24 viewBox、线性、`stroke-width 1.8`、圆角端点、`currentColor`（不写死颜色）。需要新图标在 `src/components/Icon/icons.ts` 增补，保持同一风格。
 - 「图标形变」只借鉴 [morphicons](https://github.com/guillermolg00/morphicons) 的思路，用 CSS 过渡（`scale` / `rotate` / `opacity`）实现，不引入其运行时。
 - tabBar 图标只能用 PNG（SVG 会 404）。
+- **学生身份视觉标识铁律**：严禁在任何名片、广场卡片、成员列表或个人页出现「在校生」文字标签与虚假「已官方认证」标识；学生身份全站统一通过 `MemberName` 在昵称右侧紧凑展示线性学位帽图标 `<Icon name='graduation' />`，与昵称垂直居中对齐且无遮挡。
 - **遗留 emoji**：已全量清零（icon-migration-full，2026-12-01）。主包 pages、公共组件、分包、数据层 mock 的 emoji / 字符图标全部迁移为 `<Icon>`；`Empty` / `Tag` / `TripCard` 已是 `IconName` 强类型，传 emoji 字符串会编译报错。点位类型 emoji（`utils/constants` 的 `POI_TYPE_OPTIONS`）已删 emoji 字段，`poiTypeMeta` 与其共用同一 IconName 映射。toast / 剪贴板等纯文本容器无法渲染 SVG，文案不要再带 emoji。
 
 ### 1.5 动效

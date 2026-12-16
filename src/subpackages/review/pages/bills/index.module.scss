@@ -188,14 +188,27 @@
 .settleText {
   display: flex;
   align-items: center;
-  gap: $spacing-xs;
+  flex-wrap: wrap;
+  gap: 6rpx $spacing-xs;
   min-width: 0;
   flex: 1;
   font-size: $font-size-md;
   color: #5A4A2F;
 }
 
+.settleArrow {
+  flex-shrink: 0;
+}
+
+.settleNameText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: #5A4A2F;
+}
+
 .settleStrike {
+  font-size: $font-size-md;
+  font-weight: $font-weight-normal;
   text-decoration: line-through;
   color: $color-text-secondary;
 }
@@ -285,6 +298,7 @@
 }
 
 .netAvatar {
+  flex-shrink: 0;
   width: 56rpx;
   height: 56rpx;
   border-radius: $radius-round;
@@ -294,12 +308,16 @@
 .netName {
   flex: 1;
   min-width: 0;
+}
+
+.netNameText {
   font-size: $font-size-md;
+  font-weight: $font-weight-normal;
   color: $color-text-primary;
-  @include text-ellipsis;
 }
 
 .netValue {
+  flex-shrink: 0;
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
   font-size: $font-size-md;
   font-weight: $font-weight-semibold;

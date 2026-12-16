@@ -22,16 +22,250 @@ const d = (offsetDays, hour = 12) => {
 };
 const dateStr = (offsetDays) =>
   new Date(NOW + offsetDays * DAY).toISOString().slice(0, 10);
+const isoOffset = (offsetHours) => new Date(NOW + offsetHours * 3600000).toISOString();
 const pic = (id, w, h) => `https://picsum.photos/id/${id}/${w}/${h}`;
 const avatar = (id) => pic(id, 200, 200);
 
 // ---------- 用户 ----------
+const trustOf = (sum, count) => ({
+  completedTrips: 3,
+  lastTripAt: d(-25),
+  ratings: { sum, count }
+});
+
 const USERS = [
-  { _id: 'u_me', _openid: 'mock_me', nickname: '旅行家小鹿', avatarUrl: avatar(64), interestTags: ['美食寻味', '人文古迹', '城市漫游'], createdAt: d(-300) },
-  { _id: 'u_2', _openid: 'mock_u2', nickname: '阿澈', avatarUrl: avatar(91), interestTags: ['自然风光', '徒步登山', '露营星空'], createdAt: d(-280) },
-  { _id: 'u_3', _openid: 'mock_u3', nickname: '泡泡', avatarUrl: avatar(177), interestTags: ['美食寻味', '摄影出片', '小众秘境'], createdAt: d(-260) },
-  { _id: 'u_4', _openid: 'mock_u4', nickname: '老白', avatarUrl: avatar(338), interestTags: ['人文古迹', '博物馆控', '夜市烟火气'], createdAt: d(-240) },
-  { _id: 'u_5', _openid: 'mock_u5', nickname: '桃子', avatarUrl: avatar(1027), interestTags: ['海岛度假', '温泉疗愈', '亲子同游'], createdAt: d(-220) }
+  {
+    _id: 'u_me',
+    _openid: 'mock_me',
+    nickname: '旅行家小鹿',
+    avatarUrl: avatar(64),
+    interestTags: ['美食寻味', '人文古迹', '城市漫游'],
+    createdAt: d(-300),
+    trustProfile: trustOf(28, 6),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '南京大学',
+      homeCity: '南京',
+      gradeOrRole: '大三 · 本科',
+      sleepStyle: 'balanced',
+      mbti: 'ENFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'moderate',
+      budgetLevel: '学生穷游',
+      travelStyle: 'car_free',
+      companion: 'roommates',
+      campusCity: '南京',
+      hasStudentId: true,
+      dormCurfew: '23:00',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-5)
+    }
+  },
+  {
+    _id: 'u_2',
+    _openid: 'mock_u2',
+    nickname: '阿澈',
+    avatarUrl: avatar(91),
+    interestTags: ['自然风光', '徒步登山', '露营星空'],
+    createdAt: d(-280),
+    trustProfile: trustOf(28, 6),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '南京大学',
+      homeCity: '南京',
+      gradeOrRole: '大三 · 本科',
+      sleepStyle: 'balanced',
+      mbti: 'ENFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'moderate',
+      budgetLevel: '学生穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '南京',
+      hasStudentId: true,
+      dormCurfew: '23:00',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-10)
+    }
+  },
+  {
+    _id: 'u_3',
+    _openid: 'mock_u3',
+    nickname: '泡泡',
+    avatarUrl: avatar(177),
+    interestTags: ['美食寻味', '摄影出片', '小众秘境'],
+    createdAt: d(-260),
+    trustProfile: trustOf(12, 3),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '南京师范大学',
+      homeCity: '南京',
+      gradeOrRole: '大四 · 本科',
+      sleepStyle: 'late',
+      mbti: 'ISFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '学生穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '南京',
+      hasStudentId: true,
+      dormCurfew: 'none',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-12)
+    }
+  },
+  {
+    _id: 'u_4',
+    _openid: 'mock_u4',
+    nickname: '老白',
+    avatarUrl: avatar(338),
+    interestTags: ['人文古迹', '博物馆控', '夜市烟火气'],
+    createdAt: d(-240),
+    trustProfile: trustOf(0, 0),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '厦门',
+      gradeOrRole: '自由摄影师',
+      sleepStyle: 'late',
+      mbti: 'INTP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '经济穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '厦门',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-14)
+    }
+  },
+  {
+    _id: 'u_5',
+    _openid: 'mock_u5',
+    nickname: '桃子',
+    avatarUrl: avatar(1027),
+    interestTags: ['海岛度假', '温泉疗愈', '亲子同游'],
+    createdAt: d(-220),
+    trustProfile: trustOf(0, 0),
+    identity: 'student',
+    onboardingDone: true,
+    socialProfile: {
+      university: '四川大学',
+      homeCity: '成都',
+      gradeOrRole: '研一 · 硕士',
+      sleepStyle: 'early',
+      mbti: 'INFJ'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '经济穷游',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '成都',
+      hasStudentId: true,
+      dormCurfew: '23:00',
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-16)
+    }
+  },
+  {
+    _id: 'u_6',
+    _openid: 'mock_u6',
+    nickname: '林野',
+    avatarUrl: avatar(1005),
+    interestTags: ['自然风光', '徒步登山', '摄影出片'],
+    createdAt: d(-200),
+    trustProfile: trustOf(29, 6),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '成都',
+      gradeOrRole: '户外领队',
+      sleepStyle: 'early',
+      mbti: 'ENTJ'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'intense',
+      budgetLevel: '舒适出行',
+      travelStyle: 'self_drive',
+      companion: 'friends',
+      campusCity: '成都',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-18)
+    }
+  },
+  {
+    _id: 'u_7',
+    _openid: 'mock_u7',
+    nickname: '知夏',
+    avatarUrl: avatar(1011),
+    interestTags: ['海岛度假', '美食寻味', '城市漫游'],
+    createdAt: d(-180),
+    trustProfile: trustOf(14, 3),
+    identity: 'public',
+    onboardingDone: true,
+    socialProfile: {
+      homeCity: '青岛',
+      gradeOrRole: '品牌设计师',
+      sleepStyle: 'balanced',
+      mbti: 'INFP'
+    },
+    privacy: {
+      hideSchoolFull: false,
+      teammatesOnly: false
+    },
+    travelProfile: {
+      pace: 'relaxed',
+      budgetLevel: '舒适出行',
+      travelStyle: 'car_free',
+      companion: 'friends',
+      campusCity: '青岛',
+      hasStudentId: false,
+      dietary: [],
+      avoid: [],
+      updatedAt: d(-20)
+    }
+  }
 ];
 const openidOf = (openid) => USERS.find((u) => u._openid === openid);
 
@@ -528,6 +762,159 @@ const REVIEWS = [
   { _id: 'rv_dali_5', tripId: 't_dali', fromOpenid: 'mock_u5', toOpenid: 'mock_u3', dims: { punctual: 3, friendly: 5, safety: 4 }, createdAt: d(-19) }
 ];
 
+// ---------- 搭子广场双圈招募（与 src/data/square.ts 完全对齐） ----------
+function buildSeedAuthorSnapshot(openid) {
+  const u = openidOf(openid) || {};
+  const sp = u.socialProfile || {};
+  const tp = u.travelProfile || {};
+  const privacy = u.privacy || {};
+  const identity = u.identity === 'student' ? 'student' : 'public';
+  const homeCity = sp.homeCity || tp.campusCity || '';
+  const schoolDisplay =
+    identity === 'student' && sp.university
+      ? privacy.hideSchoolFull
+        ? `${homeCity || '同城'}高校`
+        : sp.university
+      : '';
+  return {
+    openid: u._openid || openid,
+    nickname: u.nickname || '',
+    avatarUrl: u.avatarUrl || '',
+    identity,
+    schoolDisplay,
+    homeCity,
+    gradeOrRole: sp.gradeOrRole || '',
+    ...(sp.sleepStyle ? { sleepStyle: sp.sleepStyle } : {}),
+    ...(sp.mbti ? { mbti: sp.mbti } : {}),
+    interestTags: Array.isArray(u.interestTags) ? [...u.interestTags] : [],
+    budgetLevel: tp.budgetLevel || '',
+    ...(u.trustProfile ? { trustProfile: u.trustProfile } : {})
+  };
+}
+
+const RECRUITS = [
+  // ---------- 校内圈（campus）----------
+  {
+    _id: 't_nj_carpool',
+    _openid: 'mock_u2',
+    scope: 'campus',
+    category: 'carpool',
+    title: '周五返校/去程拼车 · 仙林大学城方向',
+    routeText: 'G7008 南京南站 → 仙林大学城2号门',
+    dateText: '本周五 18:30',
+    needSpots: 3,
+    joinedCount: 1,
+    budgetText: '油费过路 AA 约 25 元/人',
+    habitTags: ['准时不鸽', '少行李', '可聊行程'],
+    safetyAgreed: true,
+    applicantOpenids: ['mock_u3'],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u2'),
+    createdAt: isoOffset(-6),
+    updatedAt: isoOffset(-4)
+  },
+  {
+    _id: 't_qc_room',
+    _openid: 'mock_u5',
+    scope: 'campus',
+    category: 'room',
+    title: '青城山脚青旅四人间拼房',
+    routeText: '成都犀浦站 → 青城山镇建福路青年旅舍',
+    dateText: '本周末 2天1晚',
+    needSpots: 2,
+    joinedCount: 1,
+    budgetText: '人均 85 元/晚',
+    roomGenderRule: 'same_gender',
+    habitTags: ['早睡安静', '不打鼾', '爱干净'],
+    safetyAgreed: true,
+    applicantOpenids: ['mock_u3'],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u5'),
+    createdAt: isoOffset(-12),
+    updatedAt: isoOffset(-10)
+  },
+  {
+    _id: 't_nj_weekend_join',
+    _openid: 'mock_u3',
+    scope: 'campus',
+    category: 'trip',
+    title: '南京周末2日同行 · 先锋书店与老门东',
+    routeText: '五台山先锋书店 → 颐和路 → 老门东',
+    dateText: '下周六至周日',
+    needSpots: 4,
+    joinedCount: 2,
+    budgetText: '人均 350 元',
+    habitTags: ['学生证半价', '慢节奏', '喜欢拍照'],
+    safetyAgreed: true,
+    tripId: 't_weekend_nj',
+    applicantOpenids: ['mock_u2', 'mock_u4'],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u3'),
+    createdAt: isoOffset(-18),
+    updatedAt: isoOffset(-14)
+  },
+
+  // ---------- 社会圈（public）----------
+  {
+    _id: 't_pub_chuanxi',
+    _openid: 'mock_u6',
+    scope: 'public',
+    category: 'carpool',
+    title: '川西小环线拼车 · 康定与海螺沟',
+    routeText: '成都茶店子 → 康定 → 磨西古镇',
+    dateText: '近期 4天3晚',
+    needSpots: 3,
+    joinedCount: 1,
+    budgetText: '油费过路 AA 约 420 元/人',
+    habitTags: ['老司机带路', '不赶夜路', '随停拍雪山'],
+    safetyAgreed: true,
+    applicantOpenids: ['mock_u4'],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u6'),
+    createdAt: isoOffset(-24),
+    updatedAt: isoOffset(-20)
+  },
+  {
+    _id: 't_pub_qingdao',
+    _openid: 'mock_u7',
+    scope: 'public',
+    category: 'room',
+    title: '青岛石老人海边双床拼房',
+    routeText: '青岛栈桥 → 八大关 → 石老人海滨浴场',
+    dateText: '下月第一个周末',
+    needSpots: 1,
+    joinedCount: 0,
+    budgetText: '均摊 190 元/晚',
+    roomGenderRule: 'same_gender',
+    habitTags: ['无烟房', '作息规律', '好沟通'],
+    safetyAgreed: true,
+    applicantOpenids: [],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u7'),
+    createdAt: isoOffset(-30),
+    updatedAt: isoOffset(-28)
+  },
+  {
+    _id: 't_pub_quanzhou',
+    _openid: 'mock_u4',
+    scope: 'public',
+    category: 'trip',
+    title: '泉州古城人文扫街 · 美食同行',
+    routeText: '开元寺 → 西街 → 浔埔村 → 洛伽寺',
+    dateText: '月底 3天2晚',
+    needSpots: 3,
+    joinedCount: 1,
+    budgetText: '人均 600 元（不含大交通）',
+    habitTags: ['人文摄影', '夜市觅食', 'AA明晰'],
+    safetyAgreed: true,
+    applicantOpenids: ['mock_u3'],
+    status: 'open',
+    authorSnapshot: buildSeedAuthorSnapshot('mock_u4'),
+    createdAt: isoOffset(-36),
+    updatedAt: isoOffset(-32)
+  }
+];
+
 exports.main = async () => {
   const { OPENID } = cloud.getWXContext();
   const stats = { smokeTrips: 0, orphanUsers: 0, inserted: {} };
@@ -557,33 +944,70 @@ exports.main = async () => {
     clearIds('stories', STORIES.map((s) => s._id)),
     clearIds('videopacks', VIDEO_PACKS.map((v) => v._id)),
     clearIds('bills', BILLS.map((b) => b._id)),
-    clearIds('reviews', REVIEWS.map((r) => r._id))
+    clearIds('reviews', REVIEWS.map((r) => r._id)),
+    clearIds('recruits', RECRUITS.map((r) => r._id))
   ]);
 
-  // 4. 写入用户（含靠谱档案演示值：completedTrips=3 让星级展示生效；评分为纯互评口径）
+  // 4. 写入用户（含靠谱档案演示值：completedTrips=3 让星级展示生效；有互评按互评计算，u_6/u_7 保留演示值）
   const usersWithTrust = USERS.map((u) => {
     const mine = REVIEWS.filter((r) => r.toOpenid === u._openid);
-    const sum = mine.reduce((s, r) => s + r.dims.punctual + r.dims.friendly + r.dims.safety, 0);
+    if (mine.length > 0) {
+      const sum = mine.reduce((s, r) => s + r.dims.punctual + r.dims.friendly + r.dims.safety, 0);
+      return {
+        ...u,
+        trustProfile: {
+          completedTrips: 3,
+          lastTripAt: d(-25),
+          ratings: { sum, count: mine.length * 3 }
+        }
+      };
+    }
     return {
       ...u,
-      trustProfile: {
+      trustProfile: u.trustProfile || {
         completedTrips: 3,
         lastTripAt: d(-25),
-        ratings: { sum, count: mine.length * 3 }
+        ratings: { sum: 0, count: 0 }
       }
     };
   });
   await setDocs('users', usersWithTrust);
 
-  // 5. 写入行程（把当前真实用户加入成员，否则列表查不到；控制台/MCP 调用无 OPENID 时跳过）
-  for (const t of TRIPS) {
-    if (OPENID && !t.memberOpenids.includes(OPENID)) {
-      t.memberOpenids.push(OPENID);
-      t.memberAvatars.push(avatar(2026));
+  // 5. 写入行程（保留真实登录用户的演示行程成员身份，避免 MCP/控制台重跑时丢失权限）
+  const demoOpenids = USERS.map((u) => u._openid);
+  const realUsersRes = await db
+    .collection('users')
+    .where({ _openid: _.nin(demoOpenids) })
+    .limit(10)
+    .get();
+  const realOpenids = [];
+  const realUserAvatarMap = {};
+  for (const ru of realUsersRes.data || []) {
+    if (ru && typeof ru._openid === 'string' && ru._openid && !realOpenids.includes(ru._openid)) {
+      realOpenids.push(ru._openid);
+      if (ru.avatarUrl) realUserAvatarMap[ru._openid] = ru.avatarUrl;
     }
-    t.memberCount = t.memberOpenids.length;
   }
-  await setDocs('trips', TRIPS);
+  if (OPENID && !demoOpenids.includes(OPENID) && !realOpenids.includes(OPENID)) {
+    realOpenids.push(OPENID);
+  }
+  const tripsToInsert = TRIPS.map((t) => {
+    const memberOpenids = [...t.memberOpenids];
+    const memberAvatars = [...t.memberAvatars];
+    for (const ro of realOpenids) {
+      if (!memberOpenids.includes(ro)) {
+        memberOpenids.push(ro);
+        memberAvatars.push(realUserAvatarMap[ro] || avatar(2026));
+      }
+    }
+    return {
+      ...t,
+      memberOpenids,
+      memberAvatars,
+      memberCount: memberOpenids.length
+    };
+  });
+  await setDocs('trips', tripsToInsert);
 
   // 6. 写入其余集合
   await Promise.all([
@@ -594,7 +1018,8 @@ exports.main = async () => {
     setDocs('stories', STORIES),
     setDocs('videopacks', VIDEO_PACKS),
     setDocs('bills', BILLS),
-    setDocs('reviews', REVIEWS)
+    setDocs('reviews', REVIEWS),
+    setDocs('recruits', RECRUITS)
   ]);
   stats.inserted = {
     users: USERS.length,
@@ -606,7 +1031,8 @@ exports.main = async () => {
     stories: STORIES.length,
     videopacks: VIDEO_PACKS.length,
     bills: BILLS.length,
-    reviews: REVIEWS.length
+    reviews: REVIEWS.length,
+    recruits: RECRUITS.length
   };
 
   return { code: 0, message: 'ok', data: { openid: OPENID, ...stats } };

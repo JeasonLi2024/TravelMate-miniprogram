@@ -178,6 +178,24 @@ export function findCampusTemplate(
   return CAMPUS_TRIP_TEMPLATES.find((t) => t.key === sourceRefId) || null;
 }
 
+// ---------- 社会用户热门出行主题（Stage 4D 双身份差异化） ----------
+
+export interface PublicTripTheme {
+  key: string;
+  label: string;
+  icon: IconName;
+  desc: string;
+  days: number;
+  defaultCity: string;
+}
+
+export const PUBLIC_TRIP_THEMES: PublicTripTheme[] = [
+  { key: 'roadtrip', label: '自驾公路', icon: 'compass', desc: '沿风景线随时停靠', days: 4, defaultCity: '成都' },
+  { key: 'food_weekend', label: '美食周末', icon: 'food', desc: '48小时寻味烟火城', days: 2, defaultCity: '泉州' },
+  { key: 'family', label: '亲子家庭', icon: 'ferris-wheel', desc: '节奏松弛老少皆宜', days: 3, defaultCity: '青岛' },
+  { key: 'deep_holiday', label: '长假深度', icon: 'mountain', desc: '慢下来沉浸一座城', days: 5, defaultCity: '大理' }
+];
+
 /** 出行状态元信息 */
 export const TRIP_STATUS_META: Record<
   string,

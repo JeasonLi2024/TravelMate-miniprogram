@@ -43,6 +43,26 @@ export const BUDGET_LEVELS: { label: string; desc: string }[] = [
   { label: '舒适出行', desc: '人均 1500 - 4000' }
 ];
 
+/** 历史预算档位向当前 4 档的兼容映射 */
+export const LEGACY_BUDGET_MAP: Record<string, string> = {
+  轻奢度假: '舒适出行',
+  不设上限: '舒适出行'
+};
+
+/** 归一化预算档位：命中现行 4 档直接返回，命中历史档位自动迁移，其余回退 fallback */
+export function normalizeBudgetLevel(
+  raw?: string,
+  fallback: string = BUDGET_LEVELS[1].label
+): string {
+  const clean = typeof raw === 'string' ? raw.trim() : '';
+  if (!clean) return fallback;
+  if (BUDGET_LEVELS.some((b) => b.label === clean)) return clean;
+  if (Object.prototype.hasOwnProperty.call(LEGACY_BUDGET_MAP, clean)) {
+    return LEGACY_BUDGET_MAP[clean];
+  }
+  return fallback;
+}
+
 /** 盲盒排除项预设 */
 export const BLINDBOX_EXCLUDES: string[] = [
   '高海拔',

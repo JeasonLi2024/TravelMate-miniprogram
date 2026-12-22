@@ -870,9 +870,9 @@ export interface PrivacySettings {
   teammatesOnly?: boolean;
 }
 
-/** 招募作者只读快照（列表直出，支持昵称右侧教育图标与契合度计算） */
+/** 招募作者只读快照（列表直出，支持昵称右侧教育图标与契合度计算；已脱敏剥离 openid） */
 export interface RecruitAuthorSnapshot {
-  openid: string;
+  openid?: string;
   nickname: string;
   avatarUrl?: string;
   identity?: UserIdentity;
@@ -886,10 +886,10 @@ export interface RecruitAuthorSnapshot {
   trustProfile?: TrustProfile;
 }
 
-/** 搭子广场招募帖（recruits 集合） */
+/** 搭子广场招募帖（recruits 集合；列表返回已剥离隐私 openid 并附带派生状态） */
 export interface RecruitPost {
   _id: string;
-  _openid: string;
+  _openid?: string;
   scope: RecruitScope;
   category: RecruitCategory;
   title: string;
@@ -902,7 +902,11 @@ export interface RecruitPost {
   habitTags: string[];
   safetyAgreed: boolean;
   tripId?: string;
-  applicantOpenids: string[];
+  applicantOpenids?: string[];
+  /** 当前浏览者是否为发起人（服务端/Mock 派生，避免下发原始 _openid） */
+  isMine?: boolean;
+  /** 当前浏览者是否已申请上车（服务端/Mock 派生，避免下发完整申请者 openid 列表） */
+  hasApplied?: boolean;
   status: RecruitStatus;
   authorSnapshot: RecruitAuthorSnapshot;
   /** 非学生查看校内圈时服务端脱敏标志 */

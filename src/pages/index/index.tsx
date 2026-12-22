@@ -97,14 +97,14 @@ const PUBLIC_QUICK_ENTRIES: {
     label: '自驾公路',
     icon: 'compass',
     meta: '4日',
-    url: `/pages/trip/create?city=${encodeURIComponent('成都')}&days=4&name=${encodeURIComponent('自驾公路')}`
+    url: `/pages/trip/create?city=${encodeURIComponent('成都')}&days=4&title=${encodeURIComponent('自驾公路 · 成都4日')}`
   },
   {
     key: 'food_weekend',
     label: '美食周末',
     icon: 'food',
     meta: '2日',
-    url: `/pages/trip/create?city=${encodeURIComponent('泉州')}&days=2&name=${encodeURIComponent('美食周末')}`
+    url: `/pages/trip/create?city=${encodeURIComponent('泉州')}&days=2&title=${encodeURIComponent('美食周末 · 泉州2日')}`
   }
 ];
 

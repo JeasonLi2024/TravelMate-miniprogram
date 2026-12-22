@@ -12,8 +12,16 @@ import type {
   RecruitPost,
   RecruitScope,
   RoomGenderRule,
+  User,
   UserIdentity
 } from '@/types';
+
+/** Mock 内部存储结构（包含敏感 openid 与入队来源追踪，对外返回前剥离） */
+export interface StoredRecruitPost extends RecruitPost {
+  _openid: string;
+  applicantOpenids: string[];
+  tripJoinedOpenids?: string[];
+}
 
 interface Payload {
   action: string;
@@ -40,44 +48,56 @@ function maskSchoolName(university?: string, homeCity?: string, hideFull?: boole
 
 /**
  * 非学生浏览校内招募时，脱敏精确车次、校门/楼栋及数字门牌，保留城市与大方向
+ * （与 cloudfunctions/square/index.js maskCampusRoute 正则同源）
  */
 export function maskCampusRoute(routeText: string): string {
   if (!routeText) return '';
   return routeText
     .replace(/[GDZTCKY]\d{1,4}/gi, '约定班次')
     .replace(/([东西南北中]|\d+号?)(校?门|宿舍|公寓|楼|校区)/g, '校园集合点')
-    .replace(/\d+号(?:院|栋|单元|室|弄|巷)?/g, '校园周边')
+    .replace(/\d+\s*(号院|号楼|栋|单元|室|弄|巷|号(?!线))/g, '集合点')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
 
 /**
- * 视角脱敏：非学生用户浏览校内圈且非本人发布时，对路线与校名做只读副本脱敏
+ * 视角脱敏与隐私裁剪（P1-3 / P2-6）：
+ * - 非学生查看校内圈且非本人时，脱敏路线与校名
+ * - 所有场景均剥离 _openid / applicantOpenids / tripJoinedOpenids / authorSnapshot.openid，
+ *   改为下发派生状态 isMine / hasApplied
  */
 export function sanitizeRecruitForViewer(
   post: RecruitPost,
   viewerIdentity: UserIdentity,
   viewerOpenid: string
 ): RecruitPost {
-  const copy: RecruitPost = {
-    ...post,
-    habitTags: Array.isArray(post.habitTags) ? [...post.habitTags] : [],
-    applicantOpenids: Array.isArray(post.applicantOpenids) ? [...post.applicantOpenids] : [],
-    authorSnapshot: { ...post.authorSnapshot }
+  const isMine = Boolean(viewerOpenid && post._openid === viewerOpenid);
+  const hasApplied = Boolean(
+    viewerOpenid &&
+      Array.isArray(post.applicantOpenids) &&
+      post.applicantOpenids.includes(viewerOpenid)
+  );
+  const { openid: _snapOpenid, ...cleanSnap } = (post.authorSnapshot || {}) as RecruitAuthorSnapshot;
+  const shouldMask = post.scope === 'campus' && viewerIdentity !== 'student' && !isMine;
+  const {
+    _openid: _authorOpenid,
+    applicantOpenids: _applicants,
+    tripJoinedOpenids: _joinedViaRecruit,
+    ...restPost
+  } = post as StoredRecruitPost;
+
+  return {
+    ...restPost,
+    ...(shouldMask ? { routeText: maskCampusRoute(post.routeText), maskedForPublic: true } : {}),
+    isMine,
+    hasApplied,
+    authorSnapshot: shouldMask
+      ? {
+          ...cleanSnap,
+          schoolDisplay: `${cleanSnap.homeCity || '同城'}高校`
+        }
+      : cleanSnap
   };
-
-  if (
-    copy.scope === 'campus' &&
-    viewerIdentity !== 'student' &&
-    copy._openid !== viewerOpenid
-  ) {
-    const city = copy.authorSnapshot.homeCity || '同城';
-    copy.routeText = maskCampusRoute(copy.routeText);
-    copy.authorSnapshot.schoolDisplay = `${city}高校`;
-    copy.maskedForPublic = true;
-  }
-
-  return copy;
 }
 
 const isoOffset = (offsetHours: number) =>
@@ -90,7 +110,7 @@ const u5 = USERS[4];
 const u6 = USERS[5];
 const u7 = USERS[6];
 
-export const RECRUITS: RecruitPost[] = [
+export const RECRUITS: StoredRecruitPost[] = [
   // ---------- 校内圈（campus）----------
   {
     _id: 't_nj_carpool',
@@ -313,6 +333,40 @@ function buildAuthorSnapshotForMe(identity: UserIdentity): RecruitAuthorSnapshot
   };
 }
 
+/** 身份或隐私变更时同步名下 open/full 招募作者快照（P2-2） */
+export function syncAuthorRecruitsInMock(user: User): void {
+  const identity: UserIdentity = user.identity === 'student' ? 'student' : 'public';
+  const homeCity = user.socialProfile?.homeCity || user.travelProfile?.campusCity || '';
+  const schoolDisplay =
+    identity === 'student'
+      ? maskSchoolName(user.socialProfile?.university, homeCity, user.privacy?.hideSchoolFull)
+      : '';
+  const nextSnap: RecruitAuthorSnapshot = {
+    openid: user._openid,
+    nickname: user.nickname,
+    avatarUrl: user.avatarUrl,
+    identity,
+    schoolDisplay,
+    homeCity,
+    gradeOrRole: user.socialProfile?.gradeOrRole || '',
+    sleepStyle: user.socialProfile?.sleepStyle,
+    mbti: user.socialProfile?.mbti,
+    interestTags: [...(user.interestTags || [])],
+    budgetLevel: user.travelProfile?.budgetLevel,
+    trustProfile: user.trustProfile
+  };
+  const now = dayjs().toISOString();
+  RECRUITS.forEach((item) => {
+    if (item._openid !== user._openid) return;
+    if (item.status !== 'open' && item.status !== 'full') return;
+    item.authorSnapshot = { ...nextSnap };
+    if (identity !== 'student' && item.scope === 'campus') {
+      item.status = 'closed';
+      item.updatedAt = now;
+    }
+  });
+}
+
 export default function squareHandler(data: Payload) {
   const action = data?.action;
   const p = (data?.payload || {}) as Record<string, any>;
@@ -326,16 +380,10 @@ export default function squareHandler(data: Payload) {
       const keyword = typeof p.keyword === 'string' ? p.keyword.trim().toLowerCase() : '';
       const limit = typeof p.limit === 'number' && p.limit > 0 ? Math.min(p.limit, 100) : 50;
 
+      // counts 在 category / keyword 过滤前统计全量未关闭且未被拉黑的招募（与云端 square.list 同口径）
       const activeBase = RECRUITS.filter((item) => {
         if (item.status === 'closed') return false;
         if (blocked.includes(item._openid)) return false;
-        if (category && VALID_CATEGORIES.includes(category) && item.category !== category) {
-          return false;
-        }
-        if (keyword) {
-          const haystack = `${item.title} ${item.routeText} ${item.dateText}`.toLowerCase();
-          if (!haystack.includes(keyword)) return false;
-        }
         return true;
       });
 
@@ -344,17 +392,25 @@ export default function squareHandler(data: Payload) {
         public: activeBase.filter((item) => item.scope === 'public').length
       };
 
-      const scoped =
-        scope === 'campus' || scope === 'public'
-          ? activeBase.filter((item) => item.scope === scope)
-          : activeBase;
-
-      const list = scoped
+      const filtered = activeBase
+        .filter((item) => {
+          if (scope === 'campus' || scope === 'public') {
+            if (item.scope !== scope) return false;
+          }
+          if (category && VALID_CATEGORIES.includes(category) && item.category !== category) {
+            return false;
+          }
+          if (keyword) {
+            const haystack = `${item.title} ${item.routeText} ${item.dateText}`.toLowerCase();
+            if (!haystack.includes(keyword)) return false;
+          }
+          return true;
+        })
         .slice(0, limit)
         .map((item) => sanitizeRecruitForViewer(item, viewerIdentity, ME._openid));
 
       return delay({
-        list,
+        list: filtered,
         counts,
         viewerIdentity
       });
@@ -407,12 +463,14 @@ export default function squareHandler(data: Payload) {
       let tripId: string | undefined;
       if (typeof payload.tripId === 'string' && payload.tripId.trim()) {
         const candidateId = payload.tripId.trim();
-        const trip = TRIPS.find(
-          (t) => t._id === candidateId && !t.deletedAt && t.memberOpenids.includes(ME._openid)
-        );
-        if (trip) {
-          tripId = trip._id;
+        const trip = TRIPS.find((t) => t._id === candidateId && !t.deletedAt);
+        if (!trip) {
+          throw new Error('关联行程不存在');
         }
+        if (!trip.memberOpenids.includes(ME._openid)) {
+          throw new Error('仅行程成员可关联招募');
+        }
+        tripId = trip._id;
       }
 
       const habitTags = Array.isArray(payload.habitTags)
@@ -423,7 +481,7 @@ export default function squareHandler(data: Payload) {
         : [];
 
       const now = dayjs().toISOString();
-      const created: RecruitPost = {
+      const created: StoredRecruitPost = {
         _id: `rec_${Date.now()}`,
         _openid: ME._openid,
         scope,
@@ -485,6 +543,10 @@ export default function squareHandler(data: Payload) {
             .map((o) => USERS.find((u) => u._openid === o)?.avatarUrl || (o === ME._openid ? ME.avatarUrl : ''))
             .filter(Boolean);
           trip.updatedAt = dayjs().toISOString();
+          post.tripJoinedOpenids = post.tripJoinedOpenids || [];
+          if (!post.tripJoinedOpenids.includes(ME._openid)) {
+            post.tripJoinedOpenids.push(ME._openid);
+          }
         }
       }
 
@@ -505,6 +567,22 @@ export default function squareHandler(data: Payload) {
         post.status = 'open';
       }
       post.updatedAt = dayjs().toISOString();
+
+      const joinedViaRecruit = Array.isArray(post.tripJoinedOpenids) && post.tripJoinedOpenids.includes(ME._openid);
+      if (joinedViaRecruit) {
+        post.tripJoinedOpenids = post.tripJoinedOpenids!.filter((o) => o !== ME._openid);
+        if (post.tripId) {
+          const trip = TRIPS.find((t) => t._id === post.tripId && !t.deletedAt);
+          if (trip && trip.creatorOpenid !== ME._openid && trip.memberOpenids.includes(ME._openid)) {
+            trip.memberOpenids = trip.memberOpenids.filter((o) => o !== ME._openid);
+            trip.memberCount = trip.memberOpenids.length;
+            trip.memberAvatars = trip.memberOpenids
+              .map((o) => USERS.find((u) => u._openid === o)?.avatarUrl || (o === ME._openid ? ME.avatarUrl : ''))
+              .filter(Boolean);
+            trip.updatedAt = dayjs().toISOString();
+          }
+        }
+      }
 
       return delay(sanitizeRecruitForViewer(post, viewerIdentity, ME._openid));
     }

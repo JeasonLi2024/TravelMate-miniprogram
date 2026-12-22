@@ -332,9 +332,8 @@ const SquarePage: React.FC = () => {
       computeMatchScore(viewerSubject, buildTargetSubject(selectedPost));
     const trust = trustMetaOf(a.trustProfile);
     const remain = Math.max(0, selectedPost.needSpots - selectedPost.joinedCount);
-    const myOpenid = user?._openid || '';
-    const isMine = Boolean(myOpenid && selectedPost._openid === myOpenid);
-    const hasApplied = Boolean(myOpenid && selectedPost.applicantOpenids.includes(myOpenid));
+    const isMine = Boolean(selectedPost.isMine);
+    const hasApplied = Boolean(selectedPost.hasApplied);
     const isFull = selectedPost.status === 'full' || remain <= 0;
     const targetTripId = joinedTripIdHint || selectedPost.tripId || null;
 
@@ -658,9 +657,8 @@ const SquarePage: React.FC = () => {
           const a = post.authorSnapshot;
           const match = matchScoreMap[post._id];
           const remain = Math.max(0, post.needSpots - post.joinedCount);
-          const myOpenid = user?._openid || '';
-          const isMine = Boolean(myOpenid && post._openid === myOpenid);
-          const hasApplied = Boolean(myOpenid && post.applicantOpenids.includes(myOpenid));
+          const isMine = Boolean(post.isMine);
+          const hasApplied = Boolean(post.hasApplied);
           const isFull = post.status === 'full' || remain <= 0;
           const subtitle = formatAuthorSubtitle(post);
           const catLabel = getCategoryLabel(post.scope, post.category);

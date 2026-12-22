@@ -2,7 +2,7 @@
 // 高德 Web 服务 REST 直调（主源腾讯 + 备源高德 的备源实现）
 // 2026-11-28 S4 迁移：微信小程序 SDK（amap-wx.js + platform=WXJS）→ Web 服务 Key 直调。
 // 路线走 v5（/v5/direction/*），搜索走 v5（/v5/place/*），区划走 v3（/v3/config/district）。
-// 实测依据（A1~A14，docs/superpowers/specs/2026-11-28-map-api-call-reference.md §3.3）：
+// 实测依据（A1~A14，docs/specs/2026-11-28-map-api-call-reference.md §3.3）：
 //  - Web Key 携带 platform=WXJS 会报 10009 → 裸参数直调，禁带 SDK 标识参数
 //  - v5 耗时：driving/walking 在 paths[0].cost.duration；bicycling/electrobike 在顶层 duration
 //  - v5 transit 段内 steps[].polyline / buslines[].polyline 为 {polyline:"lng,lat;..."} 包裹对象

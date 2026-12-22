@@ -74,14 +74,18 @@ const GuideGeneratePage: React.FC = () => {
   /** B1-4：候选池预热防抖定时器 */
   const prewarmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** T12 偏好档案：饮食/排除项注入攻略偏好（无表单字段可显式选择，挂载时取一次） */
+  const userIdentity = useUserStore((s) => s.user?.identity);
+  const isPublic = userIdentity === 'public';
   const profile = useUserStore((s) => s.user?.travelProfile);
   const profilePrefs = profile
     ? Array.from(new Set([...(profile.dietary || []), ...(profile.avoid || [])]))
     : [];
   const campusHintParts: string[] = [];
-  if (profile?.hasStudentId) campusHintParts.push('学生证半价');
-  if (profile?.dormCurfew && profile.dormCurfew !== 'none') {
-    campusHintParts.push(`门禁 ${profile.dormCurfew}`);
+  if (!isPublic) {
+    if (profile?.hasStudentId) campusHintParts.push('学生证半价');
+    if (profile?.dormCurfew && profile.dormCurfew !== 'none') {
+      campusHintParts.push(`门禁 ${profile.dormCurfew}`);
+    }
   }
   const hasCampusHint = campusHintParts.length > 0;
 
@@ -184,9 +188,12 @@ const GuideGeneratePage: React.FC = () => {
         weatherBrief: weatherFullRef.current || undefined,
         campusProfile: profile
           ? {
-              hasStudentId: profile.hasStudentId,
-              dormCurfew: profile.dormCurfew,
-              companion: profile.companion,
+              hasStudentId: isPublic ? false : profile.hasStudentId,
+              dormCurfew: isPublic ? 'none' : profile.dormCurfew,
+              companion:
+                isPublic && (profile.companion === 'roommates' || profile.companion === 'club')
+                  ? undefined
+                  : profile.companion,
               campusCity: profile.campusCity
             }
           : undefined,

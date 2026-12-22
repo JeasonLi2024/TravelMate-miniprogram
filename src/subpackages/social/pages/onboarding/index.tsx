@@ -18,7 +18,8 @@ import {
   BUDGET_LEVELS,
   CAMPUS_HOT_CITIES,
   INTEREST_TAGS,
-  MIN_INTEREST_TAGS
+  MIN_INTEREST_TAGS,
+  normalizeBudgetLevel
 } from '@/utils/constants';
 import { SLEEP_STYLE_LABELS } from '@/utils/matchScore';
 import styles from './index.module.scss';
@@ -99,13 +100,13 @@ const OnboardingPage: React.FC = () => {
     setMbti((sp?.mbti || '').toUpperCase());
     setHideSchoolFull(Boolean(u.privacy?.hideSchoolFull));
 
+    const defaultBudget =
+      resolvedIdentity === 'student' ? DEFAULT_STUDENT_BUDGET : DEFAULT_PUBLIC_BUDGET;
     if (u.travelProfile?.budgetLevel) {
-      setBudgetLevel(u.travelProfile.budgetLevel);
+      setBudgetLevel(normalizeBudgetLevel(u.travelProfile.budgetLevel, defaultBudget));
       budgetTouchedRef.current = true;
     } else {
-      setBudgetLevel(
-        resolvedIdentity === 'student' ? DEFAULT_STUDENT_BUDGET : DEFAULT_PUBLIC_BUDGET
-      );
+      setBudgetLevel(defaultBudget);
     }
     if (u.travelProfile?.pace) {
       setPace(u.travelProfile.pace);
@@ -246,17 +247,28 @@ const OnboardingPage: React.FC = () => {
 
       await saveTags(selectedTags);
 
+      const prevCompanion = user?.travelProfile?.companion;
+      const sanitizedCompanion =
+        identity === 'public' && (prevCompanion === 'roommates' || prevCompanion === 'club')
+          ? undefined
+          : prevCompanion;
       const nextTravelProfile: TravelProfile = {
         ...(user?.travelProfile || {}),
         pace,
         budgetLevel,
         travelStyle: user?.travelProfile?.travelStyle || 'car_free',
+        ...(sanitizedCompanion ? { companion: sanitizedCompanion } : {}),
         campusCity: cleanCity || user?.travelProfile?.campusCity || '',
         hasStudentId: identity === 'student',
+        dormCurfew:
+          identity === 'public' ? 'none' : user?.travelProfile?.dormCurfew || '23:00',
         dietary: user?.travelProfile?.dietary || [],
         avoid: user?.travelProfile?.avoid || [],
         updatedAt: new Date().toISOString()
       };
+      if (identity === 'public' && !sanitizedCompanion && 'companion' in nextTravelProfile) {
+        delete nextTravelProfile.companion;
+      }
 
       try {
         await callFunction<User>('login', {

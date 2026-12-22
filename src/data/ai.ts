@@ -78,25 +78,21 @@ export function hashCoord(seedStr: string): { lat: number; lng: number } {
 
 let guideVariantSeq = 0;
 
+import { resolveCampusPromptFlags, type CampusPromptProfile } from '@/utils/campusPrompt';
+
 export function buildGuide(
   destination: string,
   days: number,
   variant = 0,
-  campusProfile?: {
-    hasStudentId?: boolean;
-    dormCurfew?: string;
-    companion?: string;
-    campusCity?: string;
-  }
+  campusProfile?: CampusPromptProfile,
+  budget = ''
 ): GuideData {
   const n = Math.max(1, Math.min(days || 3, 15));
-  const hasStudentId = campusProfile?.hasStudentId === true;
-  const curfew =
-    campusProfile?.dormCurfew && campusProfile.dormCurfew !== 'none'
-      ? campusProfile.dormCurfew
-      : '';
-  const isCampusGroup =
-    campusProfile?.companion === 'roommates' || campusProfile?.companion === 'club';
+  const { isStudentFriendly, curfew, isCampusGroup } = resolveCampusPromptFlags(
+    budget,
+    campusProfile
+  );
+  const hasStudentId = isStudentFriendly;
 
   const dayNames = ['老城深度漫游', '经典地标一日', '近郊自然探秘', '人文与市集', '慢节奏收尾'];
   const morningSpots = [
@@ -139,7 +135,7 @@ export function buildGuide(
       i % 2 === 1
         ? hasStudentId
           ? '免费（学生证免票/免预约）'
-          : '免费（凭学生证部分免票）'
+          : '免费'
         : hasStudentId
           ? '约 20 元（学生证半价）'
           : '约 40 元';

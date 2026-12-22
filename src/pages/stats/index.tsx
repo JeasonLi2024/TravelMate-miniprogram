@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text } from '@tarojs/components';
 import Taro, { useRouter } from '@tarojs/taro';
-import Empty from '@/components/Empty';
 import SectionTitle from '@/components/SectionTitle';
 import Icon, { type IconName } from '@/components/Icon';
 import { statsApi } from '@/services/api';

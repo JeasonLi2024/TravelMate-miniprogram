@@ -54,7 +54,7 @@ const DiscoverPage: React.FC = () => {
     Taro.navigateTo({ url: `/pages/trip/create?template=${key}` });
   const goTheme = (theme: PublicTripTheme) =>
     Taro.navigateTo({
-      url: `/pages/trip/create?city=${encodeURIComponent(theme.defaultCity)}&days=${theme.days}&name=${encodeURIComponent(theme.label)}`
+      url: `/pages/trip/create?city=${encodeURIComponent(theme.defaultCity)}&days=${theme.days}&title=${encodeURIComponent(`${theme.label} · ${theme.defaultCity}${theme.days}日`)}`
     });
 
   // 预设标签带专属图标；自定义标签回退通用 tag 图标（AGENTS 1.4 禁 emoji）

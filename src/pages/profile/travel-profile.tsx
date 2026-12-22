@@ -3,7 +3,7 @@ import { View, Text, Input } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
-import { BUDGET_LEVELS, BLINDBOX_EXCLUDES, CAMPUS_HOT_CITIES } from '@/utils/constants';
+import { BUDGET_LEVELS, BLINDBOX_EXCLUDES, CAMPUS_HOT_CITIES, normalizeBudgetLevel } from '@/utils/constants';
 import { callFunction } from '@/services/cloud';
 import { useUserStore } from '@/stores/user';
 import type { TravelCompanion, TravelPace, TravelStyle, User } from '@/types';
@@ -66,12 +66,12 @@ const TravelProfilePage: React.FC = () => {
   useDidShow(() => {
     ensureLogin()
       .then((u) => {
+        const defaultBudget =
+          u.identity === 'public' ? BUDGET_LEVELS[2].label : BUDGET_LEVELS[1].label;
         const p = u.travelProfile;
         if (!p) {
           setPace(DEFAULT_PACE);
-          setBudgetLevel(
-            u.identity === 'public' ? BUDGET_LEVELS[2].label : BUDGET_LEVELS[1].label
-          );
+          setBudgetLevel(defaultBudget);
           setTravelStyle(DEFAULT_STYLE);
           setCompanion(undefined);
           setCampusCity(u.socialProfile?.homeCity || '');
@@ -82,7 +82,7 @@ const TravelProfilePage: React.FC = () => {
           return;
         }
         setPace(p.pace);
-        setBudgetLevel(p.budgetLevel);
+        setBudgetLevel(normalizeBudgetLevel(p.budgetLevel, defaultBudget));
         setTravelStyle(p.travelStyle);
         setCompanion(p.companion);
         setCampusCity(p.campusCity || u.socialProfile?.homeCity || '');

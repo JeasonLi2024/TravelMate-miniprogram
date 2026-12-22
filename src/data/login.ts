@@ -2,6 +2,7 @@
 // Mock：login 云函数（login / saveTags / updateProfile）
 // ============================================
 import { ME, USERS } from './_db';
+import { syncAuthorRecruitsInMock } from './square';
 import type { User, UserIdentity } from '@/types';
 
 interface Payload {
@@ -82,6 +83,7 @@ export default function loginHandler(data: Payload) {
         ...payload.privacy
       };
     }
+    syncAuthorRecruitsInMock(ME);
     return delay({ ...ME });
   }
 

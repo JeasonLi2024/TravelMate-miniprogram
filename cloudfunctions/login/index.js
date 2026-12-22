@@ -149,9 +149,12 @@ exports.main = async (event) => {
       if (payload.dormCurfew !== undefined && !DORM_CURFEWS.includes(payload.dormCurfew)) {
         return { code: 1, message: '偏好参数不合法', data: null };
       }
-      const budgetLevel = typeof payload.budgetLevel === 'string' ? payload.budgetLevel.trim() : '';
-      if (!budgetLevel || budgetLevel.length > 20) {
-        return { code: 1, message: '偏好参数不完整', data: null };
+      const ALLOWED_BUDGETS = ['极限特种兵', '学生穷游', '经济穷游', '舒适出行'];
+      const LEGACY_BUDGET_MAP = { 轻奢度假: '舒适出行', 不设上限: '舒适出行' };
+      const rawBudget = typeof payload.budgetLevel === 'string' ? payload.budgetLevel.trim() : '';
+      const budgetLevel = LEGACY_BUDGET_MAP[rawBudget] || rawBudget;
+      if (!ALLOWED_BUDGETS.includes(budgetLevel)) {
+        return { code: 1, message: '预算档位不合法', data: null };
       }
       /**
        * 饮食/排除项清洗：字符串数组 → 去首尾空白 → 限 12 字 → 去重 → 上限 10 个
@@ -379,20 +382,24 @@ exports.main = async (event) => {
       const after = await usersCol.where({ _openid: OPENID }).limit(1).get();
       const latestUser = after.data[0] || null;
 
-      // 异步最佳努力同步：刷新用户名下 open 状态 recruits 的 authorSnapshot
+      // 异步最佳努力同步：刷新用户名下仍可见（open / full）recruits 的 authorSnapshot；切为大众时关闭校内招募
       if (latestUser) {
         try {
           const sp = latestUser.socialProfile || {};
           const priv = latestUser.privacy || {};
+          const nextIdentity = latestUser.identity === 'student' ? 'student' : 'public';
           const resolvedHomeCity = sp.homeCity || '';
-          const schoolDisplay = sp.university
-            ? (priv.hideSchoolFull ? `${resolvedHomeCity || '同城'}高校` : sp.university)
-            : '';
+          const schoolDisplay =
+            nextIdentity === 'student' && sp.university
+              ? priv.hideSchoolFull
+                ? `${resolvedHomeCity || '同城'}高校`
+                : sp.university
+              : '';
           const authorSnapshot = {
             openid: OPENID,
             nickname: latestUser.nickname || '',
             avatarUrl: latestUser.avatarUrl || '',
-            identity: latestUser.identity || 'public',
+            identity: nextIdentity,
             schoolDisplay,
             homeCity: resolvedHomeCity,
             gradeOrRole: sp.gradeOrRole || '',
@@ -406,8 +413,14 @@ exports.main = async (event) => {
           };
           await db
             .collection('recruits')
-            .where({ _openid: OPENID, status: 'open' })
+            .where({ _openid: OPENID, status: _.in(['open', 'full']) })
             .update({ data: { authorSnapshot: _.set(authorSnapshot) } });
+          if (nextIdentity !== 'student') {
+            await db
+              .collection('recruits')
+              .where({ _openid: OPENID, scope: 'campus', status: _.in(['open', 'full']) })
+              .update({ data: { status: 'closed', updatedAt: now } });
+          }
         } catch (syncErr) {
           console.warn(
             '[login.updateSocialProfile] 同步 recruits authorSnapshot 失败',

@@ -109,15 +109,15 @@
 - 按阶段推进，每阶段结束必须测试验证后再继续；不确定的问题先查官方文档，并加载对应的地图开发技能：
   - **腾讯地图服务**（主源）：`tencentmap-jsapi-gl-skill`、`tencentmap-miniprogram-skill`、`tencentmap-webservice-skill`（已全局安装）。
   - **高德地图服务**（备源）：`amap-jsapi-skill`、`amap-lbs-skill`（已全局安装）。
-    - `amap-jsapi-skill`：高德官方 JSAPI v2.0 (WebGL) 技能（SKILL.md + references/ 场景与 API 参考）。它同时对应 clawhub 的 `@lbs-amap/amap-jsapi-skill` 与高德官网 [JS API SKILL](https://lbs.amap.com/api/skill/developer-skills/jsapi-skills)（两者为官方发布的同一套包，本地合并安装为一份）。
+    - `amap-jsapi-skill`：高德官方 JSAPI v2.0 (WebGL) 技能（SKILL.md + references/ 场景与 API 参考），对应高德官网发布的 [高德官方 JS API SKILL](https://lbs.amap.com/api/skill/developer-skills/jsapi-skills)。
     - `amap-lbs-skill`：高德官方地图综合服务技能（POI 搜索 / 路径规划 / 旅游规划 / 热力图，含 `scripts/` 脚本，依赖 `AMAP_WEBSERVICE_KEY` 环境变量）。
 
 ### 验证方式（微信开发者工具）
 
-- 优先使用 `wechatide-skill`（要求非沙箱执行）；不可用时回退到项目既有路径：`D:\微信web开发者工具\cli.bat open` → `cli.bat auto --auto-port 9420` → `miniprogram-automator` 脚本，三步**必须在同一条命令里串行执行**（IDE 会随命令结束而退出），首次连接可能失败，脚本内重试。
+- 优先使用微信开发者工具 CLI 或自动化脚本；项目既有路径：`D:\微信web开发者工具\cli.bat open` → `cli.bat auto --auto-port 9420` → `miniprogram-automator` 脚本，三步**必须在同一条命令里串行执行**（IDE 会随命令结束而退出），首次连接可能失败，脚本内重试。
 - 页面断言优先读页面数据（`page.data()` 中 map 节点的 `polyline` / `markers` 实际传参），截图作为辅助。
 - 自动化选择器带 CSS-module 哈希类名：从 `dist/**/*.wxss` 里查编译后的类名（如 `.interests-module__addBtn___cyNNY`），再交给 `automation_element_action`；`simulator_open_page` 的参数名是 `--page`。
-- 云函数可用 CloudBase MCP 直接部署（本环境已登录并自动绑定 env `cloud1-d3gzdlhfm7897bdd6`）：`manageFunctions(action: 'updateFunctionCode', functionName, functionRootPath: '<项目>/cloudfunctions')`，部署后用 `queryFunctions(action: 'getFunctionDetail')` 核对 CodeInfo；数据库用 `readNoSqlDatabaseContent(collectionName: 'users', ...)` 抽查落库。
+- 云函数可通过云开发控制台或 CLI 部署（当前绑定环境 `cloud1-d3gzdlhfm7897bdd6`，云函数目录 `<项目>/cloudfunctions`），部署后核对云端函数代码状态，并在数据库控制台或查询工具中抽查落库结果。
 - 自动化 `evaluate` 里给 `wx.navigateTo` 传 `events` 会报「An object could not be cloned」，事件通道类流程要从应用真实入口触发。
 - `build:weapp` 与 `build:h5` 共用 `dist/`，互相覆盖：DevTools 验证前必须**最后构建的是 weapp**。
 - 跑过 H5 构建后，DevTools 的项目文件清单会残留 H5 chunk（`dist/js/*.js`）不清盘：预览 / 真机调试 / 上传时把残留文件计入主包（实际 1070KB 可虚增至 2318KB 超限），或直接报 `ENOENT … dist\js\xxx.js` 打包失败。`debug_clear_cache` 的 cleanCompileCache / cleanProjectFileListCache 都清不掉内存清单，**必须 `close_project_window` 后重新 `open_project_window`**（pkg-compress-lazyload，2026-12-04 实证）。

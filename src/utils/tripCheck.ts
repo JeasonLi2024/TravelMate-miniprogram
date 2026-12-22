@@ -4,6 +4,7 @@
 // 输入：行程 + 行程项 + 偏好档案 + 可选路线矩阵结果 + 可选天气提示
 // 输出：TripCheckReport（总分 / 六维度剩余分 / 定位到天的问题列表）
 // ============================================
+import { normalizeBudgetLevel } from './constants';
 import { haversineDistance } from './geo';
 import type { SegmentInfo } from './routematrix';
 import type {
@@ -64,7 +65,8 @@ const DAY_TOTAL_MINUTES_WARN = 600;
 
 /** 预算：住宿单晚估算与展示标签（trip 无 budget 字段时按档位估算） */
 export function hotelPerNightForBudget(budgetLevel?: string): { price: number; label: string } {
-  switch (budgetLevel) {
+  const level = normalizeBudgetLevel(budgetLevel, budgetLevel || '');
+  switch (level) {
     case '极限特种兵':
       return { price: 80, label: '青旅拼房' };
     case '学生穷游':
@@ -76,14 +78,13 @@ export function hotelPerNightForBudget(budgetLevel?: string): { price: number; l
   }
 }
 
-/** 预算档位（src/utils/constants BUDGET_LEVELS）desc 标注的是「人均全程」区间上界：
- *  经济穷游 1500 以内 / 舒适出行 1500-4000 / 轻奢度假 4000-8000 / 不设上限（跳过检查） */
+/** 预算档位（src/utils/constants BUDGET_LEVELS）desc 标注的是「人均全程」区间上界；
+ *  历史档位「轻奢度假 / 不设上限」经 normalizeBudgetLevel 统一映射到「舒适出行」 */
 const BUDGET_LEVEL_TRIP_CAP: Record<string, number> = {
   极限特种兵: 300,
   学生穷游: 800,
   经济穷游: 1500,
-  舒适出行: 4000,
-  轻奢度假: 8000
+  舒适出行: 4000
 };
 /** 预算超 20% warn / 超 50% fail */
 const BUDGET_WARN_RATIO = 1.2;
@@ -92,7 +93,7 @@ const BUDGET_FAIL_RATIO = 1.5;
 const STUDENT_DISCOUNT_HINT = /学生|半价|免票|免费/;
 
 /** 预约：名称命中关键词且 note 未提示预约 → remind */
-const BOOKING_KEYWORDS = /博物馆|纪念馆|美术馆|科技馆|高校|大学/;
+const BOOKING_KEYWORDS = /博物馆|博物院|纪念馆|美术馆|科技馆|高校|大学/;
 const BOOKING_NOTE_HINT = /预约/;
 
 /** 天气：出发日有雨且当日户外项（sight）> 2 → remind */
@@ -399,9 +400,14 @@ function checkBudget(
   const nights = Math.max(0, dayCount - 1);
   const hotel = hotelPerNightForBudget(profile.budgetLevel);
   const hotelCost = tripBudget != null ? 0 : nights * hotel.price;
+  const normalizedBudget = normalizeBudgetLevel(profile.budgetLevel, '');
   const cap =
-    tripBudget != null ? tripBudget : BUDGET_LEVEL_TRIP_CAP[profile.budgetLevel];
-  // 「不设上限」或未识别的档位标签 → 跳过
+    tripBudget != null
+      ? tripBudget
+      : normalizedBudget
+        ? BUDGET_LEVEL_TRIP_CAP[normalizedBudget]
+        : undefined;
+  // 未识别的档位标签 → 跳过
   if (typeof cap !== 'number' || cap <= 0) return;
 
   let total = 0;

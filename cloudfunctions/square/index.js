@@ -36,7 +36,9 @@ function maskCampusRoute(routeText) {
   return raw
     .replace(/[GDZTCKY]\d{1,4}/gi, '约定班次')
     .replace(/([东西南北中]|\d+号?)(校?门|宿舍|公寓|楼|校区)/g, '校园集合点')
-    .replace(/\d+\s*(号院|号楼|栋|单元|室|弄|巷|号(?!线))/g, '集合点');
+    .replace(/\d+\s*(号院|号楼|栋|单元|室|弄|巷|号(?!线))/g, '集合点')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 }
 
 /**
@@ -75,20 +77,35 @@ function buildAuthorSnapshot(user, openid) {
  */
 function sanitizeRecruitForViewer(doc, viewerIdentity, viewerOpenid) {
   if (!doc) return doc;
-  if (doc.scope === 'campus' && viewerIdentity !== 'student' && doc._openid !== viewerOpenid) {
-    const snap =
-      doc.authorSnapshot && typeof doc.authorSnapshot === 'object' ? doc.authorSnapshot : {};
-    return {
-      ...doc,
-      routeText: maskCampusRoute(doc.routeText),
-      authorSnapshot: {
-        ...snap,
-        schoolDisplay: `${snap.homeCity || '同城'}高校`
-      },
-      maskedForPublic: true
-    };
-  }
-  return doc;
+  const isMine = Boolean(viewerOpenid && doc._openid === viewerOpenid);
+  const hasApplied = Boolean(
+    viewerOpenid &&
+      Array.isArray(doc.applicantOpenids) &&
+      doc.applicantOpenids.includes(viewerOpenid)
+  );
+  const snap =
+    doc.authorSnapshot && typeof doc.authorSnapshot === 'object' ? doc.authorSnapshot : {};
+  const { openid: _snapOpenid, ...cleanSnap } = snap;
+  const shouldMask = doc.scope === 'campus' && viewerIdentity !== 'student' && !isMine;
+  const {
+    _openid: _authorOpenid,
+    applicantOpenids: _applicants,
+    tripJoinedOpenids: _joinedViaRecruit,
+    ...restDoc
+  } = doc;
+
+  return {
+    ...restDoc,
+    ...(shouldMask ? { routeText: maskCampusRoute(doc.routeText), maskedForPublic: true } : {}),
+    isMine,
+    hasApplied,
+    authorSnapshot: shouldMask
+      ? {
+          ...cleanSnap,
+          schoolDisplay: `${cleanSnap.homeCity || '同城'}高校`
+        }
+      : cleanSnap
+  };
 }
 
 /**
@@ -270,7 +287,11 @@ exports.main = async (event) => {
         updatedAt: timestamp
       };
       const added = await recruitsCol.add({ data: doc });
-      return { code: 0, message: 'ok', data: { ...doc, _id: added._id } };
+      return {
+        code: 0,
+        message: 'ok',
+        data: sanitizeRecruitForViewer({ ...doc, _id: added._id }, viewerIdentity, OPENID)
+      };
     }
 
     // ---- 3. 申请加入招募（含联动入队） ----
@@ -300,7 +321,10 @@ exports.main = async (event) => {
         return {
           code: 0,
           message: 'ok',
-          data: { post, joinedTripId: post.tripId || null }
+          data: {
+            post: sanitizeRecruitForViewer(post, viewerIdentity, OPENID),
+            joinedTripId: post.tripId || null
+          }
         };
       }
       if (post.status !== 'open') {
@@ -353,11 +377,18 @@ exports.main = async (event) => {
             joinedTripId = updated.tripId;
             const memberOpenids = Array.isArray(trip.memberOpenids) ? trip.memberOpenids : [];
             if (!memberOpenids.includes(OPENID)) {
+              const nextMembers = [...memberOpenids, OPENID];
               await tripsCol.doc(updated.tripId).update({
                 data: {
-                  memberOpenids: _.addToSet(OPENID),
-                  memberCount: _.inc(1),
+                  memberOpenids: _.set(nextMembers),
+                  memberCount: nextMembers.length,
                   updatedAt: now()
+                }
+              });
+              // 记录由本招募带入的成员，取消申请时只退出这部分成员，不误删原本同行成员
+              await recruitsCol.doc(recruitId).update({
+                data: {
+                  tripJoinedOpenids: _.addToSet(OPENID)
                 }
               });
             }
@@ -371,19 +402,23 @@ exports.main = async (event) => {
         code: 0,
         message: 'ok',
         data: {
-          post: updated,
+          post: sanitizeRecruitForViewer(updated, viewerIdentity, OPENID),
           joinedTripId
         }
       };
     }
 
-    // ---- 4. 取消申请 ----
+    // ---- 4. 取消申请（联动退出由本招募带入的行程成员） ----
     if (action === 'cancelApply') {
       const recruitId = typeof payload.recruitId === 'string' ? payload.recruitId.trim() : '';
       if (!recruitId) {
         return { code: 1, message: '缺少 recruitId', data: null };
       }
-      const postRes = await recruitsCol.doc(recruitId).get().catch(() => null);
+      const [me, postRes] = await Promise.all([
+        getUserDoc(OPENID),
+        recruitsCol.doc(recruitId).get().catch(() => null)
+      ]);
+      const viewerIdentity = (me && me.identity) === 'student' ? 'student' : 'public';
       const post = postRes && postRes.data;
       if (!post) {
         return { code: 1, message: '招募不存在', data: null };
@@ -407,23 +442,53 @@ exports.main = async (event) => {
             ? 'full'
             : 'open';
       const syncedAt = now();
+      const joinedViaRecruit = Array.isArray(afterPost.tripJoinedOpenids)
+        ? afterPost.tripJoinedOpenids.includes(OPENID)
+        : false;
       await recruitsCol.doc(recruitId).update({
         data: {
           joinedCount: nextCount,
           status: nextStatus,
+          ...(joinedViaRecruit ? { tripJoinedOpenids: _.pull(OPENID) } : {}),
           updatedAt: syncedAt
         }
       });
 
+      if (joinedViaRecruit && afterPost.tripId) {
+        try {
+          const tripRes = await tripsCol.doc(afterPost.tripId).get().catch(() => null);
+          const trip = tripRes && tripRes.data;
+          if (trip && !trip.deletedAt && trip.creatorOpenid !== OPENID) {
+            const memberOpenids = Array.isArray(trip.memberOpenids) ? trip.memberOpenids : [];
+            if (memberOpenids.includes(OPENID)) {
+              const nextMembers = memberOpenids.filter((o) => o !== OPENID);
+              await tripsCol.doc(afterPost.tripId).update({
+                data: {
+                  memberOpenids: _.set(nextMembers),
+                  memberCount: nextMembers.length,
+                  updatedAt: now()
+                }
+              });
+            }
+          }
+        } catch (e) {
+          console.warn('[square.cancelApply] 联动退出行程失败', afterPost.tripId, e && e.message);
+        }
+      }
+
       return {
         code: 0,
         message: 'ok',
-        data: {
-          ...afterPost,
-          joinedCount: nextCount,
-          status: nextStatus,
-          updatedAt: syncedAt
-        }
+        data: sanitizeRecruitForViewer(
+          {
+            ...afterPost,
+            joinedCount: nextCount,
+            status: nextStatus,
+            updatedAt: syncedAt
+          },
+          viewerIdentity,
+          OPENID
+        )
       };
     }
 
@@ -433,7 +498,11 @@ exports.main = async (event) => {
       if (!recruitId) {
         return { code: 1, message: '缺少 recruitId', data: null };
       }
-      const postRes = await recruitsCol.doc(recruitId).get().catch(() => null);
+      const [me, postRes] = await Promise.all([
+        getUserDoc(OPENID),
+        recruitsCol.doc(recruitId).get().catch(() => null)
+      ]);
+      const viewerIdentity = (me && me.identity) === 'student' ? 'student' : 'public';
       const post = postRes && postRes.data;
       if (!post) {
         return { code: 1, message: '招募不存在', data: null };
@@ -442,7 +511,7 @@ exports.main = async (event) => {
         return { code: 1, message: '仅发起人可关闭招募', data: null };
       }
       if (post.status === 'closed') {
-        return { code: 0, message: 'ok', data: post };
+        return { code: 0, message: 'ok', data: sanitizeRecruitForViewer(post, viewerIdentity, OPENID) };
       }
       const closedAt = now();
       await recruitsCol.doc(recruitId).update({
@@ -454,11 +523,15 @@ exports.main = async (event) => {
       return {
         code: 0,
         message: 'ok',
-        data: {
-          ...post,
-          status: 'closed',
-          updatedAt: closedAt
-        }
+        data: sanitizeRecruitForViewer(
+          {
+            ...post,
+            status: 'closed',
+            updatedAt: closedAt
+          },
+          viewerIdentity,
+          OPENID
+        )
       };
     }
 

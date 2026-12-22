@@ -67,10 +67,7 @@ interface EditDay {
   geoViolations?: string[];
 }
 
-const emptyDay = (dayIndex: number): EditDay => ({
-  dayIndex,
-  slots: SLOT_ORDER.map((timeSlot) => ({ timeSlot, items: [] }))
-});
+/** 日期区块校验字段（恢复历史 / refine 共用） */
 
 const dayGeoFields = (day: GuideDay) => ({
   area: day.area,
@@ -763,7 +760,23 @@ const GuideViewPage: React.FC = () => {
           geoViolations: d.geoViolations,
           slots: d.slots.map((s) => ({
             timeSlot: s.timeSlot,
-            items: s.items.map((it) => byRef.get(it) || it)
+            items: s.items.map((it) => {
+              const resolved = byRef.get(it) || it;
+              return {
+                poiName: resolved.poiName,
+                type: resolved.type as PoiType,
+                estMinutes: resolved.estMinutes,
+                costEstimate: resolved.costEstimate ?? '',
+                note: resolved.note,
+                poiQuery: resolved.poiQuery,
+                poiId: resolved.poiId,
+                category: resolved.category,
+                adcode: resolved.adcode,
+                grounded: resolved.grounded,
+                lat: resolved.lat,
+                lng: resolved.lng
+              };
+            })
           }))
         })),
         budgetSummary: guideDraft?.budgetSummary || '',

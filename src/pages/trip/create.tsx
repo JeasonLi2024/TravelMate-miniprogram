@@ -69,6 +69,7 @@ const TripCreatePage: React.FC = () => {
   const refId = router.params.refId || '';
   const budgetParam = decodeURIComponent(router.params.budget || '');
   const daysParam = Number(router.params.days || 0);
+  const titleParam = decodeURIComponent(router.params.title || '').trim();
   const templateParam = (router.params.template || '') as TemplateKey;
 
   /** 模板卡片数据（计算建议日期与默认标题） */
@@ -84,9 +85,11 @@ const TripCreatePage: React.FC = () => {
     daysParam > 0
       ? dayjs(defaultStart).add(daysParam - 1, 'day').format('YYYY-MM-DD')
       : defaultStart;
-  const defaultTitle = cityParam
-    ? `${cityParam}${daysParam > 0 ? ` · ${daysParam}日行` : '出发计划'}`
-    : '';
+  const defaultTitle = titleParam
+    ? titleParam.slice(0, TRIP_TITLE_MAX)
+    : cityParam
+      ? `${cityParam}${daysParam > 0 ? ` · ${daysParam}日行` : '出发计划'}`
+      : '';
 
   let initTitle = defaultTitle;
   let initStart = defaultStart;

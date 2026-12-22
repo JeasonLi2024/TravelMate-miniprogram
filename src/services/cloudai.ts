@@ -13,6 +13,7 @@ import { buildCandidatePool, poolFind, poolPickAlternatives, type CandidatePool 
 import { runGeoCheck } from '../utils/geoCheck';
 import { haversineDistance } from '../utils/geo';
 import { SEGMENT_MODE_RULES, CANDIDATE_POOL_RULES } from '../utils/constants';
+import { buildCampusPromptNote, type CampusPromptProfile } from '../utils/campusPrompt';
 import { buildGuide, refineGuideMock, buildPlanBMock } from '@/data/ai';
 import type {
   CityGeoContext,
@@ -25,38 +26,7 @@ import type {
   TravelStyle
 } from '@/types';
 
-/** 校园上下文（端侧 AI prompt 与 H5 mock 共用） */
-export interface CampusPromptProfile {
-  hasStudentId?: boolean;
-  dormCurfew?: string;
-  companion?: string;
-  campusCity?: string;
-}
-
-/** 构造校园场景约束文本（学生证半价/青旅、宿舍门禁、室友/社团同行） */
-function buildCampusPromptNote(budget: string, campusProfile?: CampusPromptProfile): string {
-  const notes: string[] = [];
-  if (
-    campusProfile?.hasStudentId === true ||
-    budget === '极限特种兵' ||
-    budget === '学生穷游'
-  ) {
-    notes.push(
-      '学生友好要求：景点优先标注学生证半价或免票政策，住宿优先青旅床位或高校周边平价民宿，餐食侧重高性价比本地小吃。'
-    );
-  }
-  if (campusProfile?.dormCurfew && campusProfile.dormCurfew !== 'none') {
-    notes.push(
-      `宿舍门禁要求：晚间行程与返程需控制在 ${campusProfile.dormCurfew} 门禁前结束，避免深夜远途折返。`
-    );
-  }
-  if (campusProfile?.companion === 'roommates') {
-    notes.push('同行构成：室友/宿舍结伴（适合 AA 平摊与聚餐夜聊）。');
-  } else if (campusProfile?.companion === 'club') {
-    notes.push('同行构成：社团/班级团建（适合破冰互动、团队合影与交通集中）。');
-  }
-  return notes.join('\n');
-}
+export { buildCampusPromptNote, type CampusPromptProfile };
 
 const isWeapp = process.env.TARO_ENV === 'weapp';
 /** 体验模型（免 key，控制台开通 AI 服务后可用；可用 env 无法注入端侧，常量按需调整） */
@@ -1078,8 +1048,8 @@ type AiGuidePayload = {
 async function aiGuideCore(payload: AiGuidePayload): Promise<GuideData> {
   const { destination, days } = payload;
   if (!isWeapp) {
-    // H5：mock 直出（含演示坐标）
-    return buildGuide(destination, days, 0, payload.campusProfile);
+    // H5：mock 直出（含演示坐标，与端侧 AI 共用 resolveCampusPromptFlags 触发口径）
+    return buildGuide(destination, days, 0, payload.campusProfile, payload.budget);
   }
   const style: TravelStyle = payload.travelStyle === 'self_drive' ? 'self_drive' : 'car_free';
   const onStage = payload.onStage;

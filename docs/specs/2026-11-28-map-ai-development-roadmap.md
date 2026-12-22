@@ -291,7 +291,7 @@ flowchart LR
 1. **立 spec**。在 `.trae/specs/<change-id>/` 下建 `spec.md`、`tasks.md`、`checklist.md`，格式参照现有的 [optimize-map-service](../../../.trae/specs/optimize-map-service/spec.md)。把本阶段的「验收」逐条搬进 checklist。
 2. **实现**。硬约束来自 AGENTS.md：调用方只面向 `poisearch.ts` 与 `routematrix.ts`，页面不直接 import `qqmap.ts`、`amap.ts`；地图属性全部 `useMemo`；颜色与间距只引用设计令牌；不使用 emoji；`catch` 里写 `console.error`。
 3. **构建与类型检查**。`npm run build:weapp`、`npm run build:h5` 通过；`npx tsc --noEmit` 改动文件零新增错误。Taro 构建不做类型检查，这一步不能省。
-4. **开发者工具实测**。优先用 `wechatide-skill`；不可用时按 `cli.bat open` → `cli.bat auto --auto-port 9420` → `miniprogram-automator` 脚本的顺序，三步在同一条命令里串行执行。断言优先读页面数据（`page.data()` 里地图节点的 `polyline`、`markers`），截图作为辅助。
+4. **开发者工具实测**。使用微信开发者工具 CLI 自动化（按 `cli.bat open` → `cli.bat auto --auto-port 9420` → `miniprogram-automator` 脚本的顺序，三步在同一条命令里串行执行）。断言优先读页面数据（`page.data()` 里地图节点的 `polyline`、`markers`），截图作为辅助。
 5. **收尾**。勾选 checklist；更新设计文档的状态行；新做的实测回填到实测文档。
 
 ### 5.2 各阶段的 change-id 与触达范围

@@ -32,8 +32,8 @@ const COLLECTIONS = [
 /**
  * 索引声明（2026-12-02 依据云函数查询形态全量梳理；已在环境 cloud1-d3gzdlhfm7897bdd6 执行生效）。
  * wx-server-sdk 不提供索引管理 API，本清单是索引的权威声明：
- * 重建环境 / 新环境时，按此清单在控制台或通过 CloudBase MCP（writeNoSqlDatabaseStructure
- * 的 CreateIndexes，字段格式一致）执行；改动查询形态时同步维护本清单。
+ * 重建环境 / 新环境时，按此清单通过云开发控制台或云开发 CLI 执行索引创建
+ * （字段格式与云开发索引结构一致）；改动查询形态时同步维护本清单。
  * unique 约束说明：users._openid 一账号一档案；stories/videopacks.tripId 一出行一篇（覆盖式 upsert 兜底）。
  */
 const INDEXES = [

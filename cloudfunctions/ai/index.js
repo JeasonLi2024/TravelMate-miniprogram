@@ -390,7 +390,9 @@ exports.main = async (event) => {
       let prefNote = '';
       try {
         const found = await usersCol.where({ _openid: OPENID }).limit(1).get();
-        const tp = found.data[0] && found.data[0].travelProfile;
+        const userDoc = found.data[0];
+        const isPublic = userDoc && userDoc.identity === 'public';
+        const tp = userDoc && userDoc.travelProfile;
         if (tp && typeof tp === 'object') {
           const PACE_LABELS = { relaxed: '轻松', moderate: '适中', intense: '紧凑' };
           const COMPANION_LABELS = {
@@ -405,16 +407,22 @@ exports.main = async (event) => {
           const parts = [];
           if (tp.pace && PACE_LABELS[tp.pace]) parts.push(`节奏${PACE_LABELS[tp.pace]}`);
           if (tp.budgetLevel) parts.push(`预算档${String(tp.budgetLevel)}`);
-          if (tp.companion && COMPANION_LABELS[tp.companion]) {
-            parts.push(`同行构成${COMPANION_LABELS[tp.companion]}`);
+          const companionKey =
+            isPublic && (tp.companion === 'roommates' || tp.companion === 'club')
+              ? undefined
+              : tp.companion;
+          if (companionKey && COMPANION_LABELS[companionKey]) {
+            parts.push(`同行构成${COMPANION_LABELS[companionKey]}`);
           }
           if (tp.campusCity && String(tp.campusCity).trim()) {
-            parts.push(`出发高校所在城市${String(tp.campusCity).trim()}`);
+            parts.push(
+              `${isPublic ? '出发城市' : '出发高校所在城市'}${String(tp.campusCity).trim()}`
+            );
           }
-          if (tp.hasStudentId === true) {
+          if (!isPublic && tp.hasStudentId === true) {
             parts.push('持有学生证，优先推荐对学生免票或半价的高性价比目的地');
           }
-          if (tp.dormCurfew && tp.dormCurfew !== 'none') {
+          if (!isPublic && tp.dormCurfew && tp.dormCurfew !== 'none') {
             parts.push(`宿舍门禁${String(tp.dormCurfew)}`);
           }
           if (Array.isArray(tp.dietary) && tp.dietary.length) {
@@ -504,25 +512,29 @@ exports.main = async (event) => {
       // 校园偏好安全注入（独立 try/catch，读取失败不阻断抽取）
       let campusBlindboxNote = '';
       const campusNotes = [];
-      if (budget === '极限特种兵' || budget === '学生穷游') {
-        campusNotes.push('学生穷游偏好：优先推荐高校高铁可达、学生证半价/免票景区多、青旅与平价小吃密集的城市');
-      }
       try {
         const found = await usersCol.where({ _openid: OPENID }).limit(1).get();
-        const tp = found.data && found.data[0] && found.data[0].travelProfile;
+        const userDoc = found.data && found.data[0];
+        const isPublic = userDoc && userDoc.identity === 'public';
+        const tp = userDoc && userDoc.travelProfile;
+        if (!isPublic && (budget === '极限特种兵' || budget === '学生穷游')) {
+          campusNotes.push('学生穷游偏好：优先推荐高校高铁可达、学生证半价/免票景区多、青旅与平价小吃密集的城市');
+        }
         if (tp && typeof tp === 'object') {
-          if (tp.hasStudentId === true && campusNotes.length === 0) {
+          if (!isPublic && tp.hasStudentId === true && campusNotes.length === 0) {
             campusNotes.push('学生友好偏好：优先推荐对学生证半价或免票友好的高性价比城市');
           }
           if (tp.campusCity && String(tp.campusCity).trim()) {
-            campusNotes.push(`出发高校所在城市「${String(tp.campusCity).trim()}」`);
+            campusNotes.push(
+              `${isPublic ? '常住出发城市' : '出发高校所在城市'}「${String(tp.campusCity).trim()}」`
+            );
           }
-          if (tp.dormCurfew && tp.dormCurfew !== 'none') {
+          if (!isPublic && tp.dormCurfew && tp.dormCurfew !== 'none') {
             campusNotes.push(`宿舍门禁「${String(tp.dormCurfew)}」，兼顾日间便利往返节奏`);
           }
-          if (tp.companion === 'roommates') {
+          if (!isPublic && tp.companion === 'roommates') {
             campusNotes.push('同行为室友/宿舍结伴（适合 AA 平摊与夜宵聚餐）');
-          } else if (tp.companion === 'club') {
+          } else if (!isPublic && tp.companion === 'club') {
             campusNotes.push('同行为社团/班级团建（适合集体破冰与交通集中）');
           }
         }

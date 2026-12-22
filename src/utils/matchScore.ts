@@ -2,6 +2,7 @@
 // 搭子 5 维契合度纯端侧计算引擎（零网络请求、零 LLM 调用）
 // ============================================
 import type { SleepStyle, TrustProfile, UserIdentity } from '../types';
+import { normalizeBudgetLevel } from './constants';
 
 export const SLEEP_STYLE_LABELS: Record<SleepStyle, string> = {
   early: '早起型',
@@ -43,12 +44,12 @@ const SLEEP_RANK: Record<SleepStyle, number> = {
   late: 2
 };
 
+/** 现行 4 档预算序数（历史档位经 normalizeBudgetLevel 自动映射到「舒适出行」） */
 const BUDGET_RANK: Record<string, number> = {
   极限特种兵: 0,
   学生穷游: 1,
   经济穷游: 2,
-  舒适出行: 3,
-  轻奢度假: 4
+  舒适出行: 3
 };
 
 function hasOwn(obj: Record<string, number>, key: string): boolean {
@@ -95,8 +96,8 @@ function scoreBudget(
   highlights: string[],
   cautions: string[]
 ): number {
-  const vBudget = typeof viewer?.budgetLevel === 'string' ? viewer.budgetLevel.trim() : '';
-  const tBudget = typeof target?.budgetLevel === 'string' ? target.budgetLevel.trim() : '';
+  const vBudget = normalizeBudgetLevel(viewer?.budgetLevel, '');
+  const tBudget = normalizeBudgetLevel(target?.budgetLevel, '');
   if (!vBudget || !tBudget || !hasOwn(BUDGET_RANK, vBudget) || !hasOwn(BUDGET_RANK, tBudget)) {
     return 78;
   }

@@ -257,7 +257,7 @@ spec 与 checklist：`.trae/specs/batch2-matrix-token-efficiency/`。
 
 1. **`toDateStr` 归一化**：正则捕获年月日 + `Date.UTC` 构造读回校验（同时拦截 rollover 与 Invalid，无时区依赖）；非法返回 `''`。
 2. **`fireIso` 返回 null（不再抛错）**、`startMsOf` 返回 NaN；调用处守卫：循环开头非法日期 `continue` + `console.warn` 观测日志；`trip_end` 段双保险留守卫；`vote.deadline` NaN 天然跳过（补注释）。
-3. **部署**：CloudBase MCP `updateFunctionCode`（`isWaitInstall` 等效 --r 装依赖，规避 wx-server-sdk 缺失的历史坑）+ `CodeResult: success` 确认云端代码为修复版。
+3. **部署**：通过云开发控制台或 CLI 更新函数代码（开启云端安装依赖，规避 wx-server-sdk 缺失的历史坑）+ `CodeResult: success` 确认云端代码为修复版。
 4. **触发器补建**：`updateFunctionCode` 会丢定时触发器（`Triggers: []`）——`createFunctionTrigger` 重建 `scan-5min`（`0 */5 * * * * *`）并确认生效。
 5. **验证**：`invokeFunction` → `InvokeResult: 0`，`{"code":0,"data":{"scannedTrips":4,"scannedVotes":2,"created":0}}`（251ms）——修复后真实环境跑通；本地单测 14 组用例全过（含闰年 2028-02-29、2026-02-30、带时间/斜杠形态、null/数字类型防御）。
 
@@ -269,7 +269,7 @@ spec 与 checklist：`.trae/specs/batch2-matrix-token-efficiency/`。
 | itineraries | 42 条 | 复查 0 残留 |
 | guide_history | 10 版 | 复查 0 残留 |
 
-> MCP 多键 `$in` 删除不稳定（部分 timeout/cancelled，`executed:false` 为未执行），改逐 tripId 删除全部成功——运维批处理的可靠性口径：**分批小步 + 读回复核**。种子行程（t_chongqing/t_mohe/t_xiamen/t_kangding/t_dali/t_qinghai）未动。
+> 批量接口多键 `$in` 删除不稳定（部分 timeout/cancelled，`executed:false` 为未执行），改逐 tripId 删除全部成功——运维批处理的可靠性口径：**分批小步 + 读回复核**。种子行程（t_chongqing/t_mohe/t_xiamen/t_kangding/t_dali/t_qinghai）未动。
 
 ### 教训
 

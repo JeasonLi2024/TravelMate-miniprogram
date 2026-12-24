@@ -295,7 +295,7 @@ function recordAiUsage({ action, model, ok, attempts, latencyMs, usage }) {
 }
 
 // ============ 各 action 的 Prompt 与 Schema ============
-const SYSTEM_BASE = '你是「出行搭子」小程序的旅行规划引擎，只输出合法 JSON，不输出解释。推荐的目的地必须真实存在、信息保守可靠，不编造具体店铺名。';
+const SYSTEM_BASE = '你是「轻行搭子」小程序的旅行规划引擎，只输出合法 JSON，不输出解释。推荐的目的地必须真实存在、信息保守可靠，不编造具体店铺名。';
 
 function validateRecommend(data) {
   const arr = data.results || data.candidates || data;

@@ -1,7 +1,7 @@
 {
   "name": "seccheck_callback",
   "version": "1.0.0",
-  "description": "出行搭子：内容安全异步审核结果回调（wxa_media_check 推送）",
+  "description": "轻行搭子：内容安全异步审核结果回调（wxa_media_check 推送）",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

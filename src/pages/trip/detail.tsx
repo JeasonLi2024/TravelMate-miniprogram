@@ -1263,7 +1263,7 @@ const TripDetailPage: React.FC = () => {
                   <Text className={styles.statsLabel}>天数</Text>
                 </View>
               </View>
-              <View className={styles.sectionAction}>
+              <View className={styles.statsAction}>
                 <Button type='secondary' size='md' block onClick={goStats}>
                   查看完整统计
                 </Button>

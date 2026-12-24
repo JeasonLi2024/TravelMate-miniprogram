@@ -1,7 +1,7 @@
 {
   "name": "init_db",
   "version": "1.0.0",
-  "description": "出行搭子：一键初始化 10 个数据库集合",
+  "description": "轻行搭子：一键初始化 10 个数据库集合",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

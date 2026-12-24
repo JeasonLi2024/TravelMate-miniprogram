@@ -907,32 +907,42 @@
 .statsCard {
   background: $color-bg-card;
   border: 1rpx solid $color-border;
-  border-radius: 24rpx;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
   padding: $spacing-lg;
 }
 
 .statsRow {
   display: flex;
+  align-items: flex-start;
+  margin-bottom: $spacing-lg;
 }
 
 .statsCell {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $spacing-xs;
 }
 
 .statsNum {
   font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
   font-size: $font-size-xxl;
   font-weight: $font-weight-bold;
+  line-height: 1.25;
   color: $color-primary;
 }
 
 .statsLabel {
+  margin-top: $spacing-xs;
   font-size: $font-size-xs;
+  line-height: 1.4;
   color: $color-text-secondary;
+}
+
+.statsAction {
+  width: 100%;
 }
 
 // ---------- 非成员加入条（T29）：与 publish 页底部操作条同一浮层语言 ----------

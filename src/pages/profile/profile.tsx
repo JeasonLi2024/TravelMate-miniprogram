@@ -336,7 +336,7 @@ const ProfilePage: React.FC = () => {
       <View className={styles.cell} onClick={() => setAboutVisible(true)}>
         <View className={styles.cellLeft}>
           <Icon name='book' size={32} color='#2E4B3F' className={styles.cellIcon} />
-          <Text className={styles.cellTitle}>关于出行搭子</Text>
+          <Text className={styles.cellTitle}>关于轻行搭子</Text>
         </View>
         <View className={styles.cellArrow}>
           <Icon name='chevron-right' size={24} color='#B0A89A' />
@@ -355,13 +355,13 @@ const ProfilePage: React.FC = () => {
       </View>
 
       <View className={styles.cellLast} onClick={handleVersionTap}>
-        <Text className={styles.version}>出行搭子 v1.0.0 · 灵感与搭子，都值得认真对待</Text>
+        <Text className={styles.version}>轻行搭子 v1.0.0 · 灵感与搭子，都值得认真对待</Text>
       </View>
 
       {aboutVisible && (
         <View className={styles.modalMask} onClick={() => setAboutVisible(false)}>
           <View className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <Text className={styles.modalTitle}>出行搭子</Text>
+            <Text className={styles.modalTitle}>轻行搭子</Text>
             <Text className={styles.modalBody}>
               一个为结伴出行而生的手账小程序。兴趣推荐、旅游盲盒、投票决策、AI 攻略、行中打卡与行后回忆，把一场出行从念头到纪念都装进来。
             </Text>

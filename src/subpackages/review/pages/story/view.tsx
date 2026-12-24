@@ -137,7 +137,7 @@ function drawStoryPoster(
   ctx.textAlign = 'center';
   ctx.fillStyle = POSTER_COLORS.sub;
   ctx.font = '22px "PingFang SC", sans-serif';
-  ctx.fillText('— 出行搭子 · 故行长图 —', W / 2, y + 58);
+  ctx.fillText('— 轻行搭子 · 故行长图 —', W / 2, y + 58);
 }
 
 const StoryViewPage: React.FC = () => {
@@ -330,7 +330,7 @@ const StoryViewPage: React.FC = () => {
       `《${title}》${city ? ` · ${city}` : ''}（共 ${daysCount} 天）`,
       chapterLines,
       lead ? `导语：${lead}` : '',
-      '— 来自「出行搭子」旅行故事'
+      '— 来自「轻行搭子」旅行故事'
     ]
       .filter(Boolean)
       .join('\n\n');

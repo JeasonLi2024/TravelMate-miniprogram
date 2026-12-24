@@ -1,7 +1,7 @@
 {
   "name": "ai",
   "version": "1.0.0",
-  "description": "出行搭子：AI 能力（推荐/盲盒/攻略/故事/素材包）",
+  "description": "轻行搭子：AI 能力（推荐/盲盒/攻略/故事/素材包）",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "3.0.5-beta.1"

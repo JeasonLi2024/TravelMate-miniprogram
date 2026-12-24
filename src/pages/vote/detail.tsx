@@ -268,7 +268,7 @@ const VoteDetailPage: React.FC = () => {
         ? window.location.href
         : `/pages/vote/detail?voteId=${voteId}&tripId=${tripId}`;
     const inviteText = [
-      `【出行搭子 · 投票邀请】${vote.title}`,
+      `【轻行搭子 · 投票邀请】${vote.title}`,
       `截止时间：${deadlineLabel}`,
       '候选项：',
       `${previewLines}${moreText}`,

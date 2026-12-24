@@ -1,7 +1,7 @@
 {
   "name": "checkins",
   "version": "1.0.0",
-  "description": "出行搭子：打卡记录",
+  "description": "轻行搭子：打卡记录",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

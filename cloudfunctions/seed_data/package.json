@@ -1,7 +1,7 @@
 {
   "name": "seed_data",
   "version": "1.0.0",
-  "description": "出行搭子：演示数据种子云函数（幂等可重复调用）",
+  "description": "轻行搭子：演示数据种子云函数（幂等可重复调用）",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

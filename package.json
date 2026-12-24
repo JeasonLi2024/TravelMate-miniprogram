@@ -2,7 +2,7 @@
   "name": "travelmate",
   "version": "1.0.0",
   "private": true,
-  "description": "出行搭子 · 多人结伴出行小程序",
+  "description": "轻行搭子 · 多人结伴出行小程序",
   "templateInfo": {
     "name": "react",
     "typescript": true,

@@ -1,7 +1,7 @@
 {
   "name": "votes",
   "version": "1.0.0",
-  "description": "出行搭子：投票",
+  "description": "轻行搭子：投票",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

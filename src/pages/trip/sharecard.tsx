@@ -104,7 +104,7 @@ const TrustCardPage: React.FC = () => {
   useShareAppMessage(() => ({
     title: card
       ? `报平安 · ${card.title}（${formatDateRange(card.startDate, card.endDate)}）`
-      : '出行搭子 · 行程透明卡',
+      : '轻行搭子 · 行程透明卡',
     path: `/pages/trip/sharecard?tripId=${tripId}`
   }));
 
@@ -126,7 +126,7 @@ const TrustCardPage: React.FC = () => {
     }
     const summary = card
       ? `【报平安 · 行程透明卡】${card.title}（${card.destination.city || ''} · ${formatDateRange(card.startDate, card.endDate)}，共 ${card.members.length} 位同行搭子）`
-      : '出行搭子 · 行程透明卡';
+      : '轻行搭子 · 行程透明卡';
     Taro.setClipboardData({ data: summary })
       .then(() => Taro.showToast({ title: '已复制报平安摘要', icon: 'success' }))
       .catch(() => undefined);
@@ -154,7 +154,7 @@ const TrustCardPage: React.FC = () => {
             </View>
           </View>
           <Text className={styles.coverName}>
-            {card ? card.destination.name || card.title : '出行搭子'}
+            {card ? card.destination.name || card.title : '轻行搭子'}
           </Text>
           <Text className={styles.coverMeta}>
             {card
@@ -269,7 +269,7 @@ const TrustCardPage: React.FC = () => {
         )}
 
         {/* 4. 品牌脚标 */}
-        <Text className={styles.footer}>出行搭子 · 透明行程卡</Text>
+        <Text className={styles.footer}>轻行搭子 · 透明行程卡</Text>
       </View>
     </View>
   );

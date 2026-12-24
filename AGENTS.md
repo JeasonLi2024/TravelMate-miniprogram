@@ -1,4 +1,4 @@
-# AGENTS.md — 出行搭子（旅游搭子）小程序
+# AGENTS.md — 轻行搭子（旅游搭子）小程序
 
 > 技术栈：Taro 4 + React 18 + TypeScript + Sass + Zustand；微信云开发（云函数 / 云数据库 / 云存储）+ 云开发 AI。
 > 本文件记录「开发遵循」。需求与架构的权威来源仍是 `docs/`（PRD、技术架构、数据库、页面交互、详细设计、里程碑）与 `.trae/specs/<change-id>/`（每次变更的 spec / tasks / checklist）；技术实现（框架、组件、API、云开发、AI 能力）以微信小程序官方文档为主要参照，见开发遵循 3。

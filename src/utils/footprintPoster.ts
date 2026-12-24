@@ -149,5 +149,5 @@ export function drawFootprintPoster(
   ctx.textAlign = 'center';
   ctx.fillStyle = POSTER_COLORS.sub;
   ctx.font = '22px "PingFang SC", sans-serif';
-  ctx.fillText('— 出行搭子 · 足迹长图 —', W / 2, y + 62);
+  ctx.fillText('— 轻行搭子 · 足迹长图 —', W / 2, y + 62);
 }

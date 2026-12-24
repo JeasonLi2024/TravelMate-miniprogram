@@ -1,7 +1,7 @@
 {
   "name": "videopacks",
   "version": "1.0.0",
-  "description": "出行搭子：短视频素材包存取",
+  "description": "轻行搭子：短视频素材包存取",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

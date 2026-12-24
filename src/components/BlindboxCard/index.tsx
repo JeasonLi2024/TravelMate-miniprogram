@@ -110,7 +110,7 @@ async function renderBlindboxCard(
   ctx.textAlign = 'center';
   ctx.fillStyle = COLORS.sub;
   ctx.font = '22px "PingFang SC", sans-serif';
-  ctx.fillText('— 出行搭子 · 旅行盲盒 —', W / 2, 940);
+  ctx.fillText('— 轻行搭子 · 旅行盲盒 —', W / 2, 940);
 
   // 小程序码（base64 为空则整块省略：降级但功能完整）
   if (wxacodeBase64) {

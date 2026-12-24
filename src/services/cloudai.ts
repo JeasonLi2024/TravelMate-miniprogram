@@ -859,7 +859,7 @@ async function repairPipeline(
 }
 
 const GUIDE_SYSTEM =
-  '你是「出行搭子」小程序的旅行规划引擎。推荐的点位必须真实存在、信息保守可靠。最终回复必须是单个合法 JSON，不要任何解释。';
+  '你是「轻行搭子」小程序的旅行规划引擎。推荐的点位必须真实存在、信息保守可靠。最终回复必须是单个合法 JSON，不要任何解释。';
 
 /** 并发池：limit 个 worker 消费 list，保序返回（体验模型并发上限 5） */
 async function mapLimit<T, R>(
@@ -1227,7 +1227,7 @@ async function aiGuideRefineCore(payload: AiGuideRefinePayload): Promise<GuideDa
     {
       role: 'system',
       content:
-        '你是「出行搭子」小程序的旅行规划引擎。最终回复必须是单个合法 JSON，与输入攻略相同的 schema。'
+        '你是「轻行搭子」小程序的旅行规划引擎。最终回复必须是单个合法 JSON，与输入攻略相同的 schema。'
     },
     {
       role: 'user',
@@ -1330,7 +1330,7 @@ const IMPORT_TEXT_MAX = 5000;
 const IMPORT_IMAGE_MAX = 9;
 
 const IMPORT_SYSTEM =
-  '你是「出行搭子」小程序的旅行攻略解析引擎。从用户粘贴的攻略原文中提取真实存在的地点，保持保守可靠，绝不编造原文没有的地点。最终回复必须是单个合法 JSON，不要任何解释。';
+  '你是「轻行搭子」小程序的旅行攻略解析引擎。从用户粘贴的攻略原文中提取真实存在的地点，保持保守可靠，绝不编造原文没有的地点。最终回复必须是单个合法 JSON，不要任何解释。';
 
 /** aiImportGuide 入参 */
 type AiImportGuidePayload = {
@@ -1457,7 +1457,7 @@ export async function aiImportGuide(payload: AiImportGuidePayload): Promise<Guid
 // ============================================
 
 const OCR_SYSTEM =
-  '你是「出行搭子」小程序的票据识别引擎。从用户上传的订单/票据截图中提取信息，只依据图中可见内容，看不清的字段填空字符串，绝不编造。最终回复必须是单个合法 JSON，不要任何解释。';
+  '你是「轻行搭子」小程序的票据识别引擎。从用户上传的订单/票据截图中提取信息，只依据图中可见内容，看不清的字段填空字符串，绝不编造。最终回复必须是单个合法 JSON，不要任何解释。';
 
 /** 票据时间归一化：'YYYY-MM-DD HH:mm[:ss]' 去秒、'YYYY-MM-DD' 补 00:00、'T' 分隔转空格；非法返回 '' */
 function normalizeOcrDateTime(v: any): string {
@@ -1558,7 +1558,7 @@ async function aiPlanBCore(payload: AiPlanBPayload): Promise<PlanBPlan> {
     {
       role: 'system',
       content:
-        '你是「出行搭子」小程序的雨天行程助手。最终回复必须是单个合法 JSON。'
+        '你是「轻行搭子」小程序的雨天行程助手。最终回复必须是单个合法 JSON。'
     },
     {
       role: 'user',

@@ -75,7 +75,7 @@ export default defineAppConfig({
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#F8F6F1',
-    navigationBarTitleText: '出行搭子',
+    navigationBarTitleText: '轻行搭子',
     navigationBarTextStyle: 'black'
   },
   permission: {

@@ -55,8 +55,8 @@ function getPosterCopy(city: string, tpl: CampusTripTemplate | null): { quote: s
     quote = `「逃离早八的周末，${city}下次见」`;
   }
   const foot = tpl
-    ? '— 出行搭子 · 校园青春纪念册 —'
-    : '— 出行搭子 · 和搭子们把日子过成旅途 —';
+    ? '— 轻行搭子 · 校园青春纪念册 —'
+    : '— 轻行搭子 · 和搭子们把日子过成旅途 —';
   return { quote, foot };
 }
 

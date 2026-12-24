@@ -1,7 +1,7 @@
 {
   "name": "stats",
   "version": "1.0.0",
-  "description": "出行搭子：行程回顾统计",
+  "description": "轻行搭子：行程回顾统计",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

@@ -1,4 +1,5 @@
 const cloud = require('wx-server-sdk');
+const crypto = require('crypto');
 const { checkTextOrReject } = require('./secCheck');
 
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
@@ -7,12 +8,98 @@ const _ = db.command;
 const recruitsCol = db.collection('recruits');
 const usersCol = db.collection('users');
 const tripsCol = db.collection('trips');
+const remindersCol = db.collection('reminders');
 
 const now = () => new Date().toISOString();
 
 const CATEGORIES = ['carpool', 'room', 'trip'];
 const SCOPES = ['campus', 'public'];
 const ROOM_GENDER_RULES = ['same_gender', 'campus_same_gender', 'any'];
+const CONTACT_CHANNELS = ['wechat', 'qq', 'email'];
+
+/** 生成不可逆 applicantId，确保绝不向前端泄露申请者 openid */
+function makeApplicantId(recruitId, openid) {
+  return crypto
+    .createHash('sha1')
+    .update(`${recruitId || ''}:${openid || ''}`)
+    .digest('hex')
+    .slice(0, 12);
+}
+
+/** 清洗联系方式：{ channel, value, note? }；不合法返回 null */
+function sanitizeContact(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const channel = raw.channel;
+  if (!CONTACT_CHANNELS.includes(channel)) return null;
+  const value = typeof raw.value === 'string' ? raw.value.trim().slice(0, 40) : '';
+  if (value.length < 2) return null;
+  const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 30) : '';
+  return note ? { channel, value, note } : { channel, value };
+}
+
+/** 获取兼容后的申请数组（存量文档无 applications 时将旧 applicantOpenids 视作 approved） */
+function getNormalizedApplications(doc) {
+  if (doc && Array.isArray(doc.applications)) {
+    return doc.applications;
+  }
+  const legacyOpenids = Array.isArray(doc && doc.applicantOpenids) ? doc.applicantOpenids : [];
+  return legacyOpenids.map((oid) => ({
+    applicantId: makeApplicantId(doc && doc._id, oid),
+    openid: oid,
+    status: 'approved',
+    intro: '',
+    nickname: `旅行家${String(oid || '').slice(-4)}`,
+    identity: doc && doc.scope === 'campus' ? 'student' : 'public',
+    createdAt: (doc && doc.createdAt) || now()
+  }));
+}
+
+/**
+ * 写入站内提醒（reminders 集合，首页铃铛必达）并 fire-and-forget 触发即时微信订阅消息推送
+ */
+async function notifyRecruitEvent({
+  targetOpenid,
+  type,
+  title,
+  recruitId,
+  recruitScope,
+  tripId,
+  pushData
+}) {
+  if (!targetOpenid || !recruitId) return;
+  try {
+    const scope = recruitScope === 'public' ? 'public' : 'campus';
+    const ts = now();
+    const added = await remindersCol.add({
+      data: {
+        tripId: tripId || '',
+        recruitId,
+        recruitScope: scope,
+        page: `subpackages/social/pages/square/index?scope=${scope}&recruitId=${recruitId}`,
+        type,
+        title: String(title || '').slice(0, 80),
+        fireAt: ts,
+        targetOpenids: [targetOpenid],
+        readBy: [],
+        pushData: pushData || { main: String(title || '').slice(0, 20) },
+        pushStatus: 'pending',
+        createdAt: ts
+      }
+    });
+    if (added && added._id) {
+      cloud
+        .callFunction({
+          name: 'reminder_scan',
+          data: { action: 'pushNow', reminderId: added._id }
+        })
+        .catch((err) => {
+          console.warn('[square] pushNow 触发失败（已保留站内提醒）:', err && err.message);
+        });
+    }
+  } catch (err) {
+    console.warn('[square] 写入提醒失败:', err && err.message);
+  }
+}
 
 /**
  * 校名隐私脱敏：无校名返回空串；hideFull 时脱敏为「{city}高校」
@@ -74,15 +161,20 @@ function buildAuthorSnapshot(user, openid) {
 
 /**
  * 按浏览者身份脱敏校内圈招募副本（不修改原库记录）
+ * - 严格剥离所有用户 openid（_openid / applicantOpenids / tripJoinedOpenids / applications[].openid / authorSnapshot.openid）
+ * - 发起人联系方式 authorContact 仅在 isMine 或 myApplyStatus === 'approved' 时通过 unlockedAuthorContact 下发
+ * - 申请者名单 applications 与待审人数 pendingCount 仅发起人本人可见
  */
 function sanitizeRecruitForViewer(doc, viewerIdentity, viewerOpenid) {
   if (!doc) return doc;
   const isMine = Boolean(viewerOpenid && doc._openid === viewerOpenid);
-  const hasApplied = Boolean(
-    viewerOpenid &&
-      Array.isArray(doc.applicantOpenids) &&
-      doc.applicantOpenids.includes(viewerOpenid)
-  );
+  const apps = getNormalizedApplications(doc);
+  const myApp = viewerOpenid ? apps.find((item) => item && item.openid === viewerOpenid) : null;
+  const myApplyStatus = myApp && myApp.status ? myApp.status : 'none';
+  const hasApplied = myApplyStatus === 'pending' || myApplyStatus === 'approved';
+  const hasAuthorContact = Boolean(doc.authorContact && doc.authorContact.value);
+  const canSeeAuthorContact = isMine || myApplyStatus === 'approved';
+
   const snap =
     doc.authorSnapshot && typeof doc.authorSnapshot === 'object' ? doc.authorSnapshot : {};
   const { openid: _snapOpenid, ...cleanSnap } = snap;
@@ -91,14 +183,34 @@ function sanitizeRecruitForViewer(doc, viewerIdentity, viewerOpenid) {
     _openid: _authorOpenid,
     applicantOpenids: _applicants,
     tripJoinedOpenids: _joinedViaRecruit,
+    authorContact: rawAuthorContact,
+    applications: _rawApps,
     ...restDoc
   } = doc;
+
+  const extraOwnerFields = {};
+  if (isMine) {
+    extraOwnerFields.pendingCount = apps.filter((x) => x && x.status === 'pending').length;
+    extraOwnerFields.applications = apps.map((x) => {
+      const { openid: _oid, ...cleanApp } = x || {};
+      return {
+        ...cleanApp,
+        applicantId: cleanApp.applicantId || makeApplicantId(doc._id, _oid)
+      };
+    });
+  }
 
   return {
     ...restDoc,
     ...(shouldMask ? { routeText: maskCampusRoute(doc.routeText), maskedForPublic: true } : {}),
     isMine,
     hasApplied,
+    myApplyStatus,
+    hasAuthorContact,
+    ...(canSeeAuthorContact && rawAuthorContact && rawAuthorContact.value
+      ? { unlockedAuthorContact: rawAuthorContact }
+      : {}),
+    ...extraOwnerFields,
     authorSnapshot: shouldMask
       ? {
           ...cleanSnap,
@@ -241,8 +353,25 @@ exports.main = async (event) => {
       const budgetText =
         typeof payload.budgetText === 'string' ? payload.budgetText.trim().slice(0, 30) : '';
       const habitTags = sanitizeHabitTags(payload.habitTags);
+      let authorContact = null;
+      if (payload.authorContact && typeof payload.authorContact === 'object') {
+        const rawVal = typeof payload.authorContact.value === 'string' ? payload.authorContact.value.trim() : '';
+        if (rawVal) {
+          authorContact = sanitizeContact(payload.authorContact);
+          if (!authorContact) {
+            return { code: 1, message: '联系方式格式不正确（需 2-40 字）', data: null };
+          }
+        }
+      }
 
-      const contentForCheck = [title, routeText, dateText, budgetText, ...habitTags]
+      const contentForCheck = [
+        title,
+        routeText,
+        dateText,
+        budgetText,
+        ...habitTags,
+        ...(authorContact ? [authorContact.value, authorContact.note || ''] : [])
+      ]
         .filter(Boolean)
         .join('\n');
       const verdict = await checkTextOrReject(OPENID, contentForCheck, 3);
@@ -277,10 +406,12 @@ exports.main = async (event) => {
         joinedCount: 0,
         ...(budgetText ? { budgetText } : {}),
         ...(roomGenderRule ? { roomGenderRule } : {}),
+        ...(authorContact ? { authorContact } : {}),
         habitTags,
         safetyAgreed: true,
         ...(verifiedTripId ? { tripId: verifiedTripId } : {}),
         applicantOpenids: [],
+        applications: [],
         status: 'open',
         authorSnapshot,
         createdAt: timestamp,
@@ -294,11 +425,19 @@ exports.main = async (event) => {
       };
     }
 
-    // ---- 3. 申请加入招募（含联动入队） ----
+    // ---- 3. 申请加入招募（进入 pending 待发起人审核，通过后互见联系方式并入队） ----
     if (action === 'apply') {
       const recruitId = typeof payload.recruitId === 'string' ? payload.recruitId.trim() : '';
       if (!recruitId) {
         return { code: 1, message: '缺少 recruitId', data: null };
+      }
+      const intro = typeof payload.intro === 'string' ? payload.intro.trim().slice(0, 60) : '';
+      if (intro.length < 2) {
+        return { code: 1, message: '请填写 2-60 字自我介绍', data: null };
+      }
+      const contact = sanitizeContact(payload.contact);
+      if (!contact) {
+        return { code: 1, message: '请填写有效的联系方式（微信/QQ/邮箱）', data: null };
       }
 
       const [me, postRes] = await Promise.all([
@@ -316,14 +455,19 @@ exports.main = async (event) => {
       if (post.scope === 'campus' && viewerIdentity !== 'student') {
         return { code: 1, message: '仅支持学生身份申请校内招募', data: null };
       }
-      const applicants = Array.isArray(post.applicantOpenids) ? post.applicantOpenids : [];
-      if (post.status !== 'closed' && applicants.includes(OPENID)) {
+
+      const existingApps = getNormalizedApplications(post);
+      const existingMine = existingApps.find((item) => item && item.openid === OPENID);
+      if (
+        existingMine &&
+        (existingMine.status === 'pending' || existingMine.status === 'approved')
+      ) {
         return {
           code: 0,
           message: 'ok',
           data: {
             post: sanitizeRecruitForViewer(post, viewerIdentity, OPENID),
-            joinedTripId: post.tripId || null
+            joinedTripId: existingMine.status === 'approved' ? post.tripId || null : null
           }
         };
       }
@@ -335,80 +479,238 @@ exports.main = async (event) => {
         };
       }
 
+      // 申请者自我介绍与联系方式内容安全校验
+      const verdict = await checkTextOrReject(
+        OPENID,
+        [intro, contact.value, contact.note || ''].filter(Boolean).join('\n'),
+        3
+      );
+      if (verdict) {
+        return { code: 1, message: verdict, data: null };
+      }
+
+      const snap = buildAuthorSnapshot(me, OPENID);
       const timestamp = now();
+      const newEntry = {
+        applicantId: makeApplicantId(recruitId, OPENID),
+        openid: OPENID,
+        status: 'pending',
+        intro,
+        contact,
+        nickname: snap.nickname,
+        avatarUrl: snap.avatarUrl || '',
+        identity: snap.identity,
+        schoolDisplay: snap.schoolDisplay || '',
+        homeCity: snap.homeCity || '',
+        gradeOrRole: snap.gradeOrRole || '',
+        ...(snap.sleepStyle ? { sleepStyle: snap.sleepStyle } : {}),
+        ...(snap.mbti ? { mbti: snap.mbti } : {}),
+        createdAt: timestamp
+      };
+      const nextApps = existingApps.filter((item) => item && item.openid !== OPENID);
+      nextApps.push(newEntry);
+
       await recruitsCol.doc(recruitId).update({
         data: {
-          applicantOpenids: _.addToSet(OPENID),
+          applications: _.set(nextApps),
           updatedAt: timestamp
         }
       });
-      const afterRes = await recruitsCol.doc(recruitId).get();
-      const afterPost = afterRes.data;
-      const nextCount = Array.isArray(afterPost.applicantOpenids)
-        ? afterPost.applicantOpenids.length
-        : 0;
-      const nextStatus =
-        afterPost.status === 'closed'
-          ? 'closed'
-          : nextCount >= (afterPost.needSpots || 1)
-            ? 'full'
-            : 'open';
-      const syncedAt = now();
-      await recruitsCol.doc(recruitId).update({
-        data: {
-          joinedCount: nextCount,
-          status: nextStatus,
-          updatedAt: syncedAt
-        }
-      });
+
       const updated = {
-        ...afterPost,
-        joinedCount: nextCount,
-        status: nextStatus,
-        updatedAt: syncedAt
+        ...post,
+        applications: nextApps,
+        updatedAt: timestamp
       };
 
-      let joinedTripId = null;
-      if (updated.tripId) {
-        try {
-          const tripRes = await tripsCol.doc(updated.tripId).get().catch(() => null);
-          const trip = tripRes && tripRes.data;
-          if (trip && !trip.deletedAt) {
-            joinedTripId = updated.tripId;
-            const memberOpenids = Array.isArray(trip.memberOpenids) ? trip.memberOpenids : [];
-            if (!memberOpenids.includes(OPENID)) {
-              const nextMembers = [...memberOpenids, OPENID];
-              await tripsCol.doc(updated.tripId).update({
-                data: {
-                  memberOpenids: _.set(nextMembers),
-                  memberCount: nextMembers.length,
-                  updatedAt: now()
-                }
-              });
-              // 记录由本招募带入的成员，取消申请时只退出这部分成员，不误删原本同行成员
-              await recruitsCol.doc(recruitId).update({
-                data: {
-                  tripJoinedOpenids: _.addToSet(OPENID)
-                }
-              });
-            }
-          }
-        } catch (e) {
-          console.warn('[square.apply] 联动加入行程失败', updated.tripId, e && e.message);
+      // 站内提醒必达 + 即时尝试微信一次性订阅消息通知发起人
+      await notifyRecruitEvent({
+        targetOpenid: post._openid,
+        type: 'recruit_apply',
+        title: `「${snap.nickname}」申请加入「${post.title}」`,
+        recruitId,
+        recruitScope: post.scope,
+        tripId: post.tripId,
+        pushData: {
+          main: `新上车申请：${post.title}`.slice(0, 20),
+          dest: post.routeText,
+          place: post.dateText,
+          note: '打开搭子广场审核并互换联系方式'
         }
-      }
+      });
 
       return {
         code: 0,
         message: 'ok',
         data: {
           post: sanitizeRecruitForViewer(updated, viewerIdentity, OPENID),
-          joinedTripId
+          joinedTripId: null
         }
       };
     }
 
-    // ---- 4. 取消申请（联动退出由本招募带入的行程成员） ----
+    // ---- 3.5 发起人审核申请（approve / reject / remove） ----
+    if (action === 'review') {
+      const recruitId = typeof payload.recruitId === 'string' ? payload.recruitId.trim() : '';
+      const applicantId = typeof payload.applicantId === 'string' ? payload.applicantId.trim() : '';
+      const decision = payload.decision;
+      if (!recruitId || !applicantId || !['approve', 'reject', 'remove'].includes(decision)) {
+        return { code: 1, message: '参数不完整', data: null };
+      }
+      const [me, postRes] = await Promise.all([
+        getUserDoc(OPENID),
+        recruitsCol.doc(recruitId).get().catch(() => null)
+      ]);
+      const viewerIdentity = (me && me.identity) === 'student' ? 'student' : 'public';
+      const post = postRes && postRes.data;
+      if (!post) {
+        return { code: 1, message: '招募不存在', data: null };
+      }
+      if (post._openid !== OPENID) {
+        return { code: 1, message: '仅发起人可审核申请', data: null };
+      }
+
+      const apps = getNormalizedApplications(post);
+      const idx = apps.findIndex((item) => item && item.applicantId === applicantId);
+      if (idx < 0) {
+        return { code: 1, message: '未找到该申请记录', data: null };
+      }
+      const target = apps[idx];
+      const targetOpenid = target.openid;
+      const timestamp = now();
+
+      const currentApproved = apps.filter((item) => item && item.status === 'approved');
+      if (decision === 'approve' && target.status !== 'approved') {
+        if (currentApproved.length >= (post.needSpots || 1)) {
+          return { code: 1, message: '该招募已满员，无法继续通过', data: null };
+        }
+      }
+
+      const nextStatusForApp = decision === 'approve' ? 'approved' : 'rejected';
+      const nextApps = apps.map((item, i) =>
+        i === idx ? { ...item, status: nextStatusForApp, reviewedAt: timestamp } : item
+      );
+      const nextApprovedOpenids = nextApps
+        .filter((item) => item && item.status === 'approved' && item.openid)
+        .map((item) => item.openid);
+      const nextCount = nextApprovedOpenids.length;
+      const nextPostStatus =
+        post.status === 'closed'
+          ? 'closed'
+          : nextCount >= (post.needSpots || 1)
+            ? 'full'
+            : 'open';
+
+      let nextTripJoined = Array.isArray(post.tripJoinedOpenids)
+        ? [...post.tripJoinedOpenids]
+        : [];
+
+      // 联动关联行程成员
+      if (post.tripId && targetOpenid) {
+        try {
+          const tripRes = await tripsCol.doc(post.tripId).get().catch(() => null);
+          const trip = tripRes && tripRes.data;
+          if (trip && !trip.deletedAt) {
+            const memberOpenids = Array.isArray(trip.memberOpenids) ? trip.memberOpenids : [];
+            if (decision === 'approve' && !memberOpenids.includes(targetOpenid)) {
+              const nextMembers = [...memberOpenids, targetOpenid];
+              await tripsCol.doc(post.tripId).update({
+                data: {
+                  memberOpenids: _.set(nextMembers),
+                  memberCount: nextMembers.length,
+                  updatedAt: timestamp
+                }
+              });
+              if (!nextTripJoined.includes(targetOpenid)) {
+                nextTripJoined.push(targetOpenid);
+              }
+            } else if (
+              decision === 'remove' &&
+              nextTripJoined.includes(targetOpenid) &&
+              trip.creatorOpenid !== targetOpenid &&
+              memberOpenids.includes(targetOpenid)
+            ) {
+              const nextMembers = memberOpenids.filter((o) => o !== targetOpenid);
+              await tripsCol.doc(post.tripId).update({
+                data: {
+                  memberOpenids: _.set(nextMembers),
+                  memberCount: nextMembers.length,
+                  updatedAt: timestamp
+                }
+              });
+              nextTripJoined = nextTripJoined.filter((o) => o !== targetOpenid);
+            }
+          }
+        } catch (e) {
+          console.warn('[square.review] 联动更新行程成员失败', post.tripId, e && e.message);
+        }
+      }
+
+      await recruitsCol.doc(recruitId).update({
+        data: {
+          applications: _.set(nextApps),
+          applicantOpenids: _.set(nextApprovedOpenids),
+          tripJoinedOpenids: _.set(nextTripJoined),
+          joinedCount: nextCount,
+          status: nextPostStatus,
+          updatedAt: timestamp
+        }
+      });
+
+      const updated = {
+        ...post,
+        applications: nextApps,
+        applicantOpenids: nextApprovedOpenids,
+        tripJoinedOpenids: nextTripJoined,
+        joinedCount: nextCount,
+        status: nextPostStatus,
+        updatedAt: timestamp
+      };
+
+      // 通知申请者
+      if (decision === 'approve') {
+        await notifyRecruitEvent({
+          targetOpenid,
+          type: 'recruit_approved',
+          title: `上车申请已通过：「${post.title}」`,
+          recruitId,
+          recruitScope: post.scope,
+          tripId: post.tripId,
+          pushData: {
+            main: `申请已通过：${post.title}`.slice(0, 20),
+            dest: post.routeText,
+            place: post.dateText,
+            note: '已解锁发起人联系方式，快去联系吧'
+          }
+        });
+      } else {
+        await notifyRecruitEvent({
+          targetOpenid,
+          type: 'recruit_rejected',
+          title:
+            decision === 'remove'
+              ? `已被移出招募队伍：「${post.title}」`
+              : `本次未能同行：「${post.title}」`,
+          recruitId,
+          recruitScope: post.scope,
+          tripId: post.tripId,
+          pushData: {
+            main: decision === 'remove' ? '招募队伍变动通知' : '上车申请结果通知',
+            dest: post.routeText,
+            place: post.dateText,
+            note: '去搭子广场看看其他同频伙伴吧'
+          }
+        });
+      }
+
+      return {
+        code: 0,
+        message: 'ok',
+        data: sanitizeRecruitForViewer(updated, viewerIdentity, OPENID)
+      };
+    }
+
+    // ---- 4. 取消/撤回申请（若已通过且联动加入行程则同步退出） ----
     if (action === 'cancelApply') {
       const recruitId = typeof payload.recruitId === 'string' ? payload.recruitId.trim() : '';
       if (!recruitId) {
@@ -424,45 +726,46 @@ exports.main = async (event) => {
         return { code: 1, message: '招募不存在', data: null };
       }
 
-      await recruitsCol.doc(recruitId).update({
-        data: {
-          applicantOpenids: _.pull(OPENID),
-          updatedAt: now()
-        }
-      });
-      const afterRes = await recruitsCol.doc(recruitId).get();
-      const afterPost = afterRes.data;
-      const nextCount = Array.isArray(afterPost.applicantOpenids)
-        ? afterPost.applicantOpenids.length
-        : 0;
+      const apps = getNormalizedApplications(post);
+      const nextApps = apps.filter((item) => item && item.openid !== OPENID);
+      const nextApprovedOpenids = nextApps
+        .filter((item) => item && item.status === 'approved' && item.openid)
+        .map((item) => item.openid);
+      const nextCount = nextApprovedOpenids.length;
       const nextStatus =
-        afterPost.status === 'closed'
+        post.status === 'closed'
           ? 'closed'
-          : nextCount >= (afterPost.needSpots || 1)
+          : nextCount >= (post.needSpots || 1)
             ? 'full'
             : 'open';
       const syncedAt = now();
-      const joinedViaRecruit = Array.isArray(afterPost.tripJoinedOpenids)
-        ? afterPost.tripJoinedOpenids.includes(OPENID)
+      const joinedViaRecruit = Array.isArray(post.tripJoinedOpenids)
+        ? post.tripJoinedOpenids.includes(OPENID)
         : false;
+      const nextTripJoined = joinedViaRecruit
+        ? (post.tripJoinedOpenids || []).filter((o) => o !== OPENID)
+        : post.tripJoinedOpenids || [];
+
       await recruitsCol.doc(recruitId).update({
         data: {
+          applications: _.set(nextApps),
+          applicantOpenids: _.set(nextApprovedOpenids),
+          tripJoinedOpenids: _.set(nextTripJoined),
           joinedCount: nextCount,
           status: nextStatus,
-          ...(joinedViaRecruit ? { tripJoinedOpenids: _.pull(OPENID) } : {}),
           updatedAt: syncedAt
         }
       });
 
-      if (joinedViaRecruit && afterPost.tripId) {
+      if (joinedViaRecruit && post.tripId) {
         try {
-          const tripRes = await tripsCol.doc(afterPost.tripId).get().catch(() => null);
+          const tripRes = await tripsCol.doc(post.tripId).get().catch(() => null);
           const trip = tripRes && tripRes.data;
           if (trip && !trip.deletedAt && trip.creatorOpenid !== OPENID) {
             const memberOpenids = Array.isArray(trip.memberOpenids) ? trip.memberOpenids : [];
             if (memberOpenids.includes(OPENID)) {
               const nextMembers = memberOpenids.filter((o) => o !== OPENID);
-              await tripsCol.doc(afterPost.tripId).update({
+              await tripsCol.doc(post.tripId).update({
                 data: {
                   memberOpenids: _.set(nextMembers),
                   memberCount: nextMembers.length,
@@ -472,7 +775,7 @@ exports.main = async (event) => {
             }
           }
         } catch (e) {
-          console.warn('[square.cancelApply] 联动退出行程失败', afterPost.tripId, e && e.message);
+          console.warn('[square.cancelApply] 联动退出行程失败', post.tripId, e && e.message);
         }
       }
 
@@ -481,7 +784,10 @@ exports.main = async (event) => {
         message: 'ok',
         data: sanitizeRecruitForViewer(
           {
-            ...afterPost,
+            ...post,
+            applications: nextApps,
+            applicantOpenids: nextApprovedOpenids,
+            tripJoinedOpenids: nextTripJoined,
             joinedCount: nextCount,
             status: nextStatus,
             updatedAt: syncedAt

@@ -33,7 +33,13 @@ const isWeapp = process.env.TARO_ENV === 'weapp';
 const AI_MODEL = 'deepseek-v4.1-flash';
 /** B2-7：429/空响应备选模型（官方口径：不同模型资源池相互独立，换池重试可绕开并发限制） */
 const AI_MODEL_FALLBACK = 'hy4-flash';
-const AI_TIMEOUT_MS = 180000;
+const AI_TIMEOUT_MS = 90000;
+
+type ThinkingMode = 'disabled' | 'low' | 'none';
+const THINKING_MODES: ThinkingMode[] = ['disabled', 'low', 'none'];
+const THINKING_PARAM_ERR_RE = /AI_MODEL_PARAM_INVALID|param|thinking|unsupported/i;
+const STREAM_UNSUPPORTED_RE = /STREAM_UNSUPPORTED|streamText.*not.*function|not supported.*stream/i;
+const TIMEOUT_OR_499_RE = /499|REQUEST_CANCELED|超时|timeout/i;
 
 /** 多模态消息内容片段（OpenAI 风格；R5-M3 spike 实测 generateText 支持 image_url 数组，仅收 https 链接） */
 type ChatContentPart =
@@ -203,54 +209,371 @@ function logClientUsage(base: {
   }
 }
 
-/** 端侧单次 generateText（无工具参数）
+/** 带 timer 清理的超时包装（避免 Promise.race 挂起或定时器泄漏） */
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const timeoutPromise = new Promise<T>((_, rej) => {
+    timer = setTimeout(() => rej(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeoutPromise]).then(
+    (val) => {
+      if (timer !== null) clearTimeout(timer);
+      return val;
+    },
+    (err) => {
+      if (timer !== null) clearTimeout(timer);
+      throw err;
+    }
+  );
+}
+
+/** 构造模型请求体（避免三元分支对象字面量，AGENTS 1.9） */
+function buildChatRequestData(
+  modelName: string,
+  messages: ChatMessage[],
+  thinkingMode: ThinkingMode
+): Record<string, any> {
+  const data: Record<string, any> = {
+    model: modelName,
+    messages
+  };
+  if (thinkingMode === 'disabled') {
+    data.thinking = { type: 'disabled' };
+  } else if (thinkingMode === 'low') {
+    data.reasoning_effort = 'low';
+  }
+  return data;
+}
+
+/** 是否含非零 token 用量（防止空占位 chunk 提前拦截 res.usage） */
+function hasValidUsage(u: any): boolean {
+  if (!u || typeof u !== 'object') return false;
+  const pt = Number(u.prompt_tokens != null ? u.prompt_tokens : u.promptTokens);
+  const ct = Number(u.completion_tokens != null ? u.completion_tokens : u.completionTokens);
+  return (Number.isFinite(pt) && pt > 0) || (Number.isFinite(ct) && ct > 0);
+}
+
+/** 提取异步迭代器（不使用 for await，规避 Taro/Babel 小程序编译兼容问题） */
+function getAsyncIterator(
+  stream: any
+): { next: () => Promise<IteratorResult<any>>; return?: () => Promise<any> } | null {
+  if (!stream) return null;
+  const symAsync =
+    typeof Symbol !== 'undefined' && (Symbol as any).asyncIterator
+      ? (Symbol as any).asyncIterator
+      : null;
+  if (symAsync && typeof stream[symAsync] === 'function') {
+    return stream[symAsync]();
+  }
+  if (typeof Symbol !== 'undefined' && typeof stream[Symbol.iterator] === 'function') {
+    return stream[Symbol.iterator]();
+  }
+  if (typeof stream.next === 'function') {
+    return stream;
+  }
+  if (typeof stream.getReader === 'function') {
+    const reader = stream.getReader();
+    return {
+      next: () => reader.read(),
+      return: () => reader.cancel()
+    };
+  }
+  return null;
+}
+
+/** 是否为超时 / 网关取消 / 网络错误（外层不再重复叠加超时等待） */
+function isTimeoutOrNetworkError(e: any): boolean {
+  const msg = String(e?.message || e || '');
+  return /499|REQUEST_CANCELED|超时|timeout|ECONNRESET|ENOTFOUND|ETIMEDOUT|network|request:fail|断网|网络/i.test(
+    msg
+  );
+}
+
+/** 提取流/响应 error 字段的文本 */
+function formatAiErrorField(errField: any): string {
+  const msg =
+    typeof errField === 'string'
+      ? errField
+      : errField?.message || JSON.stringify(errField);
+  return `AI 调用失败：${String(msg).slice(0, 120)}`;
+}
+
+/** 单次流式调用（含显式异步迭代器消费 SSE/对象/纯文本流，仅采集正式正文 delta.content） */
+async function streamOnceWithMode(
+  model: any,
+  modelName: string,
+  messages: ChatMessage[],
+  thinkingMode: ThinkingMode
+): Promise<string> {
+  const state = { aborted: false, iter: null as { next: () => Promise<IteratorResult<any>>; return?: () => Promise<any> } | null };
+
+  const task = (async () => {
+    let res: any;
+    try {
+      res = await Promise.resolve().then(() =>
+        model.streamText({ data: buildChatRequestData(modelName, messages, thinkingMode) })
+      );
+    } catch (e: any) {
+      throw normalizeErr(e);
+    }
+    if (res && res.error) {
+      throw new Error(formatAiErrorField(res.error));
+    }
+    let stream: any = null;
+    let isTextOnlyStream = false;
+    let streamName = 'none';
+    if (res && res.eventStream) {
+      stream = res.eventStream;
+      streamName = 'eventStream';
+    } else if (res && res.dataStream) {
+      stream = res.dataStream;
+      streamName = 'dataStream';
+    } else if (res && res.textStream) {
+      stream = res.textStream;
+      isTextOnlyStream = true;
+      streamName = 'textStream';
+    }
+    const iter = getAsyncIterator(stream);
+    if (!iter) {
+      throw new Error(`STREAM_UNSUPPORTED: 缺少可读流（${streamName}）`);
+    }
+    state.iter = iter;
+
+    let content = '';
+    let latestUsage: any = null;
+
+    while (!state.aborted) {
+      let step: IteratorResult<any>;
+      try {
+        step = await iter.next();
+      } catch (e: any) {
+        if (state.aborted) break;
+        throw normalizeErr(e);
+      }
+      if (state.aborted || !step || step.done) break;
+      const item = step.value;
+      if (item == null) continue;
+
+      if (isTextOnlyStream) {
+        if (typeof item === 'string') {
+          content += item;
+        } else if (typeof item === 'object' && item.error) {
+          throw new Error(formatAiErrorField(item.error));
+        }
+        continue;
+      }
+
+      let raw = item;
+      let eventType = '';
+      if (typeof item === 'object') {
+        if (item.error) {
+          throw new Error(formatAiErrorField(item.error));
+        }
+        if (typeof item.event === 'string') {
+          eventType = item.event;
+        }
+        if ('data' in item) {
+          raw = item.data;
+        }
+      }
+      if (raw == null || raw === '') continue;
+
+      let parsed: any = null;
+      if (typeof raw === 'string') {
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (trimmed === '[DONE]') break;
+        const payloadStr =
+          trimmed.indexOf('data:') === 0 ? trimmed.slice(5).trim() : trimmed;
+        if (payloadStr === '[DONE]') break;
+        try {
+          parsed = JSON.parse(payloadStr);
+        } catch (parseErr) {
+          if (eventType === 'error') {
+            throw new Error(formatAiErrorField(payloadStr));
+          }
+          continue;
+        }
+      } else if (typeof raw === 'object') {
+        parsed = raw;
+      }
+
+      if (!parsed || typeof parsed !== 'object') continue;
+      if (parsed.error) {
+        throw new Error(formatAiErrorField(parsed.error));
+      }
+      if (parsed.usage && hasValidUsage(parsed.usage)) {
+        latestUsage = parsed.usage;
+      }
+      const delta = parsed.choices && parsed.choices[0] && parsed.choices[0].delta;
+      // 仅提取正式正文 delta.content，不混入 reasoning_content
+      if (delta && typeof delta.content === 'string' && delta.content) {
+        content += delta.content;
+      }
+    }
+
+    if (latestUsage) {
+      accModelUsage({ usage: latestUsage });
+    } else if (res && res.usage) {
+      try {
+        const resolvedUsage = await withTimeout(
+          Promise.resolve(res.usage),
+          2000,
+          'usage 读取超时'
+        );
+        if (resolvedUsage && hasValidUsage(resolvedUsage)) {
+          accModelUsage({ usage: resolvedUsage });
+        }
+      } catch (usageErr) {
+        // usage 采集失败不影响正文返回
+      }
+    }
+
+    lastClientModel = modelName;
+    if (!content) {
+      throw new Error(`AI 返回为空（stream: ${streamName}）`);
+    }
+    return content;
+  })();
+
+  try {
+    return await withTimeout(task, AI_TIMEOUT_MS, 'AI 生成超时，请重试');
+  } catch (e) {
+    state.aborted = true;
+    if (state.iter && typeof state.iter.return === 'function') {
+      try {
+        const ret = state.iter.return();
+        if (ret && typeof ret.catch === 'function') {
+          ret.catch(() => undefined);
+        }
+      } catch (closeErr) {
+        // 忽略关闭异常
+      }
+    }
+    throw e;
+  }
+}
+
+/** 流式调用带思考参数兼容兜底：disabled -> reasoning_effort: 'low' -> 不传思考参数 */
+async function streamWithThinkingFallback(
+  model: any,
+  modelName: string,
+  messages: ChatMessage[]
+): Promise<string> {
+  let lastErr: any = null;
+  for (let i = 0; i < THINKING_MODES.length; i++) {
+    const mode = THINKING_MODES[i];
+    try {
+      return await streamOnceWithMode(model, modelName, messages, mode);
+    } catch (e: any) {
+      lastErr = e;
+      const msg = String(e?.message || '');
+      if (STREAM_UNSUPPORTED_RE.test(msg)) {
+        throw e;
+      }
+      if (i < THINKING_MODES.length - 1 && THINKING_PARAM_ERR_RE.test(msg)) {
+        const nextMode = THINKING_MODES[i + 1];
+        console.warn(
+          `[streamText] 模型 ${modelName} 不支持思考参数模式 ${mode}，降级为 ${nextMode} 重试:`,
+          msg.slice(0, 120)
+        );
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr || new Error('AI 生成失败');
+}
+
+/** 非流式兜底调用（同样带思考参数兼容兜底） */
+async function generateTextWithThinkingFallback(
+  model: any,
+  modelName: string,
+  messages: ChatMessage[]
+): Promise<string> {
+  let lastErr: any = null;
+  for (let i = 0; i < THINKING_MODES.length; i++) {
+    const mode = THINKING_MODES[i];
+    try {
+      const reqPromise = Promise.resolve()
+        .then(() => model.generateText(buildChatRequestData(modelName, messages, mode)))
+        .catch(normalizeErr);
+      const result: any = await withTimeout(reqPromise, AI_TIMEOUT_MS, 'AI 生成超时，请重试');
+      if (result && result.error) {
+        throw new Error(formatAiErrorField(result.error));
+      }
+      // R5-M1：提取 usage 累计 + 记录实际使用的模型（429 换备选后仍准确）
+      accModelUsage(result);
+      lastClientModel = modelName;
+      const text =
+        (result && result.text) ||
+        (result &&
+          result.choices &&
+          result.choices[0] &&
+          result.choices[0].message &&
+          result.choices[0].message.content);
+      if (!text) {
+        throw new Error(
+          `AI 返回为空（keys: ${result ? Object.keys(result).join(',') : 'null'}）`
+        );
+      }
+      return text as string;
+    } catch (e: any) {
+      lastErr = e;
+      const msg = String(e?.message || '');
+      if (i < THINKING_MODES.length - 1 && THINKING_PARAM_ERR_RE.test(msg)) {
+        const nextMode = THINKING_MODES[i + 1];
+        console.warn(
+          `[generateText] 模型 ${modelName} 不支持思考参数模式 ${mode}，降级为 ${nextMode} 重试:`,
+          msg.slice(0, 120)
+        );
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr || new Error('AI 生成失败');
+}
+
+/** 端侧单次调用（优先 streamText 规避网关非流式 60s 硬超时，不可用时降级 generateText）
  * 实测：小程序端不支持 tools/maxSteps——传入会返回 {error:...}；
  * 裸响应形态 {choices,usage,...}（choices[0].message.content）；
  * node-sdk 封装形态为 {text,usage,messages}——两种都兼容
  */
 async function generateWithModel(modelName: string, messages: ChatMessage[]): Promise<string> {
   const model = createModel();
-  const result: any = await Promise.race([
-    model.generateText({ model: modelName, messages }).catch(normalizeErr),
-    new Promise((_, rej) =>
-      setTimeout(() => rej(new Error('AI 生成超时，请重试')), AI_TIMEOUT_MS)
-    )
-  ]);
-  if (result && result.error) {
-    const msg =
-      typeof result.error === 'string'
-        ? result.error
-        : result.error.message || JSON.stringify(result.error);
-    throw new Error(`AI 调用失败：${String(msg).slice(0, 120)}`);
+  if (typeof model.streamText === 'function') {
+    try {
+      return await streamWithThinkingFallback(model, modelName, messages);
+    } catch (e: any) {
+      const msg = String(e?.message || '');
+      if (!STREAM_UNSUPPORTED_RE.test(msg)) {
+        throw e;
+      }
+      console.warn('[generateWithModel] streamText 不可用，降级 generateText:', msg.slice(0, 120));
+    }
   }
-  // R5-M1：提取 usage 累计 + 记录实际使用的模型（429 换备选后仍准确）
-  accModelUsage(result);
-  lastClientModel = modelName;
-  const text =
-    (result && result.text) ||
-    (result &&
-      result.choices &&
-      result.choices[0] &&
-      result.choices[0].message &&
-      result.choices[0].message.content);
-  if (!text) {
-    throw new Error(
-      `AI 返回为空（keys: ${result ? Object.keys(result).join(',') : 'null'}）`
-    );
-  }
-  return text as string;
+  return await generateTextWithThinkingFallback(model, modelName, messages);
 }
 
-/** 端侧单次调用入口（B2-7）：429/EXCEED_CONCURRENT 或空响应时换备选模型重试 1 次 */
+/** 端侧单次调用入口（B2-7）：429/EXCEED_CONCURRENT、空响应或单次超时/499 时换备选模型重试 1 次 */
 async function generateOnce(messages: ChatMessage[]): Promise<string> {
   try {
     return await generateWithModel(AI_MODEL, messages);
   } catch (e: any) {
     const msg = String(e?.message || '');
     const is429 = /429|EXCEED_CONCURRENT/i.test(msg);
-    if (is429 || msg.includes('AI 返回为空')) {
+    const isTimeoutOr499 = TIMEOUT_OR_499_RE.test(msg);
+    const isEmpty = msg.includes('AI 返回为空');
+    if (is429 || isTimeoutOr499 || isEmpty) {
+      let reason = '空响应';
+      if (is429) {
+        reason = '429/并发受限';
+      } else if (isTimeoutOr499) {
+        reason = '超时/499';
+      }
       console.warn(
-        `[generateOnce] ${is429 ? '429/并发受限' : '空响应'}，换备选模型 ${AI_MODEL_FALLBACK} 重试 1 次`
+        `[generateOnce] ${reason}，换备选模型 ${AI_MODEL_FALLBACK} 重试 1 次`
       );
       return await generateWithModel(AI_MODEL_FALLBACK, messages);
     }
@@ -430,15 +753,25 @@ async function generateGroundedSkeleton(
 {"dayThemes":[{"dayIndex":1,"theme":"主题","areaAdcode":"区县adcode","poiIds":["候选池内的id"],"indoorBackupPoiIds":["雨天备用id"]}],"budgetSummary":"人均预算一句话","tips":["1","2","3"]}`;
 
   let feedback = '';
+  let lastErr: any = null;
   for (let attempt = 0; attempt <= CANDIDATE_POOL_RULES.retries; attempt++) {
     const user = feedback
       ? `${base}\n【上次输出问题】${feedback}。请严格只使用候选点位列表中的 poiId 重新输出。`
       : base;
+    // 网络/超时/499 由 generateOnce 直接抛给外层回退自由链路，不原地重跑第 2 轮
     const text = await generateOnce([
       { role: 'system', content: GUIDE_SYSTEM },
       { role: 'user', content: user }
     ]);
-    const json = extractJson(text);
+    let json: any;
+    try {
+      json = extractJson(text);
+    } catch (e: any) {
+      if (isTimeoutOrNetworkError(e)) throw e;
+      lastErr = e;
+      feedback = '上次输出不是合法 JSON';
+      continue;
+    }
     const { themes, dropped } = sanitizeGroundedSkeleton(json, pool, geo);
     const okThemes = themes.filter((t) => t.poiIds.length >= 3);
     if (okThemes.length >= Math.min(days, 2)) {
@@ -451,9 +784,10 @@ async function generateGroundedSkeleton(
         tips: Array.isArray(json?.tips) ? json.tips.map(String).slice(0, 5) : []
       };
     }
+    lastErr = null;
     feedback = dropped > 0 ? `输出了 ${dropped} 个候选池之外的 poiId` : '有效点位不足';
   }
-  throw new Error('接地骨架校验失败（重试后仍不合规）');
+  throw lastErr || new Error('接地骨架校验失败（重试后仍不合规）');
 }
 
 /**
@@ -932,11 +1266,12 @@ ${geoBlock ? `${geoBlock}\n` : ''}请先做总体骨架规划：把 ${days} 天�
 
   let lastErr: any = null;
   for (let i = 0; i < 2; i++) {
+    // 仅在 JSON 解析/字段校验失败时重试；网络/超时/499 由 generateOnce 直接向上抛出，不叠加等待
+    const text = await generateOnce([
+      { role: 'system', content: GUIDE_SYSTEM },
+      { role: 'user', content: user }
+    ]);
     try {
-      const text = await generateOnce([
-        { role: 'system', content: GUIDE_SYSTEM },
-        { role: 'user', content: user }
-      ]);
       const json = extractJson(text);
       if (!Array.isArray(json.dayThemes) || json.dayThemes.length === 0) {
         throw new Error('骨架缺 dayThemes');
@@ -947,6 +1282,7 @@ ${geoBlock ? `${geoBlock}\n` : ''}请先做总体骨架规划：把 ${days} 天�
         tips: Array.isArray(json.tips) ? json.tips.map(String).slice(0, 5) : []
       };
     } catch (e: any) {
+      if (isTimeoutOrNetworkError(e)) throw e;
       lastErr = e;
     }
   }
@@ -975,17 +1311,19 @@ async function generateDayPlan(
 
   let lastErr: any = null;
   for (let i = 0; i < 2; i++) {
+    // 仅在 JSON 解析/字段校验失败时重试；网络/超时/499 由 generateOnce 直接向上抛出，不叠加等待
+    const text = await generateOnce([
+      { role: 'system', content: GUIDE_SYSTEM },
+      { role: 'user', content: user }
+    ]);
     try {
-      const text = await generateOnce([
-        { role: 'system', content: GUIDE_SYSTEM },
-        { role: 'user', content: user }
-      ]);
       const json = extractJson(text);
       if (typeof json.dayIndex !== 'number' || !Array.isArray(json.slots)) {
         throw new Error('天计划结构不完整');
       }
       return json;
     } catch (e: any) {
+      if (isTimeoutOrNetworkError(e)) throw e;
       lastErr = e;
     }
   }

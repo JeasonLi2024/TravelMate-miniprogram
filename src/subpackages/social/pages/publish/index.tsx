@@ -6,14 +6,22 @@ import Button from '@/components/Button';
 import Icon from '@/components/Icon';
 import SegmentedControl, { type SegmentedOption } from '@/components/SegmentedControl';
 import { squareApi } from '@/services/square';
+import { requestSubscribes } from '@/utils/subscribe';
 import { useUserStore } from '@/stores/user';
 import type {
+  ContactChannel,
   CreateRecruitPayload,
   RecruitCategory,
   RecruitScope,
   RoomGenderRule
 } from '@/types';
 import styles from './index.module.scss';
+
+const CONTACT_CHANNEL_OPTIONS: { value: ContactChannel; label: string; placeholder: string }[] = [
+  { value: 'wechat', label: '微信', placeholder: '微信号（审核通过后对方可见）' },
+  { value: 'qq', label: 'QQ', placeholder: 'QQ 号（审核通过后对方可见）' },
+  { value: 'email', label: '邮箱', placeholder: '联系邮箱（审核通过后对方可见）' }
+];
 
 const CATEGORY_OPTIONS: SegmentedOption<RecruitCategory>[] = [
   { value: 'carpool', label: '拼车出行', icon: 'car' },
@@ -66,6 +74,9 @@ const PublishRecruitPage: React.FC = () => {
   const [budgetText, setBudgetText] = useState('');
   const [roomGenderRule, setRoomGenderRule] = useState<RoomGenderRule>('same_gender');
   const [habitTags, setHabitTags] = useState<string[]>([]);
+  const [contactChannel, setContactChannel] = useState<ContactChannel>('wechat');
+  const [contactValue, setContactValue] = useState('');
+  const [contactNote, setContactNote] = useState('');
   const [safetyAgreed, setSafetyAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
@@ -135,6 +146,12 @@ const PublishRecruitPage: React.FC = () => {
       Taro.showToast({ title: '请先勾选并同意安全须知协议', icon: 'none' });
       return;
     }
+    const cleanContactVal = contactValue.trim();
+    const cleanContactNote = contactNote.trim();
+    if (cleanContactVal && cleanContactVal.length < 2) {
+      Taro.showToast({ title: '联系方式至少需要 2 个字符', icon: 'none' });
+      return;
+    }
 
     const payload: CreateRecruitPayload = {
       scope: targetScope,
@@ -155,10 +172,31 @@ const PublishRecruitPage: React.FC = () => {
     if (tripIdParam) {
       payload.tripId = tripIdParam;
     }
+    if (cleanContactVal) {
+      payload.authorContact = {
+        channel: contactChannel,
+        value: cleanContactVal,
+        ...(cleanContactNote ? { note: cleanContactNote } : {})
+      };
+    }
+
+    // 微信订阅消息授权必须在用户点击手势内同步 await（模板未配/拒收均静默放行，不阻断发布）
+    await requestSubscribes(['tripRemind']);
 
     setSubmitting(true);
     try {
       await squareApi.create(payload);
+      if (cleanContactVal) {
+        try {
+          Taro.setStorageSync('square_last_contact', {
+            channel: contactChannel,
+            value: cleanContactVal,
+            note: cleanContactNote
+          });
+        } catch {
+          // 忽略本地缓存失败
+        }
+      }
       Taro.showToast({
         title: `已发布至${targetScope === 'campus' ? '校内圈' : '社会圈'}`,
         icon: 'success'
@@ -430,6 +468,61 @@ const PublishRecruitPage: React.FC = () => {
               );
             })}
           </View>
+        </View>
+      </View>
+
+      {/* 隐私脱敏联系方式（审核通过后双方互见） */}
+      <View className={styles.card}>
+        <View className={styles.labelRow}>
+          <Text className={styles.label}>联系方式（推荐填写）</Text>
+          <Text className={styles.subHint}>通过审核后互见</Text>
+        </View>
+        <View className={styles.pillWrap}>
+          {CONTACT_CHANNEL_OPTIONS.map((opt) => {
+            const active = contactChannel === opt.value;
+            return (
+              <View
+                key={opt.value}
+                className={classnames(styles.choicePill, active && styles.choicePillActive)}
+                onClick={() => setContactChannel(opt.value)}
+              >
+                <Text className={classnames(styles.choiceText, active && styles.choiceTextActive)}>
+                  {opt.label}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+        <View className={styles.contactInputWrap}>
+          <View className={styles.inputBox}>
+            <Input
+              className={styles.input}
+              placeholderClass={styles.placeholder}
+              value={contactValue}
+              maxlength={40}
+              placeholder={
+                CONTACT_CHANNEL_OPTIONS.find((x) => x.value === contactChannel)?.placeholder ||
+                '请输入联系方式'
+              }
+              onInput={(e) => setContactValue(e.detail.value)}
+            />
+          </View>
+          <View className={styles.inputBox}>
+            <Input
+              className={styles.input}
+              placeholderClass={styles.placeholder}
+              value={contactNote}
+              maxlength={30}
+              placeholder='验证备注（选填，如：备注轻行搭子）'
+              onInput={(e) => setContactNote(e.detail.value)}
+            />
+          </View>
+        </View>
+        <View className={styles.contactPrivacyHint}>
+          <Icon name='shield' size={24} color='#8B857A' />
+          <Text className={styles.contactPrivacyText}>
+            广场列表完全隐藏联系方式，仅在你审核同意对方上车后互相解锁。发布时将申请一次消息提醒用于通知你审核新申请。
+          </Text>
         </View>
       </View>
 

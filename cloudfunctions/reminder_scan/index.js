@@ -391,10 +391,15 @@ async function pushReminder(reminder) {
     const count = sub && Number(sub.count) > 0 ? Number(sub.count) : 0;
     if (count <= 0) continue; // 发送次数不足：不调用发送接口，只保留站内提醒
     try {
+      const targetPage =
+        reminder.page ||
+        (reminder.recruitId
+          ? `subpackages/social/pages/square/index?scope=${reminder.recruitScope || 'campus'}&recruitId=${reminder.recruitId}`
+          : 'pages/trip/detail?tripId=' + (reminder.tripId || ''));
       await cloud.openapi.subscribeMessage.send({
         touser: u._openid,
         templateId,
-        page: 'pages/trip/detail?tripId=' + reminder.tripId,
+        page: targetPage,
         data,
         miniprogramState: process.env.MINIPROGRAM_STATE || 'formal'
       });
@@ -868,6 +873,19 @@ exports.main = async (event = {}) => {
   const created = { count: 0 };
 
   // ---- 手动触发（管理页 M2 接入）：只执行指定动作 ----
+  if (event && event.action === 'pushNow' && event.reminderId) {
+    try {
+      const r = await remindersCol.doc(String(event.reminderId)).get().catch(() => null);
+      const doc = r && r.data;
+      if (!doc) return { code: 1, message: 'reminder not found', data: null };
+      if (doc.pushStatus === 'sent') return { code: 0, message: 'ok', data: { status: 'sent' } };
+      const status = await pushReminder(doc);
+      return { code: 0, message: 'ok', data: { status } };
+    } catch (e) {
+      console.warn('[reminder_scan] pushNow 失败:', (e && e.message) || e);
+      return { code: 1, message: (e && e.message) || 'pushNow failed', data: null };
+    }
+  }
   if (force === 'photoReview') {
     const photoReview = await photoReviewSweep(created, runDeadlineMs);
     return { code: 0, message: 'ok', data: { photoReview, created: created.count } };

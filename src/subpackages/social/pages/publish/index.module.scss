@@ -315,6 +315,28 @@ $ui-serif: 'Times New Roman', 'Songti SC', 'SimSun', serif;
   color: #9e3e32;
 }
 
+// ---------- 联系方式隐私说明块 ----------
+.contactInputWrap {
+  margin-top: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.contactPrivacyHint {
+  margin-top: 14rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.contactPrivacyText {
+  flex: 1;
+  font-size: $font-size-xs;
+  line-height: 1.55;
+  color: $color-text-tertiary;
+}
+
 // ---------- 安全须知协议勾选行 ----------
 .agreeRow {
   margin-top: 24rpx;

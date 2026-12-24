@@ -13,7 +13,7 @@ import type {
   Checkin,
   AiUsageSummary
 } from '@/types';
-import type { BlindboxConstraints, BlindboxRecord } from '@/types/blindbox';
+import type { BlindboxConstraints, BlindboxRecord, MyBlindboxesResult } from '@/types/blindbox';
 
 interface Payload {
   action: string;
@@ -417,8 +417,33 @@ interface BlindboxCacheEntry {
   reveal: BlindBoxReveal;
   revealed: boolean;
   constraints: BlindboxConstraints;
+  createdAt: string;
 }
-const blindboxCache = new Map<string, BlindboxCacheEntry>();
+const blindboxCache = new Map<string, BlindboxCacheEntry>([
+  [
+    'bb_demo_unopened_1',
+    {
+      reveal: pickOutcome('bb_demo_unopened_1', 1),
+      revealed: false,
+      constraints: { budget: '学生穷游', days: 3, season: '冬', departure: '南京', excludes: ['人多拥挤'] },
+      createdAt: dayjs().subtract(1, 'day').toISOString()
+    }
+  ],
+  [
+    'bb_demo_revealed_1',
+    {
+      reveal: {
+        _id: 'bb_demo_revealed_1',
+        city: '泉州',
+        teaser: '那里有一条被香火与海风同时眷顾的老街，每三步就有一座庙，每五步就有一碗热汤',
+        highlights: ['西街与开元寺双塔', '蟳埔村簪花围体验', '中山路夜市面线糊']
+      },
+      revealed: true,
+      constraints: { budget: '舒适出行', days: 3, season: '春', departure: '重庆', excludes: [] },
+      createdAt: dayjs().subtract(3, 'day').toISOString()
+    }
+  ]
+]);
 let blindboxSeq = 0;
 let recommendBatch = 0;
 
@@ -464,7 +489,8 @@ export default function aiHandler(data: Payload) {
       blindboxCache.set(id, {
         reveal: pickOutcome(id, blindboxSeq),
         revealed: false,
-        constraints
+        constraints,
+        createdAt: now()
       });
       return delay({ blindboxId: id, candidateCount: 3 }, 900);
     }
@@ -482,18 +508,37 @@ export default function aiHandler(data: Payload) {
     }
 
     case 'myBlindboxes': {
-      // 我的未揭晓盲盒（记录续开演示：id 含时间戳，倒序即最新在前）
-      const list: BlindboxRecord[] = [...blindboxCache.entries()]
-        .filter(([, v]) => !v.revealed)
-        .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-        .slice(0, 20)
-        .map(([id, v]) => ({
+      // 我的盲盒记录（全部：待开启严格密封，已揭晓附带 chosen，含今日剩余次数）
+      const todayPrefix = dayjs().format('YYYY-MM-DD');
+      const allEntries = [...blindboxCache.entries()].sort((a, b) =>
+        a[1].createdAt < b[1].createdAt ? 1 : -1
+      );
+      const todayUsed = allEntries.filter(([, v]) => v.createdAt.startsWith(todayPrefix)).length;
+      const todayLimit = 3;
+      const list: BlindboxRecord[] = allEntries.slice(0, 30).map(([id, v]) => {
+        const item: BlindboxRecord = {
           _id: id,
           constraints: v.constraints,
           candidateCount: 3,
-          createdAt: now()
-        }));
-      return delay({ list }, 600);
+          revealed: v.revealed,
+          createdAt: v.createdAt
+        };
+        if (v.revealed) {
+          item.chosen = {
+            city: v.reveal.city,
+            teaser: v.reveal.teaser,
+            highlights: v.reveal.highlights.slice(0, 3)
+          };
+        }
+        return item;
+      });
+      const result: MyBlindboxesResult = {
+        list,
+        todayUsed,
+        todayLimit,
+        todayRemaining: Math.max(0, todayLimit - todayUsed)
+      };
+      return delay(result, 450);
     }
 
     case 'wxacode': {

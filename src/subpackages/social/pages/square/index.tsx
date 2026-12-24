@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Image, ScrollView } from '@tarojs/components';
+import { View, Text, Image, ScrollView, Input, Textarea } from '@tarojs/components';
 import Taro, { useDidShow, useRouter } from '@tarojs/taro';
 import SegmentedControl, { type SegmentedOption } from '@/components/SegmentedControl';
 import MemberName from '@/components/MemberName';
@@ -7,6 +7,7 @@ import Button from '@/components/Button';
 import Icon from '@/components/Icon';
 import Empty from '@/components/Empty';
 import { squareApi } from '@/services/square';
+import { requestSubscribes } from '@/utils/subscribe';
 import { useUserStore } from '@/stores/user';
 import {
   computeMatchScore,
@@ -16,7 +17,9 @@ import {
 } from '@/utils/matchScore';
 import { trustMetaOf } from '@/utils/trust';
 import type {
+  ContactChannel,
   RecruitCategory,
+  RecruitContact,
   RecruitPost,
   RecruitScope,
   RoomGenderRule,
@@ -24,6 +27,18 @@ import type {
   UserIdentity
 } from '@/types';
 import styles from './index.module.scss';
+
+const CONTACT_CHANNEL_LABELS: Record<ContactChannel, string> = {
+  wechat: '微信',
+  qq: 'QQ',
+  email: '邮箱'
+};
+
+const CONTACT_CHANNEL_OPTIONS: { value: ContactChannel; label: string; placeholder: string }[] = [
+  { value: 'wechat', label: '微信', placeholder: '请输入你的微信号' },
+  { value: 'qq', label: 'QQ', placeholder: '请输入你的 QQ 号' },
+  { value: 'email', label: '邮箱', placeholder: '请输入你的联系邮箱' }
+];
 
 type CategoryFilter = 'all' | RecruitCategory;
 
@@ -95,6 +110,7 @@ function formatAuthorSubtitle(post: RecruitPost): string {
 const SquarePage: React.FC = () => {
   const router = useRouter();
   const paramScope = router.params?.scope;
+  const paramRecruitId = router.params?.recruitId ? String(router.params.recruitId) : '';
   const hasParamScope = paramScope === 'campus' || paramScope === 'public';
 
   const { user, interestTags, ensureLogin } = useUserStore();
@@ -119,9 +135,17 @@ const SquarePage: React.FC = () => {
   const [joinedTripIdHint, setJoinedTripIdHint] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<boolean>(false);
 
+  // 申请上车弹窗表单状态（自我介绍 + 联系方式）
+  const [applyTarget, setApplyTarget] = useState<RecruitPost | null>(null);
+  const [applyIntro, setApplyIntro] = useState('');
+  const [applyChannel, setApplyChannel] = useState<ContactChannel>('wechat');
+  const [applyContactVal, setApplyContactVal] = useState('');
+  const [applyContactNote, setApplyContactNote] = useState('');
+
   const scopeInitializedRef = useRef<boolean>(hasParamScope);
   const shownCountRef = useRef<number>(0);
   const reqIdRef = useRef<number>(0);
+  const deepLinkOpenedRef = useRef<boolean>(false);
 
   const fetchList = useCallback(
     async (targetScope: RecruitScope, targetCategory: CategoryFilter) => {
@@ -133,13 +157,22 @@ const SquarePage: React.FC = () => {
           category: targetCategory === 'all' ? undefined : targetCategory
         });
         if (currentReqId !== reqIdRef.current) return;
-        setList(res.list || []);
+        const rows = res.list || [];
+        setList(rows);
         setCounts(res.counts || { campus: 0, public: 0 });
         setViewerIdentity(res.viewerIdentity || 'public');
         setSelectedPost((prev) => {
           if (!prev) return null;
-          return res.list.find((item) => item._id === prev._id) || prev;
+          return rows.find((item) => item._id === prev._id) || prev;
         });
+        // 从消息提醒跳转时自动展开目标招募抽屉
+        if (paramRecruitId && !deepLinkOpenedRef.current) {
+          const hit = rows.find((item) => item._id === paramRecruitId);
+          if (hit) {
+            deepLinkOpenedRef.current = true;
+            setSelectedPost(hit);
+          }
+        }
       } catch (err) {
         console.error('[square] 获取招募列表失败:', err);
         Taro.showToast({ title: '广场列表加载失败，请重试', icon: 'none' });
@@ -149,7 +182,7 @@ const SquarePage: React.FC = () => {
         }
       }
     },
-    []
+    [paramRecruitId]
   );
 
   // 登录初始化与未传参时的默认圈层判定
@@ -258,31 +291,104 @@ const SquarePage: React.FC = () => {
     setSelectedPost((prev) => (prev && prev._id === updated._id ? updated : prev));
   };
 
-  const handleApply = async (post: RecruitPost, openDrawerOnSuccess = false) => {
-    if (actionLoading) return;
+  const copyContact = (contact: RecruitContact) => {
+    const label = CONTACT_CHANNEL_LABELS[contact.channel] || '联系方式';
+    Taro.setClipboardData({
+      data: contact.value,
+      success: () => {
+        Taro.showToast({ title: `已复制${label}号`, icon: 'success' });
+      }
+    });
+  };
+
+  const openApplyModal = (post: RecruitPost) => {
     if (post.scope === 'campus' && viewerIdentity !== 'student') {
       Taro.showToast({ title: '请先在「我的」切换学生身份', icon: 'none' });
       return;
     }
+    try {
+      const cached = Taro.getStorageSync('square_last_contact');
+      if (cached && typeof cached === 'object' && cached.value) {
+        if (cached.channel === 'wechat' || cached.channel === 'qq' || cached.channel === 'email') {
+          setApplyChannel(cached.channel);
+        }
+        setApplyContactVal(String(cached.value));
+        setApplyContactNote(String(cached.note || ''));
+      }
+    } catch {
+      // 忽略缓存读取异常
+    }
+    setApplyIntro('');
+    setApplyTarget(post);
+  };
+
+  const closeApplyModal = () => {
+    setApplyTarget(null);
+  };
+
+  const submitApply = async () => {
+    if (!applyTarget || actionLoading) return;
+    const cleanIntro = applyIntro.trim();
+    const cleanVal = applyContactVal.trim();
+    const cleanNote = applyContactNote.trim();
+    if (cleanIntro.length < 2) {
+      Taro.showToast({ title: '请填写 2-60 字自我介绍', icon: 'none' });
+      return;
+    }
+    if (cleanVal.length < 2) {
+      Taro.showToast({ title: '请填写有效的联系方式', icon: 'none' });
+      return;
+    }
+    const contact: RecruitContact = {
+      channel: applyChannel,
+      value: cleanVal,
+      ...(cleanNote ? { note: cleanNote } : {})
+    };
+
+    // 手势内同步请求微信一次性订阅消息授权（拒绝/未配/H5 均静默放行）
+    await requestSubscribes(['tripRemind']);
+
     setActionLoading(true);
     try {
-      const res = await squareApi.apply(post._id);
-      replacePostInList(res.post);
-      if (res.joinedTripId) {
-        setJoinedTripIdHint(res.joinedTripId);
-        if (openDrawerOnSuccess) {
-          setSelectedPost(res.post);
-        }
-        Taro.showToast({ title: '已加入同行行程', icon: 'success' });
-      } else {
-        if (openDrawerOnSuccess) {
-          setSelectedPost(res.post);
-        }
-        Taro.showToast({ title: '已申请上车', icon: 'success' });
+      const res = await squareApi.apply(applyTarget._id, { intro: cleanIntro, contact });
+      try {
+        Taro.setStorageSync('square_last_contact', contact);
+      } catch {
+        // 忽略本地缓存写入失败
       }
+      replacePostInList(res.post);
+      setSelectedPost(res.post);
+      setApplyTarget(null);
+      Taro.showToast({ title: '已提交申请，等待发起人确认', icon: 'none' });
     } catch (err) {
       console.error('[square] 申请上车失败:', err);
       const msg = err instanceof Error ? err.message : '申请失败，请稍后重试';
+      Taro.showToast({ title: msg, icon: 'none' });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleReview = async (
+    post: RecruitPost,
+    applicantId: string,
+    decision: 'approve' | 'reject' | 'remove'
+  ) => {
+    if (actionLoading) return;
+    setActionLoading(true);
+    try {
+      const updated = await squareApi.review(post._id, applicantId, decision);
+      replacePostInList(updated);
+      const msg =
+        decision === 'approve'
+          ? '已同意上车并解锁联系方式'
+          : decision === 'remove'
+            ? '已移出队伍'
+            : '已婉拒该申请';
+      Taro.showToast({ title: msg, icon: 'success' });
+    } catch (err) {
+      console.error('[square] 审核申请失败:', err);
+      const msg = err instanceof Error ? err.message : '操作失败，请稍后重试';
       Taro.showToast({ title: msg, icon: 'none' });
     } finally {
       setActionLoading(false);
@@ -296,7 +402,7 @@ const SquarePage: React.FC = () => {
       const updated = await squareApi.cancelApply(post._id);
       replacePostInList(updated);
       setJoinedTripIdHint(null);
-      Taro.showToast({ title: '已取消申请', icon: 'success' });
+      Taro.showToast({ title: '已撤回申请', icon: 'success' });
     } catch (err) {
       console.error('[square] 取消申请失败:', err);
       const msg = err instanceof Error ? err.message : '取消失败，请稍后重试';
@@ -333,9 +439,12 @@ const SquarePage: React.FC = () => {
     const trust = trustMetaOf(a.trustProfile);
     const remain = Math.max(0, selectedPost.needSpots - selectedPost.joinedCount);
     const isMine = Boolean(selectedPost.isMine);
-    const hasApplied = Boolean(selectedPost.hasApplied);
+    const applyStatus = selectedPost.myApplyStatus || (selectedPost.hasApplied ? 'approved' : 'none');
     const isFull = selectedPost.status === 'full' || remain <= 0;
     const targetTripId = joinedTripIdHint || selectedPost.tripId || null;
+    const apps = selectedPost.applications || [];
+    const pendingApps = apps.filter((item) => item.status === 'pending');
+    const approvedApps = apps.filter((item) => item.status === 'approved');
 
     const metaParts = [
       a.schoolDisplay || (a.homeCity ? `常驻${a.homeCity}` : ''),
@@ -497,7 +606,188 @@ const SquarePage: React.FC = () => {
                     </View>
                   </View>
                 )}
+
+                {!isMine && applyStatus === 'none' && selectedPost.hasAuthorContact && (
+                  <View className={styles.contactLockedHint}>
+                    <Icon name='shield' size={24} color='#8C6334' />
+                    <Text className={styles.contactLockedText}>
+                      发起人已留联系方式，提交申请并通过审核后双方互相解锁
+                    </Text>
+                  </View>
+                )}
               </View>
+
+              {/* 申请者视角：审核状态与联系方式解锁 */}
+              {!isMine && applyStatus === 'pending' && (
+                <View className={styles.statusNoticeCard}>
+                  <Icon name='clock' size={28} color='#B98E5F' />
+                  <View className={styles.statusNoticeBody}>
+                    <Text className={styles.statusNoticeTitle}>申请审核中 · 已通知发起人</Text>
+                    <Text className={styles.statusNoticeDesc}>
+                      发起人同意后，将自动为你解锁联系方式并发送消息提醒（可在首页右上角铃铛查看）。
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {!isMine && applyStatus === 'rejected' && (
+                <View className={styles.statusNoticeCard}>
+                  <Icon name='shield' size={28} color='#8B857A' />
+                  <View className={styles.statusNoticeBody}>
+                    <Text className={styles.statusNoticeTitle}>本次未能同行</Text>
+                    <Text className={styles.statusNoticeDesc}>
+                      可以去广场看看其他同频搭子，也可以重新发起申请补充说明。
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              {!isMine && applyStatus === 'approved' && (
+                <View className={styles.contactUnlockedCard}>
+                  <View className={styles.contactUnlockedHead}>
+                    <Icon name='check' size={26} color='#2E4B3F' />
+                    <Text className={styles.contactUnlockedTitle}>已上车 · 联系发起人</Text>
+                  </View>
+                  {selectedPost.unlockedAuthorContact ? (
+                    <View className={styles.contactRow}>
+                      <View className={styles.contactValCol}>
+                        <Text className={styles.contactChannelText}>
+                          {CONTACT_CHANNEL_LABELS[selectedPost.unlockedAuthorContact.channel] || '联系'}：
+                          {selectedPost.unlockedAuthorContact.value}
+                        </Text>
+                        {selectedPost.unlockedAuthorContact.note && (
+                          <Text className={styles.contactNoteText}>
+                            备注：{selectedPost.unlockedAuthorContact.note}
+                          </Text>
+                        )}
+                      </View>
+                      <View
+                        className={styles.copyBtn}
+                        onClick={() => copyContact(selectedPost.unlockedAuthorContact!)}
+                      >
+                        <Text className={styles.copyBtnText}>复制</Text>
+                      </View>
+                    </View>
+                  ) : (
+                    <Text className={styles.contactNoteText}>
+                      发起人暂未填写联系方式，如已绑定行程可点击下方「进入同行行程」协作。
+                    </Text>
+                  )}
+                </View>
+              )}
+
+              {/* 发起人视角：自己留存的联系方式 + 申请与上车名单审核 */}
+              {isMine && (
+                <View className={styles.drawerCard}>
+                  <View className={styles.drawerSectionHead}>
+                    <Text className={styles.drawerSectionTitle}>申请与上车名单</Text>
+                    <Text className={styles.drawerSectionSub}>
+                      待审 {pendingApps.length} · 已上车 {approvedApps.length}/{selectedPost.needSpots}
+                    </Text>
+                  </View>
+
+                  {selectedPost.unlockedAuthorContact && (
+                    <View className={styles.myContactSummary}>
+                      <Text className={styles.myContactText}>
+                        我预留的{CONTACT_CHANNEL_LABELS[selectedPost.unlockedAuthorContact.channel]}：
+                        {selectedPost.unlockedAuthorContact.value}
+                      </Text>
+                    </View>
+                  )}
+
+                  {pendingApps.length === 0 && approvedApps.length === 0 ? (
+                    <Text className={styles.emptyAppText}>
+                      暂时还没有人申请上车，有新申请会通过站内消息提醒你
+                    </Text>
+                  ) : (
+                    <View className={styles.appList}>
+                      {pendingApps.map((app) => (
+                        <View key={app.applicantId} className={styles.appItem}>
+                          <View className={styles.appTop}>
+                            <MemberName
+                              nickname={app.nickname}
+                              identity={app.identity}
+                              iconSize={26}
+                              textClassName={styles.appName}
+                            />
+                            <View className={styles.appStatusPending}>
+                              <Text className={styles.appStatusPendingText}>待审核</Text>
+                            </View>
+                          </View>
+                          <Text className={styles.appMeta}>
+                            {[app.schoolDisplay || (app.homeCity ? `常驻${app.homeCity}` : ''), app.gradeOrRole, app.mbti]
+                              .filter(Boolean)
+                              .join(' · ') || '同频伙伴'}
+                          </Text>
+                          {app.intro && <Text className={styles.appIntro}>“{app.intro}”</Text>}
+                          <View className={styles.appActions}>
+                            <View className={styles.appActionBtn}>
+                              <Button
+                                type='secondary'
+                                size='sm'
+                                block
+                                loading={actionLoading}
+                                onClick={() => handleReview(selectedPost, app.applicantId, 'reject')}
+                              >
+                                婉拒
+                              </Button>
+                            </View>
+                            <View className={styles.appActionBtn}>
+                              <Button
+                                type='primary'
+                                size='sm'
+                                block
+                                loading={actionLoading}
+                                onClick={() => handleReview(selectedPost, app.applicantId, 'approve')}
+                              >
+                                同意上车
+                              </Button>
+                            </View>
+                          </View>
+                        </View>
+                      ))}
+
+                      {approvedApps.map((app) => (
+                        <View key={app.applicantId} className={styles.appItemApproved}>
+                          <View className={styles.appTop}>
+                            <MemberName
+                              nickname={app.nickname}
+                              identity={app.identity}
+                              iconSize={26}
+                              textClassName={styles.appName}
+                            />
+                            <View className={styles.appStatusApproved}>
+                              <Text className={styles.appStatusApprovedText}>已上车</Text>
+                            </View>
+                          </View>
+                          {app.intro && <Text className={styles.appIntro}>“{app.intro}”</Text>}
+                          {app.contact && (
+                            <View className={styles.contactRow}>
+                              <Text className={styles.contactChannelText}>
+                                {CONTACT_CHANNEL_LABELS[app.contact.channel]}：{app.contact.value}
+                              </Text>
+                              <View
+                                className={styles.copyBtn}
+                                onClick={() => copyContact(app.contact!)}
+                              >
+                                <Text className={styles.copyBtnText}>复制</Text>
+                              </View>
+                            </View>
+                          )}
+                          <View className={styles.removeRow}>
+                            <Text
+                              className={styles.removeLink}
+                              onClick={() => handleReview(selectedPost, app.applicantId, 'remove')}
+                            >
+                              移出队伍
+                            </Text>
+                          </View>
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                </View>
+              )}
             </View>
           </ScrollView>
 
@@ -515,7 +805,7 @@ const SquarePage: React.FC = () => {
               </Button>
             )}
 
-            {!isMine && hasApplied && (
+            {!isMine && applyStatus === 'approved' && (
               <View className={styles.footerDual}>
                 {targetTripId && (
                   <View className={styles.footerFlexMain}>
@@ -538,25 +828,40 @@ const SquarePage: React.FC = () => {
                     loading={actionLoading}
                     onClick={() => handleCancelApply(selectedPost)}
                   >
-                    取消申请
+                    取消上车
                   </Button>
                 </View>
               </View>
             )}
 
-            {!isMine && !hasApplied && selectedPost.scope === 'campus' && viewerIdentity !== 'student' && (
-              <View className={styles.identityGateFooter}>
-                <Text className={styles.identityGateHint}>
-                  申请校内招募需先在「我的」切换学生身份
-                </Text>
-                <Button type='accent' size='lg' block onClick={goProfile}>
-                  去「我的」切换学生身份
-                </Button>
-              </View>
+            {!isMine && applyStatus === 'pending' && (
+              <Button
+                type='secondary'
+                size='lg'
+                block
+                loading={actionLoading}
+                onClick={() => handleCancelApply(selectedPost)}
+              >
+                撤回申请
+              </Button>
             )}
 
             {!isMine &&
-              !hasApplied &&
+              (applyStatus === 'none' || applyStatus === 'rejected') &&
+              selectedPost.scope === 'campus' &&
+              viewerIdentity !== 'student' && (
+                <View className={styles.identityGateFooter}>
+                  <Text className={styles.identityGateHint}>
+                    申请校内招募需先在「我的」切换学生身份
+                  </Text>
+                  <Button type='accent' size='lg' block onClick={goProfile}>
+                    去「我的」切换学生身份
+                  </Button>
+                </View>
+              )}
+
+            {!isMine &&
+              (applyStatus === 'none' || applyStatus === 'rejected') &&
               !(selectedPost.scope === 'campus' && viewerIdentity !== 'student') && (
                 <Button
                   type={isFull ? 'secondary' : 'primary'}
@@ -564,9 +869,13 @@ const SquarePage: React.FC = () => {
                   block
                   disabled={isFull}
                   loading={actionLoading}
-                  onClick={() => handleApply(selectedPost, false)}
+                  onClick={() => openApplyModal(selectedPost)}
                 >
-                  {isFull ? '该招募已满员' : '立即申请上车'}
+                  {isFull
+                    ? '该招募已满员'
+                    : applyStatus === 'rejected'
+                      ? '重新申请上车'
+                      : '申请上车并留联系方式'}
                 </Button>
               )}
           </View>
@@ -658,7 +967,8 @@ const SquarePage: React.FC = () => {
           const match = matchScoreMap[post._id];
           const remain = Math.max(0, post.needSpots - post.joinedCount);
           const isMine = Boolean(post.isMine);
-          const hasApplied = Boolean(post.hasApplied);
+          const applyStatus = post.myApplyStatus || (post.hasApplied ? 'approved' : 'none');
+          const pendingCnt = post.pendingCount || 0;
           const isFull = post.status === 'full' || remain <= 0;
           const subtitle = formatAuthorSubtitle(post);
           const catLabel = getCategoryLabel(post.scope, post.category);
@@ -763,21 +1073,30 @@ const SquarePage: React.FC = () => {
                   onClick={(e) => e.stopPropagation()}
                 >
                   {isMine && (
-                    <Button type='secondary' size='sm' onClick={() => openDrawer(post)}>
-                      查看名片
+                    <Button
+                      type={pendingCnt > 0 ? 'accent' : 'secondary'}
+                      size='sm'
+                      onClick={() => openDrawer(post)}
+                    >
+                      {pendingCnt > 0 ? `待审 ${pendingCnt} 人` : '管理名单'}
                     </Button>
                   )}
-                  {!isMine && hasApplied && (
-                    <Button type='secondary' size='sm' onClick={() => openDrawer(post)}>
-                      已申请
+                  {!isMine && applyStatus === 'approved' && (
+                    <Button type='primary' size='sm' onClick={() => openDrawer(post)}>
+                      已上车·联系
                     </Button>
                   )}
-                  {!isMine && !hasApplied && isFull && (
+                  {!isMine && applyStatus === 'pending' && (
+                    <Button type='secondary' size='sm' onClick={() => openDrawer(post)}>
+                      待发起人确认
+                    </Button>
+                  )}
+                  {!isMine && (applyStatus === 'none' || applyStatus === 'rejected') && isFull && (
                     <Button type='secondary' size='sm' disabled>
                       已满员
                     </Button>
                   )}
-                  {!isMine && !hasApplied && !isFull && (
+                  {!isMine && (applyStatus === 'none' || applyStatus === 'rejected') && !isFull && (
                     <View className={styles.dualActionRow}>
                       <Button type='secondary' size='sm' onClick={() => openDrawer(post)}>
                         看名片
@@ -786,7 +1105,7 @@ const SquarePage: React.FC = () => {
                         type='primary'
                         size='sm'
                         loading={actionLoading}
-                        onClick={() => handleApply(post, true)}
+                        onClick={() => openApplyModal(post)}
                       >
                         申请上车
                       </Button>
@@ -807,6 +1126,91 @@ const SquarePage: React.FC = () => {
 
       {/* 队友背景名片 & 5 维契合度抽屉 */}
       {renderSelectedDrawer()}
+
+      {/* 申请上车弹窗：自我介绍 + 联系方式交换 */}
+      {applyTarget && (
+        <View className={styles.sheetMask} onClick={closeApplyModal}>
+          <View className={styles.applyPanel} onClick={(e) => e.stopPropagation()}>
+            <View className={styles.sheetHandle} />
+            <View className={styles.applyHead}>
+              <Text className={styles.applyTitle}>申请上车 · 留联系方式</Text>
+              <View className={styles.closeBtn} onClick={closeApplyModal}>
+                <Icon name='close' size={28} color='#8B857A' />
+              </View>
+            </View>
+            <Text className={styles.applySub}>
+              目标：{applyTarget.title}（发起人通过后双方互见联系方式）
+            </Text>
+
+            <View className={styles.applyField}>
+              <Text className={styles.applyLabel}>简短自我介绍（2-60 字）</Text>
+              <Textarea
+                className={styles.applyTextarea}
+                value={applyIntro}
+                maxlength={60}
+                placeholder='例如：同城出发，准点不鸽，性格好相处，想一起 AA 拼车～'
+                onInput={(e) => setApplyIntro(e.detail.value)}
+              />
+            </View>
+
+            <View className={styles.applyField}>
+              <Text className={styles.applyLabel}>你的联系方式（仅发起人审核时可见）</Text>
+              <View className={styles.channelRow}>
+                {CONTACT_CHANNEL_OPTIONS.map((opt) => {
+                  const active = applyChannel === opt.value;
+                  return (
+                    <View
+                      key={opt.value}
+                      className={`${styles.channelPill} ${active ? styles.channelPillActive : ''}`}
+                      onClick={() => setApplyChannel(opt.value)}
+                    >
+                      <Text className={active ? styles.channelTextActive : styles.channelText}>
+                        {opt.label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+              <Input
+                className={styles.applyInput}
+                value={applyContactVal}
+                maxlength={40}
+                placeholder={
+                  CONTACT_CHANNEL_OPTIONS.find((x) => x.value === applyChannel)?.placeholder ||
+                  '请输入联系方式'
+                }
+                onInput={(e) => setApplyContactVal(e.detail.value)}
+              />
+              <Input
+                className={styles.applyInput}
+                value={applyContactNote}
+                maxlength={30}
+                placeholder='验证备注（选填，如：轻行搭子拼车）'
+                onInput={(e) => setApplyContactNote(e.detail.value)}
+              />
+            </View>
+
+            <View className={styles.applyHintRow}>
+              <Icon name='shield' size={22} color='#8B857A' />
+              <Text className={styles.applyHintText}>
+                提交时将请求一次消息提醒授权，用于第一时间通知你审核结果。
+              </Text>
+            </View>
+
+            <View className={styles.sheetFooter}>
+              <Button
+                type='primary'
+                size='lg'
+                block
+                loading={actionLoading}
+                onClick={submitApply}
+              >
+                提交申请
+              </Button>
+            </View>
+          </View>
+        </View>
+      )}
     </View>
   );
 };

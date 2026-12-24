@@ -72,7 +72,10 @@ const REMINDER_ICONS: Record<string, IconName> = {
   vote_deadline: 'vote',
   itinerary_slot: 'pin',
   safety_confirm: 'shield',
-  plan_b: 'rain'
+  plan_b: 'rain',
+  recruit_apply: 'users',
+  recruit_approved: 'check',
+  recruit_rejected: 'shield'
 };
 
 /** 社会身份首页横向快捷入口 */
@@ -158,6 +161,12 @@ const IndexPage: React.FC = () => {
     setDrawerOpen(false);
     if (!r.readBy.includes(meOpenid)) {
       reminderApi.markRead({ ids: [r._id] }).catch(() => undefined);
+    }
+    if (r.recruitId) {
+      Taro.navigateTo({
+        url: `/subpackages/social/pages/square/index?scope=${r.recruitScope || 'campus'}&recruitId=${r.recruitId}`
+      });
+      return;
     }
     Taro.navigateTo({ url: `/pages/trip/detail?tripId=${r.tripId}` });
   };
@@ -527,7 +536,7 @@ const IndexPage: React.FC = () => {
             <View className={styles.reminderHead}>
               <View className={styles.reminderTitle}>
                 <Icon name='bell' size={32} color='#2E4B3F' />
-                <Text className={styles.reminderTitleText}>行程提醒</Text>
+                <Text className={styles.reminderTitleText}>消息提醒</Text>
               </View>
               <Text className={styles.reminderClose} onClick={closeDrawer}>
                 收起

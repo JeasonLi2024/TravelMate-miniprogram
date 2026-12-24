@@ -3,12 +3,15 @@
 // 纯函数 maskCampusRoute / sanitizeRecruitForViewer 同步导出供单测复用
 // ============================================
 import dayjs from 'dayjs';
-import { ME, USERS, TRIPS } from './_db';
+import { ME, USERS, TRIPS, REMINDERS } from './_db';
 import { avatar } from '@/utils/constants';
 import type {
+  ContactChannel,
   CreateRecruitPayload,
+  RecruitApplicationView,
   RecruitAuthorSnapshot,
   RecruitCategory,
+  RecruitContact,
   RecruitPost,
   RecruitScope,
   RoomGenderRule,
@@ -16,11 +19,73 @@ import type {
   UserIdentity
 } from '@/types';
 
+interface StoredApplication extends RecruitApplicationView {
+  openid: string;
+}
+
 /** Mock 内部存储结构（包含敏感 openid 与入队来源追踪，对外返回前剥离） */
 export interface StoredRecruitPost extends RecruitPost {
   _openid: string;
   applicantOpenids: string[];
   tripJoinedOpenids?: string[];
+  authorContact?: RecruitContact;
+  applications?: StoredApplication[];
+}
+
+const CONTACT_CHANNELS: ContactChannel[] = ['wechat', 'qq', 'email'];
+
+function makeMockApplicantId(recruitId: string, openid: string): string {
+  const s = `${recruitId}:${openid}`;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return `a${(h >>> 0).toString(16).padStart(8, '0')}`;
+}
+
+function sanitizeContact(raw: any): RecruitContact | null {
+  if (!raw || typeof raw !== 'object') return null;
+  if (!CONTACT_CHANNELS.includes(raw.channel)) return null;
+  const value = typeof raw.value === 'string' ? raw.value.trim().slice(0, 40) : '';
+  if (value.length < 2) return null;
+  const note = typeof raw.note === 'string' ? raw.note.trim().slice(0, 30) : '';
+  return note ? { channel: raw.channel, value, note } : { channel: raw.channel, value };
+}
+
+function getNormalizedApps(post: StoredRecruitPost): StoredApplication[] {
+  if (Array.isArray(post.applications)) return post.applications;
+  return (post.applicantOpenids || []).map((oid) => ({
+    applicantId: makeMockApplicantId(post._id, oid),
+    openid: oid,
+    status: 'approved',
+    intro: '',
+    nickname: USERS.find((u) => u._openid === oid)?.nickname || `旅行家${oid.slice(-4)}`,
+    identity: post.scope === 'campus' ? 'student' : 'public',
+    createdAt: post.createdAt
+  }));
+}
+
+function pushMockReminder(opts: {
+  targetOpenid: string;
+  type: 'recruit_apply' | 'recruit_approved' | 'recruit_rejected';
+  title: string;
+  recruitId: string;
+  recruitScope: RecruitScope;
+  tripId?: string;
+}) {
+  REMINDERS.unshift({
+    _id: `rem_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+    tripId: opts.tripId || '',
+    recruitId: opts.recruitId,
+    recruitScope: opts.recruitScope,
+    type: opts.type,
+    title: opts.title,
+    fireAt: dayjs().toISOString(),
+    targetOpenids: [opts.targetOpenid],
+    readBy: [],
+    createdAt: dayjs().toISOString()
+  });
 }
 
 interface Payload {
@@ -61,36 +126,52 @@ export function maskCampusRoute(routeText: string): string {
 }
 
 /**
- * 视角脱敏与隐私裁剪（P1-3 / P2-6）：
+ * 视角脱敏与隐私裁剪（P1-3 / P2-6 + 联系方式交换）：
  * - 非学生查看校内圈且非本人时，脱敏路线与校名
- * - 所有场景均剥离 _openid / applicantOpenids / tripJoinedOpenids / authorSnapshot.openid，
- *   改为下发派生状态 isMine / hasApplied
+ * - 所有场景均剥离 _openid / applicantOpenids / tripJoinedOpenids / applications[].openid / authorContact / authorSnapshot.openid
+ * - 发起人联系方式仅在 isMine || myApplyStatus === 'approved' 时以 unlockedAuthorContact 下发
+ * - applications 与 pendingCount 仅发起人可见
  */
 export function sanitizeRecruitForViewer(
   post: RecruitPost,
   viewerIdentity: UserIdentity,
   viewerOpenid: string
 ): RecruitPost {
-  const isMine = Boolean(viewerOpenid && post._openid === viewerOpenid);
-  const hasApplied = Boolean(
-    viewerOpenid &&
-      Array.isArray(post.applicantOpenids) &&
-      post.applicantOpenids.includes(viewerOpenid)
-  );
-  const { openid: _snapOpenid, ...cleanSnap } = (post.authorSnapshot || {}) as RecruitAuthorSnapshot;
-  const shouldMask = post.scope === 'campus' && viewerIdentity !== 'student' && !isMine;
+  const stored = post as StoredRecruitPost;
+  const isMine = Boolean(viewerOpenid && stored._openid === viewerOpenid);
+  const apps = getNormalizedApps(stored);
+  const myApp = viewerOpenid ? apps.find((item) => item.openid === viewerOpenid) : null;
+  const myApplyStatus = myApp ? myApp.status : 'none';
+  const hasApplied = myApplyStatus === 'pending' || myApplyStatus === 'approved';
+  const hasAuthorContact = Boolean(stored.authorContact && stored.authorContact.value);
+  const canSeeAuthorContact = isMine || myApplyStatus === 'approved';
+
+  const { openid: _snapOpenid, ...cleanSnap } = (stored.authorSnapshot || {}) as RecruitAuthorSnapshot;
+  const shouldMask = stored.scope === 'campus' && viewerIdentity !== 'student' && !isMine;
   const {
     _openid: _authorOpenid,
     applicantOpenids: _applicants,
     tripJoinedOpenids: _joinedViaRecruit,
+    authorContact: rawAuthorContact,
+    applications: _rawApps,
     ...restPost
-  } = post as StoredRecruitPost;
+  } = stored;
+
+  const extraOwnerFields: Partial<RecruitPost> = {};
+  if (isMine) {
+    extraOwnerFields.pendingCount = apps.filter((x) => x.status === 'pending').length;
+    extraOwnerFields.applications = apps.map(({ openid: _oid, ...cleanApp }) => cleanApp);
+  }
 
   return {
     ...restPost,
-    ...(shouldMask ? { routeText: maskCampusRoute(post.routeText), maskedForPublic: true } : {}),
+    ...(shouldMask ? { routeText: maskCampusRoute(stored.routeText), maskedForPublic: true } : {}),
     isMine,
     hasApplied,
+    myApplyStatus,
+    hasAuthorContact,
+    ...(canSeeAuthorContact && rawAuthorContact ? { unlockedAuthorContact: rawAuthorContact } : {}),
+    ...extraOwnerFields,
     authorSnapshot: shouldMask
       ? {
           ...cleanSnap,
@@ -125,6 +206,7 @@ export const RECRUITS: StoredRecruitPost[] = [
     budgetText: '油费过路 AA 约 25 元/人',
     habitTags: ['准时不鸽', '少行李', '可聊行程'],
     safetyAgreed: true,
+    authorContact: { channel: 'wechat', value: 'ache_nj2026', note: '备注南站拼车' },
     applicantOpenids: ['mock_u3'],
     status: 'open',
     authorSnapshot: {
@@ -225,6 +307,7 @@ export const RECRUITS: StoredRecruitPost[] = [
     budgetText: '油费过路 AA 约 420 元/人',
     habitTags: ['老司机带路', '不赶夜路', '随停拍雪山'],
     safetyAgreed: true,
+    authorContact: { channel: 'wechat', value: 'linye_roadtrip', note: '备注川西拼车' },
     applicantOpenids: ['mock_u4'],
     status: 'open',
     authorSnapshot: {
@@ -480,6 +563,16 @@ export default function squareHandler(data: Payload) {
             .slice(0, 8)
         : [];
 
+      let authorContact: RecruitContact | undefined;
+      if (payload.authorContact && typeof payload.authorContact === 'object') {
+        const rawVal = typeof payload.authorContact.value === 'string' ? payload.authorContact.value.trim() : '';
+        if (rawVal) {
+          const cleaned = sanitizeContact(payload.authorContact);
+          if (!cleaned) throw new Error('联系方式格式不正确（需 2-40 字）');
+          authorContact = cleaned;
+        }
+      }
+
       const now = dayjs().toISOString();
       const created: StoredRecruitPost = {
         _id: `rec_${Date.now()}`,
@@ -495,10 +588,12 @@ export default function squareHandler(data: Payload) {
           ? { budgetText: payload.budgetText.trim().slice(0, 30) }
           : {}),
         ...(roomGenderRule ? { roomGenderRule } : {}),
+        ...(authorContact ? { authorContact } : {}),
         habitTags,
         safetyAgreed: true,
         ...(tripId ? { tripId } : {}),
         applicantOpenids: [],
+        applications: [],
         status: 'open',
         authorSnapshot: buildAuthorSnapshotForMe(viewerIdentity),
         createdAt: now,
@@ -511,6 +606,11 @@ export default function squareHandler(data: Payload) {
 
     case 'apply': {
       const recruitId = typeof p.recruitId === 'string' ? p.recruitId.trim() : '';
+      const intro = typeof p.intro === 'string' ? p.intro.trim().slice(0, 60) : '';
+      if (intro.length < 2) throw new Error('请填写 2-60 字自我介绍');
+      const contact = sanitizeContact(p.contact);
+      if (!contact) throw new Error('请填写有效的联系方式（微信/QQ/邮箱）');
+
       const post = RECRUITS.find((r) => r._id === recruitId);
       if (!post) throw new Error('招募信息不存在');
       if (post._openid === ME._openid) throw new Error('不能申请自己发布的招募');
@@ -518,42 +618,117 @@ export default function squareHandler(data: Payload) {
         throw new Error('仅支持学生身份申请校内招募');
       }
 
-      if (post.applicantOpenids.includes(ME._openid)) {
+      const apps = getNormalizedApps(post);
+      const mine = apps.find((item) => item.openid === ME._openid);
+      if (mine && (mine.status === 'pending' || mine.status === 'approved')) {
         return delay({
           post: sanitizeRecruitForViewer(post, viewerIdentity, ME._openid),
-          joinedTripId: post.tripId || null
+          joinedTripId: mine.status === 'approved' ? post.tripId || null : null
         });
       }
-
       if (post.status !== 'open') {
         throw new Error('该招募已满员或已关闭');
       }
 
-      post.applicantOpenids.push(ME._openid);
+      const snap = buildAuthorSnapshotForMe(viewerIdentity);
+      const ts = dayjs().toISOString();
+      const nextApps = apps.filter((item) => item.openid !== ME._openid);
+      nextApps.push({
+        applicantId: makeMockApplicantId(recruitId, ME._openid),
+        openid: ME._openid,
+        status: 'pending',
+        intro,
+        contact,
+        nickname: snap.nickname,
+        avatarUrl: snap.avatarUrl,
+        identity: snap.identity || 'public',
+        schoolDisplay: snap.schoolDisplay,
+        homeCity: snap.homeCity,
+        gradeOrRole: snap.gradeOrRole,
+        sleepStyle: snap.sleepStyle,
+        mbti: snap.mbti,
+        createdAt: ts
+      });
+      post.applications = nextApps;
+      post.updatedAt = ts;
+
+      pushMockReminder({
+        targetOpenid: post._openid,
+        type: 'recruit_apply',
+        title: `「${snap.nickname}」申请加入「${post.title}」`,
+        recruitId,
+        recruitScope: post.scope,
+        tripId: post.tripId
+      });
+
+      return delay({
+        post: sanitizeRecruitForViewer(post, viewerIdentity, ME._openid),
+        joinedTripId: null
+      });
+    }
+
+    case 'review': {
+      const recruitId = typeof p.recruitId === 'string' ? p.recruitId.trim() : '';
+      const applicantId = typeof p.applicantId === 'string' ? p.applicantId.trim() : '';
+      const decision = p.decision as 'approve' | 'reject' | 'remove';
+      const post = RECRUITS.find((r) => r._id === recruitId);
+      if (!post) throw new Error('招募信息不存在');
+      if (post._openid !== ME._openid) throw new Error('仅发布者可审核申请');
+
+      const apps = getNormalizedApps(post);
+      const target = apps.find((item) => item.applicantId === applicantId);
+      if (!target) throw new Error('未找到申请记录');
+
+      if (decision === 'approve' && target.status !== 'approved') {
+        const approvedCount = apps.filter((x) => x.status === 'approved').length;
+        if (approvedCount >= post.needSpots) throw new Error('该招募已满员');
+      }
+
+      target.status = decision === 'approve' ? 'approved' : 'rejected';
+      target.reviewedAt = dayjs().toISOString();
+      post.applications = apps;
+      post.applicantOpenids = apps.filter((x) => x.status === 'approved').map((x) => x.openid);
       post.joinedCount = post.applicantOpenids.length;
-      post.status = post.joinedCount >= post.needSpots ? 'full' : 'open';
-      post.updatedAt = dayjs().toISOString();
+      if (post.status !== 'closed') {
+        post.status = post.joinedCount >= post.needSpots ? 'full' : 'open';
+      }
+      post.updatedAt = target.reviewedAt;
 
       if (post.tripId) {
         const trip = TRIPS.find((t) => t._id === post.tripId && !t.deletedAt);
-        if (trip && !trip.memberOpenids.includes(ME._openid)) {
-          trip.memberOpenids.push(ME._openid);
-          trip.memberCount = trip.memberOpenids.length;
-          trip.memberAvatars = trip.memberOpenids
-            .map((o) => USERS.find((u) => u._openid === o)?.avatarUrl || (o === ME._openid ? ME.avatarUrl : ''))
-            .filter(Boolean);
-          trip.updatedAt = dayjs().toISOString();
-          post.tripJoinedOpenids = post.tripJoinedOpenids || [];
-          if (!post.tripJoinedOpenids.includes(ME._openid)) {
-            post.tripJoinedOpenids.push(ME._openid);
+        if (trip) {
+          if (decision === 'approve' && !trip.memberOpenids.includes(target.openid)) {
+            trip.memberOpenids.push(target.openid);
+            trip.memberCount = trip.memberOpenids.length;
+            post.tripJoinedOpenids = post.tripJoinedOpenids || [];
+            if (!post.tripJoinedOpenids.includes(target.openid)) {
+              post.tripJoinedOpenids.push(target.openid);
+            }
+          } else if (
+            decision === 'remove' &&
+            post.tripJoinedOpenids?.includes(target.openid) &&
+            trip.creatorOpenid !== target.openid
+          ) {
+            trip.memberOpenids = trip.memberOpenids.filter((o) => o !== target.openid);
+            trip.memberCount = trip.memberOpenids.length;
+            post.tripJoinedOpenids = post.tripJoinedOpenids.filter((o) => o !== target.openid);
           }
         }
       }
 
-      return delay({
-        post: sanitizeRecruitForViewer(post, viewerIdentity, ME._openid),
-        joinedTripId: post.tripId || null
+      pushMockReminder({
+        targetOpenid: target.openid,
+        type: decision === 'approve' ? 'recruit_approved' : 'recruit_rejected',
+        title:
+          decision === 'approve'
+            ? `上车申请已通过：「${post.title}」`
+            : `本次未能同行：「${post.title}」`,
+        recruitId,
+        recruitScope: post.scope,
+        tripId: post.tripId
       });
+
+      return delay(sanitizeRecruitForViewer(post, viewerIdentity, ME._openid));
     }
 
     case 'cancelApply': {
@@ -561,7 +736,11 @@ export default function squareHandler(data: Payload) {
       const post = RECRUITS.find((r) => r._id === recruitId);
       if (!post) throw new Error('招募信息不存在');
 
-      post.applicantOpenids = post.applicantOpenids.filter((o) => o !== ME._openid);
+      const apps = getNormalizedApps(post);
+      post.applications = apps.filter((item) => item.openid !== ME._openid);
+      post.applicantOpenids = post.applications
+        .filter((item) => item.status === 'approved')
+        .map((item) => item.openid);
       post.joinedCount = post.applicantOpenids.length;
       if (post.status === 'full' && post.joinedCount < post.needSpots) {
         post.status = 'open';

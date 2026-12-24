@@ -321,13 +321,14 @@ const ProfilePage: React.FC = () => {
         </View>
       </View>
 
-      {/* 盲盒记录入口（分包页，T9 任务交付） */}
+      {/* 盲盒记录入口（个人档案与续开中心） */}
       <View className={styles.cell} onClick={goBlindboxRecords}>
         <View className={styles.cellLeft}>
           <Icon name='gift' size={32} color='#2E4B3F' className={styles.cellIcon} />
           <Text className={styles.cellTitle}>盲盒记录</Text>
         </View>
         <View className={styles.cellArrow}>
+          <Text>已开 / 待开</Text>
           <Icon name='chevron-right' size={24} color='#B0A89A' />
         </View>
       </View>

@@ -77,9 +77,14 @@ const GuideGeneratePage: React.FC = () => {
   const userIdentity = useUserStore((s) => s.user?.identity);
   const isPublic = userIdentity === 'public';
   const profile = useUserStore((s) => s.user?.travelProfile);
-  const profilePrefs = profile
-    ? Array.from(new Set([...(profile.dietary || []), ...(profile.avoid || [])]))
-    : [];
+  const profileDietary = profile ? Array.from(new Set(profile.dietary || [])) : [];
+  const profileAvoid = profile ? Array.from(new Set(profile.avoid || [])) : [];
+  const profilePrefs = Array.from(
+    new Set([
+      ...profileDietary,
+      ...(profileAvoid.length > 0 ? [`避开：${profileAvoid.join('、')}`] : [])
+    ])
+  );
   const campusHintParts: string[] = [];
   if (!isPublic) {
     if (profile?.hasStudentId) campusHintParts.push('学生证半价');
@@ -165,15 +170,20 @@ const GuideGeneratePage: React.FC = () => {
     }
     setGenerating(true);
     try {
-      // T12 偏好档案带入：节奏注入为一条偏好；饮食/排除项合并（用户勾选的芯片优先保留）
+      // T12 偏好档案带入：节奏注入为一条偏好（用户已选含「节奏」芯片时不重复注入，避免冲突）；
+      // 饮食偏好与排除项分开处理，排除项单独标明「避开：...」，不与正向偏好混排
       // 校园模板：sceneHint 并成一条偏好（去重后随 preferences 传 aiGuide）
       const paceLabel = profile ? PACE_LABELS[profile.pace] : '节奏轻松';
+      const hasPaceChip = prefs.some((p) => p.includes('节奏'));
+      const avoidConstraint =
+        profileAvoid.length > 0 ? `避开：${profileAvoid.join('、')}` : '';
       const mergedPrefs = Array.from(
         new Set([
-          ...(profile ? [paceLabel] : []),
+          ...(profile && !hasPaceChip ? [paceLabel] : []),
           ...(sceneTemplate ? [sceneTemplate.sceneHint] : []),
           ...prefs,
-          ...profilePrefs
+          ...profileDietary,
+          ...(avoidConstraint ? [avoidConstraint] : [])
         ])
       );
       console.warn('[generate] preferences:', mergedPrefs.join(' | '));

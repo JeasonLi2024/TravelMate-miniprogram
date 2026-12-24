@@ -6,6 +6,7 @@ import { callFunction } from './cloud';
 import type {
   CreateRecruitPayload,
   RecruitCategory,
+  RecruitContact,
   RecruitPost,
   RecruitScope,
   UpdateSocialProfilePayload,
@@ -44,14 +45,25 @@ export const squareApi = {
       payload
     }),
 
-  /** 申请加入招募（若绑定行程则同步加入行程成员） */
-  apply: (recruitId: string) =>
+  /** 申请加入招募（填自我介绍与联系方式，进入待发起人审核） */
+  apply: (recruitId: string, opts: { intro: string; contact: RecruitContact }) =>
     callFunction<SquareApplyResult>('square', {
       action: 'apply',
-      payload: { recruitId }
+      payload: { recruitId, intro: opts.intro, contact: opts.contact }
     }),
 
-  /** 取消招募申请 */
+  /** 发起人审核申请（通过/婉拒/移出） */
+  review: (
+    recruitId: string,
+    applicantId: string,
+    decision: 'approve' | 'reject' | 'remove'
+  ) =>
+    callFunction<RecruitPost>('square', {
+      action: 'review',
+      payload: { recruitId, applicantId, decision }
+    }),
+
+  /** 取消/撤回招募申请 */
   cancelApply: (recruitId: string) =>
     callFunction<RecruitPost>('square', {
       action: 'cancelApply',

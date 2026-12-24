@@ -34,7 +34,7 @@ import type {
   TripTask,
   ItemComment
 } from '@/types';
-import type { BlindboxConstraints, BlindboxRecord } from '@/types/blindbox';
+import type { BlindboxConstraints, BlindboxRecord, MyBlindboxesResult } from '@/types/blindbox';
 import type {
   ReportRecord,
   ReportReason,
@@ -240,9 +240,12 @@ export const aiApi = {
       action: 'reveal',
       payload: { blindboxId }
     }),
-  /** 我的未揭晓盲盒（记录续开，最新 20 个） */
+  /** 我的盲盒记录（全部：待开启严格密封 + 已揭晓含结果 + 今日剩余次数） */
+  myBlindboxesInfo: () =>
+    callFunction<MyBlindboxesResult>('ai', { action: 'myBlindboxes' }),
+  /** 我的盲盒记录列表（兼容旧调用方） */
   myBlindboxes: async (): Promise<BlindboxRecord[]> => {
-    const res = await callFunction<{ list: BlindboxRecord[] }>('ai', { action: 'myBlindboxes' });
+    const res = await callFunction<MyBlindboxesResult>('ai', { action: 'myBlindboxes' });
     return res.list || [];
   },
   /** 盲盒分享小程序码（base64；失败由调用方降级为无码分享卡） */

@@ -859,3 +859,340 @@ $font-sans-body: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'H
   color: #8c6334;
   text-align: center;
 }
+
+// ---------- 联系方式解锁 / 审核通知 / 发起人名单管理 ----------
+.contactLockedHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 20rpx;
+  background: rgba(185, 142, 95, 0.1);
+}
+
+.contactLockedText {
+  flex: 1;
+  font-size: $font-size-xs;
+  color: #8c6334;
+  line-height: 1.5;
+}
+
+.statusNoticeCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 28rpx;
+  background: $color-bg-card;
+  border: 1rpx solid rgba(185, 142, 95, 0.25);
+}
+
+.statusNoticeBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.statusNoticeTitle {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.statusNoticeDesc {
+  display: block;
+  margin-top: 6rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.contactUnlockedCard {
+  padding: 22rpx 24rpx;
+  border-radius: 28rpx;
+  background: rgba(46, 75, 63, 0.06);
+  border: 1rpx solid rgba(46, 75, 63, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.contactUnlockedHead {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.contactUnlockedTitle {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.contactRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+}
+
+.contactValCol {
+  flex: 1;
+  min-width: 0;
+}
+
+.contactChannelText {
+  display: block;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+  word-break: break-all;
+}
+
+.contactNoteText {
+  display: block;
+  margin-top: 4rpx;
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.copyBtn {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: $color-primary;
+  flex-shrink: 0;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+.copyBtnText {
+  font-size: $font-size-xs;
+  color: #FFFFFF;
+  font-weight: $font-weight-medium;
+}
+
+.myContactSummary {
+  padding: 12rpx 16rpx;
+  border-radius: 18rpx;
+  background: rgba(46, 75, 63, 0.05);
+}
+
+.myContactText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  word-break: break-all;
+}
+
+.emptyAppText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: 1.6;
+}
+
+.appList {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.appItem,
+.appItemApproved {
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.appItem {
+  background: #FAF7F0;
+  border: 1rpx solid rgba(185, 142, 95, 0.25);
+}
+
+.appItemApproved {
+  background: rgba(46, 75, 63, 0.05);
+  border: 1rpx solid rgba(46, 75, 63, 0.14);
+}
+
+.appTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.appName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.appStatusPending,
+.appStatusApproved {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+}
+
+.appStatusPending {
+  background: rgba(185, 142, 95, 0.2);
+}
+
+.appStatusPendingText {
+  font-size: $font-size-xs;
+  color: #8c6334;
+}
+
+.appStatusApproved {
+  background: rgba(46, 75, 63, 0.12);
+}
+
+.appStatusApprovedText {
+  font-size: $font-size-xs;
+  color: $color-primary;
+}
+
+.appMeta {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.appIntro {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: 1.5;
+}
+
+.appActions {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 4rpx;
+}
+
+.appActionBtn {
+  flex: 1;
+}
+
+.removeRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.removeLink {
+  font-size: $font-size-xs;
+  color: $color-error;
+  padding: 6rpx 12rpx;
+}
+
+// ---------- 申请上车弹窗 ----------
+.applyPanel {
+  width: 100%;
+  background: $color-bg-page;
+  border-radius: 44rpx 44rpx 0 0;
+  padding: 16rpx $page-padding calc(28rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.applyHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.applyTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.applySub {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  line-height: 1.5;
+}
+
+.applyField {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.applyLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+}
+
+.applyTextarea {
+  width: 100%;
+  height: 128rpx;
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+  border-radius: 24rpx;
+  padding: 18rpx 22rpx;
+  box-sizing: border-box;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.channelRow {
+  display: flex;
+  gap: 12rpx;
+}
+
+.channelPill {
+  padding: 10rpx 24rpx;
+  border-radius: 999rpx;
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+}
+
+.channelPillActive {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.channelText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.channelTextActive {
+  font-size: $font-size-xs;
+  color: #FFFFFF;
+  font-weight: $font-weight-medium;
+}
+
+.applyInput {
+  width: 100%;
+  height: 80rpx;
+  background: $color-bg-card;
+  border: 1rpx solid rgba(46, 75, 63, 0.12);
+  border-radius: 24rpx;
+  padding: 0 22rpx;
+  box-sizing: border-box;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.applyHintRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.applyHintText {
+  flex: 1;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: 1.5;
+}

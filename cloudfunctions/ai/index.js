@@ -34,6 +34,7 @@ const now = () => new Date().toISOString();
 
 // ============ LLM 调用封装（双通道：CloudBase AI 免 key 优先 → OpenAI 兼容自配 key 兜底） ============
 const AI_MODEL = process.env.AI_MODEL || process.env.LLM_MODEL || 'deepseek-v4.1-flash';
+const AI_MODEL_FALLBACK = process.env.AI_MODEL_FALLBACK || 'hy4-flash';
 const LLM_MODEL = process.env.LLM_MODEL || 'doubao-lite-32k';
 const LLM_BASE_URL = process.env.LLM_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3';
 const LLM_API_KEY = process.env.LLM_API_KEY || '';
@@ -84,18 +85,63 @@ function extractJson(text) {
   return JSON.parse(cleaned.slice(start, end + 1));
 }
 
+function formatAiErr(e) {
+  if (!e) return '';
+  const code = e.code ? `[${e.code}] ` : '';
+  const msg = e.message || String(e);
+  return `${code}${msg}`;
+}
+
+function isNonRetryableChannelError(msg) {
+  return /\b403\b|AI_CHANNEL_NOT_ALLOWED|INVALID_PARAM/i.test(msg);
+}
+
+function isThinkingParamError(msg) {
+  return /AI_MODEL_PARAM_INVALID|thinking|reasoning_effort|unsupported|\bparams?\b|\bparameters?\b/i.test(
+    msg
+  );
+}
+
+function isSwitchModelError(msg) {
+  return /\b429\b|EXCEED_CONCURRENT|返回为空|empty/i.test(msg);
+}
+
+function buildGenerateTextReq(modelName, system, user, thinkingMode) {
+  const req = {
+    model: modelName,
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user }
+    ]
+  };
+  if (thinkingMode === 0) {
+    req.thinking = { type: 'disabled' };
+  } else if (thinkingMode === 1) {
+    req.reasoning_effort = 'low';
+  }
+  return req;
+}
+
 /**
  * callLLM：JSON Schema 校验 + 3 次重试 + 指数退避
- * 通道 1：CloudBase AI（cloud.ai()，免 key，需控制台开通模型开关）
+ * 通道 1：CloudBase AI（(userCloud || cloud).ai()，免 key，需携带小程序用户态实例）
  * 通道 2：OpenAI 兼容自配 key（LLM_API_KEY/LLM_BASE_URL/LLM_MODEL 环境变量）
  * R5-M1：每次调用结束（成功或最终失败）写一条 ai_usage（fire-and-forget，见 recordAiUsage）
- * @param {object} opts { action, system, user, temperature, maxTokens, validate }
+ * @param {object} opts { action, system, user, temperature, maxTokens, validate, userCloud }
  * @returns {object} 校验通过的 JSON
  */
 async function callLLM(opts) {
-  const { system, user, temperature = 0.7, maxTokens = 4096, validate, action = 'unknown' } = opts;
+  const {
+    system,
+    user,
+    temperature = 0.7,
+    maxTokens = 4096,
+    validate,
+    action = 'unknown',
+    userCloud = null
+  } = opts;
   const startedAt = Date.now();
-  let totalAttempts = 0; // 两通道累计实际尝试次数（一次 action 最多 6 次模型调用，spec N4）
+  let totalAttempts = 0; // 两通道累计实际尝试次数
   let usedModel = null; // 实际成功（或最后尝试）通道对应的模型名
   let usage = null; // 上游返回的 token 用量（{prompt_tokens,completion_tokens} 形态）
   let result = null;
@@ -119,25 +165,80 @@ async function callLLM(opts) {
     throw new Error((lastErr && lastErr.message) || '未知错误');
   };
 
-  // 通道 1：CloudBase AI（免 key）
+  // 通道 1：CloudBase AI（免 key，优先使用携带小程序用户身份的 userCloud 实例）
   try {
-    result = await attempt(async () => {
-      const ai = cloud.ai();
-      const model = ai.createModel('cloudbase');
-      const res = await model.generateText({
-        model: AI_MODEL,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user }
-        ]
-      });
-      if (res && res.error) throw new Error(`CloudBase AI 错误: ${JSON.stringify(res.error)}`);
-      usedModel = AI_MODEL;
-      usage = (res && res.usage) || null;
-      const content = res && res.text;
-      if (!content) throw new Error('CloudBase AI 返回为空');
-      return extractJson(content);
-    });
+    const ai = (userCloud || cloud).ai();
+    const model = ai.createModel('cloudbase');
+    let activeModel = AI_MODEL;
+    let thinkingMode = 0; // 0: thinking disabled -> 1: reasoning_effort low -> 2: 无思考参数
+    let switchedFallback = false;
+    let ch1LastErr = null;
+    for (let i = 0; i < 3; i++) {
+      let res;
+      let innerErr = null;
+      while (true) {
+        totalAttempts += 1;
+        usedModel = activeModel;
+        try {
+          res = await model.generateText(buildGenerateTextReq(activeModel, system, user, thinkingMode));
+          if (res && res.error) {
+            throw new Error(`CloudBase AI 错误: ${JSON.stringify(res.error)}`);
+          }
+          innerErr = null;
+          break;
+        } catch (e) {
+          innerErr = e;
+          const msg = formatAiErr(e);
+          if (/\b403\b|AI_CHANNEL_NOT_ALLOWED/i.test(msg)) {
+            break;
+          }
+          if (thinkingMode < 2 && isThinkingParamError(msg)) {
+            const nextMode = thinkingMode + 1;
+            console.warn(
+              `[ai] ${activeModel} 思考参数不兼容（mode ${thinkingMode} -> ${nextMode}）:`,
+              msg
+            );
+            thinkingMode = nextMode;
+            continue;
+          }
+          break;
+        }
+      }
+      try {
+        if (innerErr) throw innerErr;
+        usage = (res && res.usage) || null;
+        const content = res && res.text;
+        if (!content) throw new Error('CloudBase AI 返回为空');
+        const json = extractJson(content);
+        if (validate) {
+          const err = validate(json);
+          if (err) throw new Error(`JSON 校验失败: ${err}`);
+        }
+        result = json;
+        break;
+      } catch (e) {
+        ch1LastErr = e;
+        const msg = formatAiErr(e);
+        if (isNonRetryableChannelError(msg)) {
+          console.warn('[ai] 通道 1 命中确定性不可重试错误，立即跳过重试:', msg);
+          break;
+        }
+        if (i < 2) {
+          if (!switchedFallback && activeModel !== AI_MODEL_FALLBACK && isSwitchModelError(msg)) {
+            console.warn(`[ai] ${activeModel} 触发切换条件，改用备选模型 ${AI_MODEL_FALLBACK}:`, msg);
+            activeModel = AI_MODEL_FALLBACK;
+            thinkingMode = 0;
+            switchedFallback = true;
+            await new Promise((r) => setTimeout(r, 300));
+          } else {
+            await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, i)));
+          }
+        }
+      }
+    }
+    if (!result) {
+      throw new Error(formatAiErr(ch1LastErr) || '未知错误');
+    }
   } catch (e) {
     lastErr = e;
     console.warn('CloudBase AI 通道失败，尝试自配 key 通道:', e.message);
@@ -145,7 +246,13 @@ async function callLLM(opts) {
   // 通道 2：OpenAI 兼容自配 key
   if (!result) {
     if (!LLM_API_KEY) {
-      recordAiUsage({ action, model: AI_MODEL, ok: false, attempts: totalAttempts, latencyMs: Date.now() - startedAt });
+      recordAiUsage({
+        action,
+        model: usedModel || AI_MODEL,
+        ok: false,
+        attempts: totalAttempts,
+        latencyMs: Date.now() - startedAt
+      });
       throw new Error(
         `AI 生成失败：${lastErr && lastErr.message}（提示：请在云开发控制台开通 AI 大模型服务，或为 ai 函数配置 LLM_API_KEY）`
       );
@@ -374,9 +481,21 @@ function validatePlanB(data) {
   return null;
 }
 
-exports.main = async (event) => {
+exports.main = async (event, context) => {
   const { OPENID } = cloud.getWXContext();
   const { action, payload = {} } = event;
+  // 2026-12-24 治理要求：小程序成长计划内置模型调用需携带小程序用户身份实例；数据库继续用模块级 cloud.database()
+  let userCloud = null;
+  if (typeof cloud.createNewInstance === 'function' && context) {
+    try {
+      userCloud = cloud.createNewInstance({
+        env: cloud.DYNAMIC_CURRENT_ENV,
+        user: { event, context }
+      });
+    } catch (e) {
+      console.warn('[ai] createNewInstance 失败，回退默认实例:', e.message);
+    }
+  }
   try {
     // ================= 兴趣推荐（refresh=true 跳过缓存重新生成，即「换一批」） =================
     if (action === 'recommend') {
@@ -457,6 +576,7 @@ exports.main = async (event) => {
       }
       const json = await callLLM({
         action: 'recommend',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.7,
         user: `用户兴趣标签：${tags.join('、')}。${prefNote}请推荐 5 个真实存在的目的地，按匹配度降序。输出 JSON：{"results":[{"name":"目的地名称","city":"城市","region":"省份","matchScore":88,"reason":"50字以内推荐理由","bestSeason":"最佳季节","tags":["标签1","标签2","标签3"]}]}`,
@@ -546,6 +666,7 @@ exports.main = async (event) => {
       }
       const json = await callLLM({
         action: 'blindbox',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 1.0,
         user: `请给出 3 个真实存在的候选目的地（彼此风格差异大）。约束：预算档位「${budget}」，时长 ${days} 天，偏好季节「${season}」，出发城市「${departure || '不限'}」，排除项：${(excludes || []).join('、') || '无'}。${campusBlindboxNote}输出 JSON：{"candidates":[{"city":"城市名","teaser":"60字以内悬念文案，不直接点名地标","highlights":["玩法1","玩法2","玩法3"]}]}`,
@@ -587,20 +708,44 @@ exports.main = async (event) => {
       return { code: 0, message: 'ok', data: { _id: box._id, ...chosen, constraints: box.constraints || null } };
     }
 
-    // ================= R5-M2 盲盒记录续开（我的未揭晓盲盒，最新 20 个） =================
+    // ================= 盲盒记录档案（全部：待开启严格密封，已揭晓返回结果 + 今日剩余次数） =================
     if (action === 'myBlindboxes') {
-      const res = await blindboxesCol
-        .where({ _openid: OPENID, revealed: false })
-        .orderBy('createdAt', 'desc')
-        .limit(20)
-        .get();
-      const list = res.data.map((b) => ({
-        _id: b._id,
-        constraints: b.constraints || null,
-        candidateCount: (b.candidates || []).length,
-        createdAt: b.createdAt
-      }));
-      return { code: 0, message: 'ok', data: { list } };
+      const [res, todayUsed] = await Promise.all([
+        blindboxesCol
+          .where({ _openid: OPENID })
+          .orderBy('createdAt', 'desc')
+          .limit(30)
+          .get(),
+        countTodayUsage(OPENID, 'blindbox')
+      ]);
+      const todayLimit = QUOTA_LIMITS.blindbox;
+      const todayRemaining = Math.max(0, todayLimit - todayUsed);
+      const list = (res.data || []).map((b) => {
+        const revealed = b.revealed === true;
+        const item = {
+          _id: b._id,
+          constraints: b.constraints || null,
+          candidateCount: (b.candidates || []).length,
+          revealed,
+          createdAt: b.createdAt
+        };
+        if (revealed && Array.isArray(b.candidates)) {
+          const chosen = b.candidates[b.chosenIndex];
+          if (chosen && chosen.city) {
+            item.chosen = {
+              city: String(chosen.city),
+              teaser: String(chosen.teaser || ''),
+              highlights: Array.isArray(chosen.highlights) ? chosen.highlights.slice(0, 3).map(String) : []
+            };
+          }
+        }
+        return item;
+      });
+      return {
+        code: 0,
+        message: 'ok',
+        data: { list, todayUsed, todayLimit, todayRemaining }
+      };
     }
 
     // ================= R5-M2 盲盒分享小程序码（wxacode.getUnlimited，失败降级为无码分享卡） =================
@@ -629,6 +774,7 @@ exports.main = async (event) => {
       const { destination, days, preferences, budget, memberTags, weatherBrief } = payload;
       const json = await callLLM({
         action: 'guide',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.4,
         user: `目的地「${destination}」，${days} 天，偏好：${(preferences || []).join('、') || '不限'}，预算档位「${budget}」。${
@@ -654,6 +800,7 @@ exports.main = async (event) => {
       if (!previousGuide || !directive) throw new Error('参数不完整');
       const json = await callLLM({
         action: 'guideRefine',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.8,
         maxTokens: 4096,
@@ -706,6 +853,7 @@ exports.main = async (event) => {
 
       const json = await callLLM({
         action: 'story',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.8,
         user: `以下是一次出行「${trip.title}」（${trip.destination.city}）的打卡流水，按天写旅行故事章节，每章 80-150 字、第二人称、温柔手账风。\n${context}\n输出 JSON：{"chapters":[{"dayIndex":1,"date":"${days[0]}","title":"章节标题","content":"80-150字"}]}`,
@@ -785,6 +933,7 @@ exports.main = async (event) => {
         .join('，');
       const json = await callLLM({
         action: 'videopack',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.6,
         user: `为出行「${trip.title}」（${trip.destination.city}）编排 ${template} 短视频分镜（10-16 镜，总时长 25-35s）。可用照片：${photoList}。输出 JSON：{"storyboard":[{"shotId":"s1","photoRef":"P0","durationSec":2,"caption":"10字内字幕","transition":"叠化|闪切|运镜|定格开场|定格结尾","filter":"复古胶片|暖阳|清透|对比"}],"bgm":{"mood":"风格","bpm":"区间","styleTags":["标签"],"tracks":["选曲方向1","选曲方向2","选曲方向3"]},"script":{"open":"开场文案","ending":"结尾文案"}}。photoRef 必须引用 P 编号。`,
@@ -825,6 +974,7 @@ exports.main = async (event) => {
       }
       const json = await callLLM({
         action: 'planB',
+        userCloud,
         system: SYSTEM_BASE,
         temperature: 0.6,
         maxTokens: 2048,

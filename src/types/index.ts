@@ -591,7 +591,10 @@ export type ReminderType =
   | 'vote_deadline'
   | 'itinerary_slot'
   | 'safety_confirm'
-  | 'plan_b';
+  | 'plan_b'
+  | 'recruit_apply'
+  | 'recruit_approved'
+  | 'recruit_rejected';
 
 /** 站内提醒 */
 export interface Reminder {
@@ -602,6 +605,9 @@ export interface Reminder {
   fireAt: string;
   targetOpenids: string[];
   readBy: string[];
+  /** 搭子广场提醒跳转参数（可选） */
+  recruitId?: string;
+  recruitScope?: RecruitScope;
   createdAt?: string;
 }
 
@@ -848,6 +854,37 @@ export type RoomGenderRule = 'same_gender' | 'campus_same_gender' | 'any';
 /** 招募状态 */
 export type RecruitStatus = 'open' | 'full' | 'closed';
 
+/** 联系方式渠道（不做站内聊天，审核通过后双方互见） */
+export type ContactChannel = 'wechat' | 'qq' | 'email';
+
+/** 招募联系方式 */
+export interface RecruitContact {
+  channel: ContactChannel;
+  value: string;
+  note?: string;
+}
+
+/** 当前用户对某条招募的申请状态 */
+export type RecruitApplyStatus = 'none' | 'pending' | 'approved' | 'rejected';
+
+/** 发起人可见的申请记录视图（严格剥离 openid，使用不可逆 applicantId） */
+export interface RecruitApplicationView {
+  applicantId: string;
+  status: 'pending' | 'approved' | 'rejected';
+  intro: string;
+  contact?: RecruitContact;
+  nickname: string;
+  avatarUrl?: string;
+  identity: UserIdentity;
+  schoolDisplay?: string;
+  homeCity?: string;
+  gradeOrRole?: string;
+  sleepStyle?: SleepStyle;
+  mbti?: string;
+  createdAt: string;
+  reviewedAt?: string;
+}
+
 /** 个人社交背景名片（users.socialProfile） */
 export interface SocialProfile {
   /** 高校名称（student 选填） */
@@ -905,8 +942,18 @@ export interface RecruitPost {
   applicantOpenids?: string[];
   /** 当前浏览者是否为发起人（服务端/Mock 派生，避免下发原始 _openid） */
   isMine?: boolean;
-  /** 当前浏览者是否已申请上车（服务端/Mock 派生，避免下发完整申请者 openid 列表） */
+  /** 当前浏览者是否已申请（pending 或 approved） */
   hasApplied?: boolean;
+  /** 当前浏览者的申请状态（none / pending / approved / rejected） */
+  myApplyStatus?: RecruitApplyStatus;
+  /** 待审核人数（仅发起人下发） */
+  pendingCount?: number;
+  /** 发起人是否留有联系方式（未通过前仅提示存在，不泄露具体号码） */
+  hasAuthorContact?: boolean;
+  /** 解锁后的发起人联系方式（仅发起人本人或已通过申请者可见） */
+  unlockedAuthorContact?: RecruitContact;
+  /** 申请者列表（仅发起人可见，已剥离 openid） */
+  applications?: RecruitApplicationView[];
   status: RecruitStatus;
   authorSnapshot: RecruitAuthorSnapshot;
   /** 非学生查看校内圈时服务端脱敏标志 */
@@ -936,4 +983,5 @@ export interface CreateRecruitPayload {
   habitTags?: string[];
   safetyAgreed: boolean;
   tripId?: string;
+  authorContact?: RecruitContact;
 }

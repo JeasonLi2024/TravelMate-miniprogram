@@ -3,7 +3,7 @@
 .page {
   min-height: 100vh;
   background: $color-bg-page;
-  padding: $page-padding;
+  padding: 0 $page-padding;
   padding-bottom: calc(64rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -19,7 +19,7 @@
 }
 
 .header {
-  padding: $spacing-md 0 $spacing-lg;
+  padding: $spacing-md 0 $spacing-sm;
 }
 
 .title {
@@ -36,6 +36,87 @@
   color: $color-text-tertiary;
 }
 
+.introCard {
+  margin-top: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  background: $color-bg-card;
+  border: 1rpx solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+}
+
+.introTop {
+  margin-bottom: $spacing-md;
+}
+
+.introTextWrap {
+  min-width: 0;
+}
+
+.introText {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: 1.6;
+}
+
+.introFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
+.quotaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: $color-accent-bg;
+}
+
+.quotaText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.quotaNum {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-md;
+  font-weight: $font-weight-bold;
+  color: $color-accent;
+}
+
+.drawEntryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  height: 64rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: $color-primary;
+  transition: transform $transition-fast;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.drawEntryText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: #FFFFFF;
+}
+
+.segmentWrap {
+  margin: $spacing-md 0;
+}
+
+.emptyWrap {
+  margin-top: $spacing-lg;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -50,19 +131,31 @@
   box-shadow: $shadow-card;
 }
 
+.cardRevealed {
+  border-color: rgba(46, 75, 63, 0.14);
+}
+
 .cardTop {
   display: flex;
   align-items: center;
   gap: $spacing-md;
 }
 
-.badge {
+.badgePending,
+.badgeRevealed {
   @include flex-center;
   width: 72rpx;
   height: 72rpx;
   border-radius: $radius-round;
-  background: $color-accent-bg;
   flex-shrink: 0;
+}
+
+.badgePending {
+  background: $color-accent-bg;
+}
+
+.badgeRevealed {
+  background: rgba(46, 75, 63, 0.08);
 }
 
 .cardTitleWrap {
@@ -70,11 +163,51 @@
   min-width: 0;
 }
 
+.cardTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+}
+
 .cardTitle {
-  display: block;
   font-size: $font-size-md;
   font-weight: $font-weight-semibold;
   color: $color-primary;
+}
+
+.cityTitle {
+  font-family: 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+}
+
+.statusPillPending,
+.statusPillRevealed {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+.statusPillPending {
+  background: $color-accent-bg;
+}
+
+.statusPillRevealed {
+  background: rgba(46, 75, 63, 0.1);
+}
+
+.statusTextPending {
+  font-size: $font-size-xs;
+  color: $color-accent;
+  font-weight: $font-weight-medium;
+}
+
+.statusTextRevealed {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
 }
 
 .cardTime {
@@ -84,18 +217,100 @@
   color: $color-text-tertiary;
 }
 
-.meta {
-  margin: $spacing-md 0 $spacing-lg;
-  padding: $spacing-md;
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: $spacing-md;
+}
+
+.metaChip {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(46, 75, 63, 0.05);
+}
+
+.metaChipText {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+}
+
+.excludeText {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.pendingHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  margin: $spacing-md 0;
+  padding: 16rpx 20rpx;
+  border-radius: $radius-sm;
+  background: $color-bg-hover;
+}
+
+.pendingHintText {
+  flex: 1;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  line-height: 1.5;
+}
+
+.teaserText {
+  display: block;
+  margin-top: $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  line-height: 1.65;
+}
+
+.highlightsBox {
+  margin-top: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
   background: $color-bg-hover;
   border-radius: $radius-sm;
   display: flex;
   flex-direction: column;
-  gap: $spacing-xs;
+  gap: 10rpx;
 }
 
-.metaText {
-  font-size: $font-size-sm;
+.highlightRow {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.highlightDot {
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: $color-accent;
+  flex-shrink: 0;
+}
+
+.highlightText {
+  flex: 1;
+  font-size: $font-size-xs;
   color: $color-text-secondary;
-  line-height: $line-height-normal;
+  line-height: 1.5;
+}
+
+.actionRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-top: $spacing-md;
+}
+
+.actionMain {
+  flex: 1.5;
+  min-width: 0;
+}
+
+.actionSide {
+  flex: 1;
+  min-width: 0;
 }
